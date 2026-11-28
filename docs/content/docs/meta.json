@@ -17,8 +17,10 @@
     "ref-scene-runner-api",
     "cli-reference",
     "configuration",
+    "architecture",
     "---Migration---",
     "migrate-from-gut",
-    "migrate-from-gdunit4"
+    "migrate-from-gdunit4",
+    "evaluation-kit"
   ]
 }

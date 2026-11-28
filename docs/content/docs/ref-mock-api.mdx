@@ -68,6 +68,29 @@ assert_called_with(ai, "choose_action", [battle_state])
 
 ---
 
+## Argument matchers
+
+`stub_with_args` and `assert_called_with` compare each argument with `==`. Put a
+matcher in place of an argument to accept more than one value:
+
+| Matcher | Accepts |
+|---|---|
+| `Gdt.any()` | Any value |
+| `Gdt.any_int()`, `Gdt.any_float()`, `Gdt.any_string()`, `Gdt.any_bool()` | Any value of that type |
+| `Gdt.any_of_type(type)` | Any value whose `typeof()` is `type`, such as `TYPE_VECTOR2` |
+| `Gdt.matching(regex)` | A `String` the regular expression finds a match in |
+| `Gdt.satisfying(fn)` | Any value for which `fn.call(value)` returns `true` |
+
+```gdscript
+stub_with_args(inventory, "add", [Gdt.any_string(), Gdt.any_int()], true)
+assert_called_with(hud, "show_message", [Gdt.matching("^Level [0-9]+$")])
+assert_called_with(player, "take_damage", [Gdt.satisfying(func(amount): return amount > 0)])
+```
+
+The number of arguments must still match.
+
+---
+
 ## Inspecting calls
 
 ```gdscript
