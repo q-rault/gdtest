@@ -14,7 +14,7 @@ Fast Godot 4 test runner with a Rust CLI and a small GDScript harness.
 cargo install gdtest
 ```
 
-Prebuilt binaries are attached to each [GitHub release](https://github.com/q-rault/gdtest/releases).
+Or install [gdsuite](https://q-rault.github.io/gdsuite/), which includes gdtest.
 
 Optional integrations:
 

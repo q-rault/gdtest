@@ -11,6 +11,11 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+# Line numbers in panics without the rest of the debug info: faster builds,
+# smaller caches.
+env:
+  CARGO_PROFILE_DEV_DEBUG: line-tables-only
+
 jobs:
   extensions:
     name: Editor extensions
@@ -67,7 +72,9 @@ jobs:
             godot: '4.6.2'
     steps:
       - uses: actions/checkout@v5
-      - uses: dtolnay/rust-toolchain@stable
+      # The runner's own Rust, not the latest stable: updating it costs 5-20s
+      # (mostly on Windows), and the tests do not need clippy's newest lints,
+      # which the lint job checks.
       # Restores the closest older cache when Cargo.lock changes, and saves a
       # fresh one from main only (PR caches are not visible to other PRs).
       - uses: Swatinem/rust-cache@v2

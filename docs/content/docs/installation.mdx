@@ -13,18 +13,10 @@ cargo install gdtest
 
 Requires Rust 1.96 or later.
 
-Or download a binary from the [GitHub releases page](https://github.com/q-rault/gdtest/releases):
+Or install [gdsuite](https://q-rault.github.io/gdsuite/), which includes gdtest. Its releases have a binary for each
+platform.
 
-| Platform | Archive |
-| --- | --- |
-| macOS arm64 | `gdtest-*-aarch64-apple-darwin.tar.gz` |
-| macOS x86_64 | `gdtest-*-x86_64-apple-darwin.tar.gz` |
-| Linux x86_64 | `gdtest-*-x86_64-unknown-linux-musl.tar.gz` |
-| Windows x86_64 | `gdtest-*-x86_64-pc-windows-msvc.zip` |
-
-Put the `gdtest` binary on your `PATH`.
-
-If you do not want to put it on `PATH`, the Godot editor plugin can still use
+If gdtest is not on your `PATH`, the Godot editor plugin can still use
 `GDTEST_BIN=/path/to/gdtest`.
 
 ## 2. Set the Godot executable (if needed)
@@ -66,8 +58,6 @@ your-project/
         |-- gdt.gd
         `-- gd_test.gd
 ```
-
-The runtime addon is also included in each release archive.
 
 ## 4. Editor integrations
 
@@ -120,7 +110,7 @@ folder.
 | --- | --- | --- |
 | 0.2.x | 0.2.x | 4.5+ (tested on 4.6 and 4.7) |
 
-The addon and CLI are versioned together and released in the same archive. The addon's major and minor version must match the CLI's: if they don't, gdtest stops with an error telling you to update `addons/gdtest/` (`gdtest init --force` does it).
+The addon and CLI are versioned together: each gdtest binary carries the matching addon. The addon's major and minor version must match the CLI's: if they don't, gdtest stops with an error telling you to update `addons/gdtest/` (`gdtest init --force` does it).
 
 You can always check which harness version is installed by looking for `HARNESS_VERSION` at the top of `addons/gdtest/gdtest_worker.gd`.
 
