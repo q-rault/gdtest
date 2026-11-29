@@ -1,42 +1,35 @@
 ---
 title: Migrating from GUT
-description: Step-by-step guide to migrating from GUT (Godot Unit Test) to gdtest.
+description: Move a GUT (Godot Unit Test) suite over, and what changes.
 ---
 
-**Migration is a single line change for most tests.**
+**For most tests, migrating is a one-line change.**
 
 ```gdscript
 extends GutTest # [!code --]
 extends GdTest  # [!code ++]
 ```
 
-All assertion calls are identical. GDTest's native base class is `GdTest` — it provides the same flat assertion API as `GutTest`, so no other changes are needed for the assertion layer.
+`GdTest` has the same flat assertions as `GutTest`, with the same names, so
+tests that only assert need nothing else. Tests that rely on GUT's other helpers
+need more: [Critical migration gaps](#critical-migration-gaps) lists what
+doesn't carry over.
 
-## Automated transpiler
-
-gdtest ships a transpiler that handles the mechanical parts of migration automatically.
-
-The commands below use `just`, a command runner (similar to `make`). Install it
-from [github.com/casey/just](https://github.com/casey/just), then clone the
-gdtest repository to access its `Justfile`.
+## Convert the tests
 
 ```sh
-# Single file (prints to stdout)
-just transpile --source gut my_test_gut.gd > my_test.gd
-
-# Whole directory: rewrite every .gd file in-place
-just transpile --source gut test/cases/
-
-# Dry-run: see what would change without writing (exits 1 if any diff)
-just transpile --source gut --check test/cases/
+gdtest migrate gut test/
 ```
 
-**The `--source` directory mode rewrites files in place.** Use
-`git restore <dir>` or `git checkout -- <dir>` to revert if needed.
+This writes a converted copy of each test file to `.gdtest_rewrite/gut/`
+(another folder with `--out`), and leaves your tests as they are. Next to the
+copies, `gut_migration_report.md` lists, file by file, what was converted and
+what is left for you to change by hand. Review the copies, then move them over
+your tests.
 
-The transpiler covers common assertions and lifecycle hooks automatically.
-Complex patterns — multi-line method chains, engine error assertions, whole-object
-signal watchers — may need manual cleanup; see the API map below.
+The conversion covers common assertions and lifecycle hooks. Complex patterns,
+such as multi-line method chains, engine error assertions and whole-object
+signal watchers, may need manual cleanup: see the API map below.
 
 ## What GdTest does
 
@@ -79,6 +72,35 @@ node.my_signal.connect(func(): ...)
 # Correct
 node.my_signal.connect(func(_a, _b, _c): ...)
 ```
+
+## Critical migration gaps
+
+### Hard gaps
+
+- `assert_engine_error(...)` and `assert_engine_error_count(...)` do not have a pure-GDScript equivalent in `gdtest`. GUT hooks the engine error channel; `gdtest` does not.
+- `watch_signals(obj)` has no whole-object watcher equivalent. `gdtest` requires one `watch_signal(obj, sig)` per signal.
+
+### Medium gaps
+
+- `assert_push_error(...)` and `assert_push_warning(...)` only observe `Gdt.push_error()` and `Gdt.push_warning()`. Existing production code using native `push_error()` or `push_warning()` must be adapted if those assertions matter.
+- `before_all()` and `after_all()` move into a `GdtFixture` plugin via `before_suite()` and `after_suite()`.
+- Multiple-process-frame waiting is manual because `wait_process_frame()` only exposes a single frame at a time.
+
+### Small gaps
+
+- Some GUT convenience helpers collapse into inline expressions.
+- Negative file assertions and suite pass/fail bookkeeping helpers are not first-class APIs.
+
+## Migration effort by pattern
+
+| Pattern in the GUT suite | Expected effort |
+| --- | --- |
+| Mostly `assert_eq`, `assert_true`, `assert_null` | Trivial |
+| Named-signal assertions | Low |
+| Mock-heavy tests | Low to medium |
+| `before_all` or `after_all` setup | Medium |
+| `simulate(...)`-driven tests | Medium |
+| Engine error assertions | High |
 
 ## Full API map
 
@@ -261,32 +283,3 @@ Bonus `gdtest` APIs with no GUT equivalent:
 | `assert_freed(obj)` | `assert_false(is_instance_valid(obj))` | Workaround | No dedicated helper. |
 | `assert_not_freed(obj)` | `assert_true(is_instance_valid(obj))` | Workaround | No dedicated helper. |
 | `assert_no_new_orphans(msg)` | `assert_no_new_orphans(msg)` | Direct | |
-
-## Critical migration gaps
-
-### Hard gaps
-
-- `assert_engine_error(...)` and `assert_engine_error_count(...)` do not have a pure-GDScript equivalent in `gdtest`. GUT hooks the engine error channel; `gdtest` does not.
-- `watch_signals(obj)` has no whole-object watcher equivalent. `gdtest` requires one `watch_signal(obj, sig)` per signal.
-
-### Medium gaps
-
-- `assert_push_error(...)` and `assert_push_warning(...)` only observe `Gdt.push_error()` and `Gdt.push_warning()`. Existing production code using native `push_error()` or `push_warning()` must be adapted if those assertions matter.
-- `before_all()` and `after_all()` move into a `GdtFixture` plugin via `before_suite()` and `after_suite()`.
-- Multiple-process-frame waiting is manual because `wait_process_frame()` only exposes a single frame at a time.
-
-### Small gaps
-
-- Some GUT convenience helpers collapse into inline expressions.
-- Negative file assertions and suite pass/fail bookkeeping helpers are not first-class APIs.
-
-## Migration effort by pattern
-
-| Pattern in the GUT suite | Expected effort |
-| --- | --- |
-| Mostly `assert_eq`, `assert_true`, `assert_null` | Trivial |
-| Named-signal assertions | Low |
-| Mock-heavy tests | Low to medium |
-| `before_all` or `after_all` setup | Medium |
-| `simulate(...)`-driven tests | Medium |
-| Engine error assertions | High |

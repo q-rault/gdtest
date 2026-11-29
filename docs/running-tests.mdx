@@ -48,7 +48,7 @@ gdtest --affected-by res://src/player.gd          # the tests a file can affect
 gdtest --affected-by res://src/player.gd --list   # which ones, without running them
 ```
 
-gdtest builds the dependency graph of the project and runs the test files
+The runner builds the dependency graph of the project and runs the test files
 that reach a changed file. A file uses:
 
 - in a script: what it `extends`, `preload`s or `load`s, any other
@@ -60,13 +60,13 @@ A test file reaches the files it uses, the files those use, and so on. A
 change to a scene reruns the tests that use the scene, and the tests of the
 scripts in it.
 
-Some changes affect every test: `project.godot`, `gdtest.toml`, an autoload,
-and the gdtest addon. Files opened with `FileAccess` or `DirAccess` are not
+Some changes affect every test: `project.godot`, the test settings, an
+autoload, and the test addon. Files opened with `FileAccess` or `DirAccess` are not
 followed, unless a `"res://…"` string names them: they are mostly saves and
 logs.
 
-gdtest also learns from the tests it runs, as Vitest learns a test's dynamic
-imports by running it. While a test runs, gdtest notes the scene and the
+The runner also learns from the tests it runs, as Vitest learns a test's dynamic
+imports by running it. While a test runs, it notes the scene and the
 script of every node it adds to the tree, and keeps them per test file in
 `.godot/gdtest/uses.json`. A test file then also depends on what it was seen
 using: the scenes it loaded with a computed path, and the scripts of those
@@ -74,14 +74,14 @@ scenes. What a test file was seen using adds up over runs.
 
 A script that loads a computed path, such as `load(scene_path)`, may load
 any file. Until a test that reaches it has run once, that test runs on every
-change; gdtest names these scripts. Resources that are not nodes, such as a
+change; the runner names these scripts. Resources that are not nodes, such as a
 `.tres` loaded with a computed path, are not seen: say where such a script
 loads from with a comment, and it depends on that folder:
 
 ```gdscript
 # gdtest: loads res://gameplay/*.tscn
 func restore(data: Dictionary) -> Node:
-    return load(data.scene_path).instantiate()
+	return load(data.scene_path).instantiate()
 ```
 
 `res://gameplay/` is every file of the folder and the folders in it;
@@ -105,7 +105,7 @@ Tag a test with `## @tag` lines right above it:
 ## @tag slow
 ## @tag integration
 func test_full_match_simulation() -> void:
-    ...
+	...
 ```
 
 ```sh
@@ -131,7 +131,7 @@ gdtest --coverage --min-coverage 80        # fail below 80% line coverage
 gdtest --coverage --coverage-exclude "scripts/debug/**"
 ```
 
-gdtest instruments your scripts for the run, merges the counts from every
+The runner instruments your scripts for the run, merges the counts from every
 worker, prints a summary and writes an LCOV file that coverage services and
 editor extensions read.
 
@@ -147,14 +147,14 @@ A single file with every result and failure message, to attach to a CI run.
 ## Property tests
 
 `Gdt.forall` calls your check with generated inputs, 100 times by default. When a
-case fails, gdtest shrinks it to a smaller failing input and prints it with the
+case fails, the runner shrinks it to a smaller failing input and prints it with the
 seed:
 
 ```gdscript
 func test_damage_never_negative() -> void:
-    Gdt.forall([Gdt.gen_int(0, 1000), Gdt.gen_int(0, 1000)], func(attack: int, defense: int) -> void:
-        assert_gte(Battle.calc_damage(attack, defense), 0)
-    )
+	Gdt.forall([Gdt.gen_int(0, 1000), Gdt.gen_int(0, 1000)], func(attack: int, defense: int) -> void:
+		assert_gte(Battle.calc_damage(attack, defense), 0)
+	)
 ```
 
 Re-run that exact case with `gdtest --seed <seed>`. Generators are listed in
@@ -167,9 +167,9 @@ runs only them:
 
 ```gdscript
 func bench_pathfinding() -> void:
-    var result = Gdt.bench(func() -> void: grid.find_path(start, goal), 200)
-    print("median %.2f ms, p95 %.2f ms" % [result.median_ms, result.p95_ms])
-    Gdt.assert_completes_in(result, 4.0)
+	var result = Gdt.bench(func() -> void: grid.find_path(start, goal), 200)
+	print("median %.2f ms, p95 %.2f ms" % [result.median_ms, result.p95_ms])
+	Gdt.assert_completes_in(result, 4.0)
 ```
 
 ```sh
@@ -189,7 +189,7 @@ would notice those lines being wrong.
 gdtest test/ --mutate scripts/battle.gd
 ```
 
-For each small change gdtest can make to `battle.gd`, such as `<` into `<=` or
+For each small change the runner can make to `battle.gd`, such as `<` into `<=` or
 `+` into `-`, it runs the tests. A mutant is **killed** when a test fails and
 **survives** when every test still passes. The score at the end is the share of
 killed mutants; each survivor points at behaviour no test checks.
@@ -202,10 +202,6 @@ file during the run. `--mutate` can't be combined with `--watch`.
 
 ## CI
 
-```yaml
-- name: Run gdtest
-  run: gdtest test/ --profile ci --no-auto-import --reporter junit > results.xml
-```
-
-Split a long suite across jobs with `--partition`, then merge the results with
-`gdtest aggregate`, see [Partitioning](/docs/cli-reference#partitioning-ci-sharding).
+[Run it in CI](/ci) sets up `gdsuite check` and `gdsuite test` on GitHub
+Actions and other services. To split a long suite across jobs, see
+[Partitioning](/docs/cli-reference#partitioning-ci-sharding).

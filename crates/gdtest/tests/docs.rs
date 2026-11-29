@@ -19,7 +19,7 @@ fn gdtest_help(args: &[&str]) -> String {
 }
 
 fn all_pages() -> String {
-    let dir = format!("{}/../../docs/content/docs", env!("CARGO_MANIFEST_DIR"));
+    let dir = format!("{}/../../docs", env!("CARGO_MANIFEST_DIR"));
     let mut pages = String::new();
     for entry in fs::read_dir(dir).unwrap() {
         let path = entry.unwrap().path();
@@ -66,10 +66,14 @@ fn long_options(help: &str) -> Vec<String> {
 
 #[test]
 fn every_option_is_in_the_cli_reference() {
-    let docs = read("docs/content/docs/cli-reference.mdx");
+    let docs = read("docs/cli-reference.mdx");
     let top = gdtest_help(&[]);
     let mut commands = vec![(String::from("gdtest"), top.clone())];
-    for command in subcommands(&top) {
+    // The page is GDSuite's, which installs the addons itself (`init`).
+    for command in subcommands(&top)
+        .into_iter()
+        .filter(|command| command != "init")
+    {
         let help = gdtest_help(&[&command]);
         commands.push((format!("gdtest {command}"), help));
     }
@@ -86,7 +90,7 @@ fn every_option_is_in_the_cli_reference() {
     assert!(checked >= 20, "found only {checked} options in the help");
     assert!(
         missing.is_empty(),
-        "docs/content/docs/cli-reference.mdx does not mention: {}",
+        "docs/cli-reference.mdx does not mention: {}",
         missing.join(", ")
     );
 }
@@ -107,10 +111,14 @@ fn fields(config: &str, name: &str) -> Vec<String> {
 #[test]
 fn every_setting_is_documented() {
     let config = read("crates/gdtest/src/config.rs");
-    let docs = read("docs/content/docs/configuration.mdx");
+    let docs = read("docs/configuration.mdx");
     let settings = fields(&config, "GdtestConfig");
     assert!(settings.len() >= 10, "found only {settings:?}");
-    for key in &settings {
+    // GDSuite sets where Godot and the harness are.
+    for key in settings
+        .iter()
+        .filter(|key| !["godot_exe", "harness"].contains(&key.as_str()))
+    {
         assert!(
             docs.lines().any(|line| line
                 .trim_start()
@@ -118,7 +126,7 @@ fn every_setting_is_documented() {
                 .is_some_and(|rest| rest.trim_start().starts_with('=')))
                 || docs.contains(&format!("`{key}`"))
                 || docs.contains(&format!("[{key}.")),
-            "docs/content/docs/configuration.mdx does not show the `{key}` setting"
+            "docs/configuration.mdx does not show the `{key}` setting"
         );
     }
 

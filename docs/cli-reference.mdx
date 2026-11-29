@@ -9,7 +9,6 @@ description: Every gdtest flag, env var, and subcommand.
 gdtest                               # scan the project using discovery globs
 gdtest <target>... [options]
 gdtest res://test/foo.gd::test_bar   # one test, no worker pool
-gdtest init [--no-editor] [--force]
 gdtest aggregate <shard.xml>... [--output combined.xml]
 gdtest migrate gut|gdunit4 <inputs>... [--out DIR]
 ```
@@ -41,11 +40,11 @@ wins over the config file.
 |---|---|---|---|
 | `-j, --jobs <N>` | `GDTEST_JOBS` | CPU count | Parallel worker count (clamped by test count) |
 | `--isolation <MODE>` | `GDTEST_ISOLATION` | `file` | `file` \| `test` (see [below](#isolation-modes)) |
-| `--timeout <MS>` | `GDTEST_TIMEOUT` | `5000` | Per-test timeout; a test that exceeds it is an error. It is cancelled, and its worker restarts only if it does not end ([Timeouts](/docs/architecture#timeouts)) |
+| `--timeout <MS>` | `GDTEST_TIMEOUT` | `5000` | Per-test timeout; a test that exceeds it is an error. It is cancelled: its waits return at once, so it runs to its end and `after_each` cleans up. One awaiting something else, such as a signal, gets its worker restarted 2 seconds later |
 | `--timeout-warn <MS>` | `GDTEST_TIMEOUT_WARN` | off | Warn about slow tests without stopping them; must be below `--timeout` |
 | `--fail-fast` | `GDTEST_FAIL_FAST` | off | Stop after the first failure or error |
 | `--retries <N>` | `GDTEST_RETRIES` | `0` | Re-run a failing test up to N more times; timeouts and crashes are not retried |
-| `--profile <NAME>` | — | — | Activate a `[profile.NAME]` block from the config |
+| `--profile <NAME>` | — | — | Use a [profile](/docs/configuration#profiles) of the settings |
 | `--watch` | — | off | Re-run the affected tests after every change; Ctrl-C to exit |
 | `--no-rewrite` | — | off | Run `assert(a == b)` as written instead of rewriting it for rich diffs |
 | `--update-snapshots` | — | off | Accept new or changed [snapshot](/docs/snapshots) values |
@@ -118,7 +117,7 @@ extends GdTest            # every test in this file gets its own worker
 
 ## @isolation file
 func test_fast_path() -> void:   # except this one
-    pass
+	pass
 ```
 
 ## Partitioning (CI sharding)
@@ -144,22 +143,6 @@ the suite grows.
 
 ## Subcommands
 
-### `gdtest init`
-
-```sh
-gdtest init
-gdtest init --no-editor
-gdtest init --project-path /path/to/game
-gdtest init --force
-```
-
-Installs the bundled `addons/gdtest/` runtime and the `addons/gdtest_editor/`
-panel into the project. `--no-editor` installs only the runtime.
-
-If a file already exists with different contents, `init` stops rather than
-overwrite local changes. `--force` replaces the project copy with the version
-bundled in the current `gdtest` binary.
-
 ### `gdtest aggregate`
 
 ```sh
@@ -176,22 +159,11 @@ gdtest migrate gut test/
 gdtest migrate gdunit4 test/ --out .gdtest_rewrite/gdunit4
 ```
 
-Writes gdtest versions of GUT or gdUnit4 tests next to the originals, which are
-left untouched, plus a report of what could not be converted. Output goes to
-`.gdtest_rewrite/<framework>` unless `--out` is given. See
+Writes converted copies of GUT or gdUnit4 tests to `.gdtest_rewrite/<framework>`
+(or `--out`), with a report of what could not be converted. The originals are
+left untouched. See
 [Migrating from GUT](/docs/migrate-from-gut) and
 [Migrating from gdUnit4](/docs/migrate-from-gdunit4).
 
-## Single-test mode
-
-```sh
-gdtest res://test/test_player.gd::test_jump   # bypasses the pool; full stderr visible
-```
-
-## Exit codes
-
-| Code | Meaning |
-|---|---|
-| `0` | Every test passed |
-| `1` | A test failed, errored or crashed its worker; no test matched; with `--mutate`, a mutation survived; or gdtest could not run (the message says why) |
-| `2` | `--min-coverage` was not reached |
+`gdsuite test` exits with GDSuite's own codes: see
+[Commands → Exit codes](/reference/commands#exit-codes).
