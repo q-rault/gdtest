@@ -70,7 +70,10 @@ fn every_option_is_in_the_cli_reference() {
     let top = gdtest_help(&[]);
     let mut commands = vec![(String::from("gdtest"), top.clone())];
     // The page is GDSuite's, which installs the addons itself (`init`).
-    for command in subcommands(&top).into_iter().filter(|command| command != "init") {
+    for command in subcommands(&top)
+        .into_iter()
+        .filter(|command| command != "init")
+    {
         let help = gdtest_help(&[&command]);
         commands.push((format!("gdtest {command}"), help));
     }
