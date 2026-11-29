@@ -106,4 +106,18 @@ runner.simulate_mouse_button_pressed(MOUSE_BUTTON_LEFT, Vector2(320, 240))
 runner.simulate_mouse_button_released(MOUSE_BUTTON_LEFT, Vector2(320, 240))
 ```
 
+To click a `Control`, such as a `Button`, at its centre:
+
+```gdscript
+runner.simulate_click_control(control: Control)
+```
+
+It moves the mouse over the control, then presses and releases the left
+button there, which also works for a control inside a `CanvasLayer`. It needs
+a window: run these tests with `--display-mode windowed`.
+
+```gdscript
+runner.simulate_click_control(runner.scene.get_node("PlayButton"))
+```
+
 > **Headless limitation:** Mouse position events are routed by screen coordinates and require a display. In `--headless` mode, `Button` nodes hit-tested by mouse position will not respond. Use `Input.action_press` / `action_release` for UI interactions in headless tests.

@@ -187,3 +187,11 @@ left untouched, plus a report of what could not be converted. Output goes to
 ```sh
 gdtest res://test/test_player.gd::test_jump   # bypasses the pool; full stderr visible
 ```
+
+## Exit codes
+
+| Code | Meaning |
+|---|---|
+| `0` | Every test passed |
+| `1` | A test failed, errored or crashed its worker; no test matched; with `--mutate`, a mutation survived; or gdtest could not run (the message says why) |
+| `2` | `--min-coverage` was not reached |
