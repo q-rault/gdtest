@@ -1,6 +1,6 @@
 ---
 title: Assertions Reference
-description: Complete API reference for all gdtest assertion functions.
+description: Every assertion a test can make.
 ---
 
 All functions below are available as unqualified calls when your test class `extends GdTest`, or as `Gdt.*` static calls when it must extend an engine type. Functions written with a `Gdt.` prefix exist only as static calls.
@@ -124,9 +124,9 @@ await assert_signal_with_args(node, "signal_name", [arg1, arg2], timeout_ms = 10
 
 ```gdscript
 func test_player_emits_died() -> void:
-    player.hp = 0
-    player.take_damage(1)
-    await assert_signal(player, "died")
+	player.hp = 0
+	player.take_damage(1)
+	await assert_signal(player, "died")
 ```
 
 `assert_no_signal` passes if the signal is *not* emitted within the timeout.
@@ -183,10 +183,10 @@ reports every broken check. `assert_all` runs a block of checks and returns
 
 ```gdscript
 if not assert_all(func() -> void:
-    assert_eq(player.hp, 100)
-    assert_eq(player.mana, 50)
+	assert_eq(player.hp, 100)
+	assert_eq(player.mana, 50)
 ):
-    return
+	return
 ```
 
 ---
@@ -255,14 +255,14 @@ Define a `get_test_<name>_cases()` function that returns an `Array` of `[label, 
 
 ```gdscript
 func get_test_damage_cases() -> Array:
-    return [
-        ["zero defense", [10, 0, 10]],
-        ["partial defense", [10, 3, 7]],
-        ["full block", [5, 10, 0]],
-    ]
+	return [
+		["zero defense", [10, 0, 10]],
+		["partial defense", [10, 3, 7]],
+		["full block", [5, 10, 0]],
+	]
 
 func test_damage(attack: int, defense: int, expected: int) -> void:
-    assert_eq(Battle.calc_damage(attack, defense), expected)
+	assert_eq(Battle.calc_damage(attack, defense), expected)
 ```
 
 Each case emits a separate result: `test_damage[zero defense]`, `test_damage[partial defense]`, etc.
@@ -275,11 +275,11 @@ Inner classes named `describe_*` are treated as sub-suites. Each must declare `e
 
 ```gdscript
 class describe_Battle extends GdTest:
-    func test_basic_hit() -> void:
-        assert_eq(Battle.calc_damage(10, 3), 7)
+	func test_basic_hit() -> void:
+		assert_eq(Battle.calc_damage(10, 3), 7)
 
-    func test_crit() -> void:
-        assert_eq(Battle.calc_damage(10, 3, true), 14)
+	func test_crit() -> void:
+		assert_eq(Battle.calc_damage(10, 3, true), 14)
 ```
 
 Reported as `describe_Battle/test_basic_hit`, `describe_Battle/test_crit`.

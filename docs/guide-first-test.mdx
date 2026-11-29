@@ -1,11 +1,11 @@
 ---
 title: Writing Your First Test
-description: Learn the shape of a gdtest test file and the hooks you will use most often.
+description: Learn the shape of a test file and the hooks you will use most often.
 ---
 
 ## Smallest useful test
 
-A gdtest file is a normal GDScript file that:
+A test file is a normal GDScript file that:
 
 - extends `GdTest`
 - contains one or more `test_*` functions
@@ -15,7 +15,7 @@ A gdtest file is a normal GDScript file that:
 extends GdTest
 
 func test_basic_hit() -> void:
-    assert_eq(Battle.calc_damage(10, 3), 7)
+	assert_eq(Battle.calc_damage(10, 3), 7)
 ```
 
 Run it with:
@@ -24,7 +24,7 @@ Run it with:
 gdtest test/test_battle.gd
 ```
 
-## Why use gdtest assertions?
+## Why use these assertions?
 
 GDScript's built-in `assert()` stops the worker immediately on failure.
 
@@ -32,7 +32,7 @@ GDScript's built-in `assert()` stops the worker immediately on failure.
 assert(Battle.calc_damage(10, 3) == 7)
 ```
 
-gdtest assertions report the failure and continue with the rest of the suite.
+These assertions report the failure and continue with the rest of the suite.
 
 ```gdscript
 assert_eq(Battle.calc_damage(10, 3), 7)
@@ -46,13 +46,13 @@ They also show expected and actual values in the failure output.
 extends GdTest
 
 func test_basic_hit() -> void:
-    assert_eq(Battle.calc_damage(10, 3), 7)
+	assert_eq(Battle.calc_damage(10, 3), 7)
 
 func test_crit_doubles_damage() -> void:
-    assert_eq(Battle.calc_damage(10, 3, true), 14)
+	assert_eq(Battle.calc_damage(10, 3, true), 14)
 
 func test_no_negative_damage() -> void:
-    assert_eq(Battle.calc_damage(1, 999), 0)
+	assert_eq(Battle.calc_damage(1, 999), 0)
 ```
 
 Each `test_*` function runs in a fresh instance.
@@ -67,14 +67,14 @@ extends GdTest
 var attacker: Character
 
 func before_each() -> void:
-    attacker = Character.new()
-    attacker.strength = 10
+	attacker = Character.new()
+	attacker.strength = 10
 
 func after_each() -> void:
-    attacker.free()
+	attacker.free()
 
 func test_base_damage() -> void:
-    assert_eq(Battle.calc_damage(attacker, 3), 7)
+	assert_eq(Battle.calc_damage(attacker, 3), 7)
 ```
 
 Use `before_all` and `after_all` for one-time setup per file.
@@ -87,8 +87,8 @@ Inner classes named `describe_*` become sub-suites:
 extends GdTest
 
 class describe_critical_hit extends GdTest:
-    func test_doubles_damage() -> void:
-        assert_eq(Battle.calc_damage(10, 3, true), 14)
+	func test_doubles_damage() -> void:
+		assert_eq(Battle.calc_damage(10, 3, true), 14)
 ```
 
 Inner classes must also `extend GdTest`.
@@ -97,7 +97,7 @@ Inner classes must also `extend GdTest`.
 
 ```gdscript
 func test_not_ready() -> void:
-    pending("not implemented yet")
+	pending("not implemented yet")
 ```
 
 To run one test while debugging:

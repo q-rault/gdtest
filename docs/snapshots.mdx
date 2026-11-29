@@ -7,20 +7,20 @@ Your `SaveGame` system serialises the hero's state to a `Dictionary`. One day so
 
 ## How it works
 
-Call `assert_snapshot(value)` in your test. The first time it runs, gdtest writes the serialized value to a `.gdsnap` file and the test passes. Every subsequent run compares the current value against that stored file. If they differ, the test fails with a diff.
+Call `assert_snapshot(value)` in your test. The first time it runs, the test writes the serialized value to a `.gdsnap` file and the test passes. Every subsequent run compares the current value against that stored file. If they differ, the test fails with a diff.
 
 ```gdscript
 # test/test_save_game.gd
 extends GdTest
 
 func test_hero_save_format() -> void:
-    var hero = Hero.new()
-    hero.name = "Aria"
-    hero.hp = 80
-    hero.xp = 120
-    hero.inventory = ["sword", "potion"]
+	var hero = Hero.new()
+	hero.name = "Aria"
+	hero.hp = 80
+	hero.xp = 120
+	hero.inventory = ["sword", "potion"]
 
-    assert_snapshot(SaveGame.serialize(hero))
+	assert_snapshot(SaveGame.serialize(hero))
 ```
 
 First run — snapshot created, test passes:
@@ -45,14 +45,14 @@ Pass a name when a single test function captures more than one snapshot:
 
 ```gdscript
 func test_save_stages() -> void:
-    var hero = Hero.new()
-    hero.hp = 100
+	var hero = Hero.new()
+	hero.hp = 100
 
-    assert_snapshot(SaveGame.serialize(hero), "initial")
+	assert_snapshot(SaveGame.serialize(hero), "initial")
 
-    hero.hp = 50
-    hero.inventory.append("shield")
-    assert_snapshot(SaveGame.serialize(hero), "after_battle")
+	hero.hp = 50
+	hero.inventory.append("shield")
+	assert_snapshot(SaveGame.serialize(hero), "after_battle")
 ```
 
 Names must be unique within the test function. Omit the name to use an auto-incrementing index (`"0"`, `"1"`, …).

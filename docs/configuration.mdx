@@ -1,38 +1,18 @@
 ---
 title: Configuration
-description: gdtest's settings, in gdsuite.toml or gdtest.toml, with profile support.
+description: The test settings and profiles, in gdsuite.toml or gdtest.toml.
 ---
 
-## Where settings live
+Test settings go in the `[test]` section of `gdsuite.toml`, and profiles in
+`[test.profile.<name>]`. A flag on the command line wins over an environment
+variable, which wins over `gdsuite.toml`.
 
-gdtest reads its settings from one of two places, with the same keys:
-
-- the `[test]` section of `gdsuite.toml`, for a project that uses
-  [gdsuite](https://github.com/q-rault/gdsuite) and keeps every tool's settings
-  in one file;
-- `gdtest.toml`, for a project that uses gdtest alone.
-
-Place the file at your Godot project root (next to `project.godot`). gdtest
-looks in the folder it runs from, then in its parents, and stops at the Godot
-project root. gdtest reads the same file whether it is started by
-`gdsuite test`, from a terminal, or from the editor panel.
-
-**Keep gdtest's settings in one file.** When `gdsuite.toml` has a `[test]`
-section, a `gdtest.toml` next to it is ignored, with a warning: the two files
-are not merged.
-
-Priority order: **CLI flag > env var > config file > built-in default**
-
-## gdtest.toml
-
-When `godot_exe` is not set, gdtest looks for a Godot 4 binary under common command names and install locations.
+## Settings
 
 ```toml
 # gdtest.toml — all fields are optional
 
-godot_exe  = "C:/tools/Godot.exe"   # default: auto-discovered
 display_mode = "headless"           # "headless" | "windowed"
-harness    = "addons/gdtest/gdtest_worker.gd"  # path to gdtest_worker.gd
 jobs       = 4          # parallel workers (default: CPU count)
 reporter   = "pretty"   # "pretty" | "tap" | "json" | "junit"
 isolation  = "file"     # "file" | "test"
@@ -47,6 +27,8 @@ exclude    = ["test/manual/**"]  # discovery excludes for directory/default scan
 plugins    = ["res://test/support/slack_reporter.gd"]  # see below
 ```
 
+GDSuite sets where Godot and the test harness are: `gdsuite init --godot-exe`
+records Godot's path for your machine (see [Configure](/configure)).
 A profile accepts the same keys except `godot_exe`, `include` and `plugins`.
 
 `exclude` is for your own folders. Hidden folders (`.godot`, `.git`…),
@@ -59,8 +41,6 @@ Profiles overlay the base config — useful for CI vs local settings:
 
 ```toml
 # gdtest.toml
-harness = "addons/gdtest/gdtest_worker.gd"
-
 [profile.ci]
 reporter  = "junit"
 fail_fast = true
@@ -106,10 +86,10 @@ every suite and test:
 extends Gdt.GdtReporter
 
 func on_test_fail(file: String, name: String, us: int, failures: Array) -> void:
-    print("FAILED %s :: %s" % [file, name])
+	print("FAILED %s :: %s" % [file, name])
 
 func on_run_end(passed: int, failed: int, skipped: int) -> void:
-    print("%d passed, %d failed" % [passed, failed])
+	print("%d passed, %d failed" % [passed, failed])
 ```
 
 A reporter can also implement `on_run_start(total_tests)`,
@@ -118,26 +98,3 @@ A reporter can also implement `on_run_start(total_tests)`,
 A fixture implements any of `before_suite()`, `after_suite()`, `before_each()`
 and `after_each()`.
 
-## CI example (GitHub Actions)
-
-```yaml
-- name: Run gdtest
-  run: gdtest test/ --profile ci --no-auto-import
-```
-
-JUnit XML integrates with GitHub's test reporter when piped to a file.
-
-## In gdsuite.toml
-
-Every key above goes under `[test]`, and profiles under `[test.profile.<name>]`:
-
-```toml
-# gdsuite.toml
-[test]
-harness = "addons/gdtest/gdtest_worker.gd"
-exclude = ["test/helpers/**", "test/mocks/**"]
-
-[test.profile.ci]
-reporter = "junit"
-fail_fast = true
-```

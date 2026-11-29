@@ -16,15 +16,15 @@ A player walks into a health potion and the scene emits a `collected` signal. Th
 extends GdTest
 
 func test_potion_heals_player() -> void:
-    var runner = scene_runner(load("res://levels/test_room.tscn"))
-    var player = runner.scene.get_node("Player")
-    player.hp = 50
+	var runner = scene_runner(load("res://levels/test_room.tscn"))
+	var player = runner.scene.get_node("Player")
+	player.hp = 50
 
-    runner.simulate_action_pressed("move_right")
-    await runner.simulate_frames(20)
-    runner.simulate_action_released("move_right")
+	runner.simulate_action_pressed("move_right")
+	await runner.simulate_frames(20)
+	runner.simulate_action_released("move_right")
 
-    assert_eq(player.hp, 80)
+	assert_eq(player.hp, 80)
 ```
 
 `runner.scene` is the instantiated root node. The runner adds it to the scene tree and frees it at the end of the test — no manual cleanup needed.
@@ -35,13 +35,13 @@ Use `simulate_frames` to advance process frames by count, or `simulate_seconds` 
 
 ```gdscript
 func test_respawn_timer() -> void:
-    var runner = scene_runner(load("res://player/player.tscn"))
-    var player = runner.scene
+	var runner = scene_runner(load("res://player/player.tscn"))
+	var player = runner.scene
 
-    player.die()
-    await runner.simulate_seconds(3.0)
+	player.die()
+	await runner.simulate_seconds(3.0)
 
-    assert_true(player.is_alive())
+	assert_true(player.is_alive())
 ```
 
 ```gdscript
@@ -57,14 +57,14 @@ Use `simulate_action_pressed` and `simulate_action_released` to fire InputMap ac
 
 ```gdscript
 func test_jump_increases_y_velocity() -> void:
-    var runner = scene_runner(load("res://player/player.tscn"))
-    var player = runner.scene
+	var runner = scene_runner(load("res://player/player.tscn"))
+	var player = runner.scene
 
-    runner.simulate_action_pressed("jump")
-    await runner.simulate_frames(3)
-    runner.simulate_action_released("jump")
+	runner.simulate_action_pressed("jump")
+	await runner.simulate_frames(3)
+	runner.simulate_action_released("jump")
 
-    assert_lt(player.velocity.y, 0.0)
+	assert_lt(player.velocity.y, 0.0)
 ```
 
 Held actions are automatically released when the runner is freed — input state never leaks between tests.
