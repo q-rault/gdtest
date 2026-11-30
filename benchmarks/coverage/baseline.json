@@ -1,0 +1,3813 @@
+{
+  "generated_at": "2026-11-30 08:29 UTC",
+  "gdtest_version": "0.2.17",
+  "versions": {
+    "gut": "v9.7.1",
+    "gdunit4": "v6.2.3"
+  },
+  "summary": {
+    "gut": {
+      "total": 121,
+      "deprecated_excluded": 9,
+      "native": 31,
+      "rewritten": 7,
+      "hook": 4,
+      "flagged": 13,
+      "gap": 66,
+      "works_pct": 34.7,
+      "reported_pct": 45.5
+    },
+    "gut/GutTest": {
+      "total": 121,
+      "deprecated_excluded": 9,
+      "native": 31,
+      "rewritten": 7,
+      "hook": 4,
+      "flagged": 13,
+      "gap": 66,
+      "works_pct": 34.7,
+      "reported_pct": 45.5
+    },
+    "gdunit4": {
+      "total": 315,
+      "deprecated_excluded": 4,
+      "native": 141,
+      "rewritten": 2,
+      "hook": 4,
+      "flagged": 43,
+      "gap": 125,
+      "works_pct": 46.7,
+      "reported_pct": 60.3
+    },
+    "gdunit4/GdUnitTestSuite": {
+      "total": 87,
+      "deprecated_excluded": 1,
+      "native": 15,
+      "rewritten": 0,
+      "hook": 4,
+      "flagged": 7,
+      "gap": 61,
+      "works_pct": 21.8,
+      "reported_pct": 29.9
+    },
+    "gdunit4/GdUnitArrayAssert": {
+      "total": 23,
+      "deprecated_excluded": 0,
+      "native": 15,
+      "rewritten": 0,
+      "hook": 0,
+      "flagged": 2,
+      "gap": 6,
+      "works_pct": 65.2,
+      "reported_pct": 73.9
+    },
+    "gdunit4/GdUnitBoolAssert": {
+      "total": 8,
+      "deprecated_excluded": 0,
+      "native": 6,
+      "rewritten": 0,
+      "hook": 0,
+      "flagged": 2,
+      "gap": 0,
+      "works_pct": 75.0,
+      "reported_pct": 100.0
+    },
+    "gdunit4/GdUnitDictionaryAssert": {
+      "total": 17,
+      "deprecated_excluded": 0,
+      "native": 12,
+      "rewritten": 0,
+      "hook": 0,
+      "flagged": 2,
+      "gap": 3,
+      "works_pct": 70.6,
+      "reported_pct": 82.4
+    },
+    "gdunit4/GdUnitFailureAssert": {
+      "total": 13,
+      "deprecated_excluded": 0,
+      "native": 4,
+      "rewritten": 0,
+      "hook": 0,
+      "flagged": 2,
+      "gap": 7,
+      "works_pct": 30.8,
+      "reported_pct": 46.2
+    },
+    "gdunit4/GdUnitFileAssert": {
+      "total": 10,
+      "deprecated_excluded": 0,
+      "native": 2,
+      "rewritten": 0,
+      "hook": 0,
+      "flagged": 2,
+      "gap": 6,
+      "works_pct": 20.0,
+      "reported_pct": 40.0
+    },
+    "gdunit4/GdUnitFloatAssert": {
+      "total": 18,
+      "deprecated_excluded": 0,
+      "native": 16,
+      "rewritten": 0,
+      "hook": 0,
+      "flagged": 2,
+      "gap": 0,
+      "works_pct": 88.9,
+      "reported_pct": 100.0
+    },
+    "gdunit4/GdUnitFuncAssert": {
+      "total": 9,
+      "deprecated_excluded": 0,
+      "native": 6,
+      "rewritten": 0,
+      "hook": 0,
+      "flagged": 2,
+      "gap": 1,
+      "works_pct": 66.7,
+      "reported_pct": 88.9
+    },
+    "gdunit4/GdUnitGodotErrorAssert": {
+      "total": 10,
+      "deprecated_excluded": 0,
+      "native": 4,
+      "rewritten": 0,
+      "hook": 0,
+      "flagged": 2,
+      "gap": 4,
+      "works_pct": 40.0,
+      "reported_pct": 60.0
+    },
+    "gdunit4/GdUnitIntAssert": {
+      "total": 19,
+      "deprecated_excluded": 0,
+      "native": 17,
+      "rewritten": 0,
+      "hook": 0,
+      "flagged": 2,
+      "gap": 0,
+      "works_pct": 89.5,
+      "reported_pct": 100.0
+    },
+    "gdunit4/GdUnitObjectAssert": {
+      "total": 13,
+      "deprecated_excluded": 0,
+      "native": 8,
+      "rewritten": 0,
+      "hook": 0,
+      "flagged": 2,
+      "gap": 3,
+      "works_pct": 61.5,
+      "reported_pct": 76.9
+    },
+    "gdunit4/GdUnitResultAssert": {
+      "total": 12,
+      "deprecated_excluded": 0,
+      "native": 5,
+      "rewritten": 0,
+      "hook": 0,
+      "flagged": 2,
+      "gap": 5,
+      "works_pct": 41.7,
+      "reported_pct": 58.3
+    },
+    "gdunit4/GdUnitSignalAssert": {
+      "total": 10,
+      "deprecated_excluded": 0,
+      "native": 2,
+      "rewritten": 0,
+      "hook": 0,
+      "flagged": 2,
+      "gap": 6,
+      "works_pct": 20.0,
+      "reported_pct": 40.0
+    },
+    "gdunit4/GdUnitStringAssert": {
+      "total": 17,
+      "deprecated_excluded": 0,
+      "native": 15,
+      "rewritten": 0,
+      "hook": 0,
+      "flagged": 2,
+      "gap": 0,
+      "works_pct": 88.2,
+      "reported_pct": 100.0
+    },
+    "gdunit4/GdUnitVectorAssert": {
+      "total": 13,
+      "deprecated_excluded": 0,
+      "native": 10,
+      "rewritten": 0,
+      "hook": 0,
+      "flagged": 2,
+      "gap": 1,
+      "works_pct": 76.9,
+      "reported_pct": 92.3
+    },
+    "gdunit4/GdUnitSceneRunner": {
+      "total": 36,
+      "deprecated_excluded": 3,
+      "native": 4,
+      "rewritten": 2,
+      "hook": 0,
+      "flagged": 8,
+      "gap": 22,
+      "works_pct": 16.7,
+      "reported_pct": 38.9
+    }
+  },
+  "rows": [
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitArrayAssert",
+      "name": "append_failure_message",
+      "deprecated": false,
+      "status": "flagged",
+      "detail": "blocked: Fluent failure-message appends are not supported by the compat layer."
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitArrayAssert",
+      "name": "contains",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitArrayAssert",
+      "name": "contains_exactly",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitArrayAssert",
+      "name": "contains_exactly_in_any_order",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitArrayAssert",
+      "name": "contains_same",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `contains_same` on Gdunit4Chain; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitArrayAssert",
+      "name": "contains_same_exactly",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `contains_same_exactly` on Gdunit4Chain; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitArrayAssert",
+      "name": "contains_same_exactly_in_any_order",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `contains_same_exactly_in_any_order` on Gdunit4Chain; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitArrayAssert",
+      "name": "extract",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `extract` on Gdunit4Chain; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitArrayAssert",
+      "name": "extractv",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `extractv` on Gdunit4Chain; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitArrayAssert",
+      "name": "has_size",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitArrayAssert",
+      "name": "is_empty",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitArrayAssert",
+      "name": "is_equal",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitArrayAssert",
+      "name": "is_equal_ignoring_case",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitArrayAssert",
+      "name": "is_not_empty",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitArrayAssert",
+      "name": "is_not_equal",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitArrayAssert",
+      "name": "is_not_equal_ignoring_case",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitArrayAssert",
+      "name": "is_not_null",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitArrayAssert",
+      "name": "is_not_same",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitArrayAssert",
+      "name": "is_null",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitArrayAssert",
+      "name": "is_same",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitArrayAssert",
+      "name": "not_contains",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitArrayAssert",
+      "name": "not_contains_same",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `not_contains_same` on Gdunit4Chain; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitArrayAssert",
+      "name": "override_failure_message",
+      "deprecated": false,
+      "status": "flagged",
+      "detail": "blocked: Fluent failure-message overrides are not supported by the compat layer."
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitBoolAssert",
+      "name": "append_failure_message",
+      "deprecated": false,
+      "status": "flagged",
+      "detail": "blocked: Fluent failure-message appends are not supported by the compat layer."
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitBoolAssert",
+      "name": "is_equal",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitBoolAssert",
+      "name": "is_false",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitBoolAssert",
+      "name": "is_not_equal",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitBoolAssert",
+      "name": "is_not_null",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitBoolAssert",
+      "name": "is_null",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitBoolAssert",
+      "name": "is_true",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitBoolAssert",
+      "name": "override_failure_message",
+      "deprecated": false,
+      "status": "flagged",
+      "detail": "blocked: Fluent failure-message overrides are not supported by the compat layer."
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitDictionaryAssert",
+      "name": "append_failure_message",
+      "deprecated": false,
+      "status": "flagged",
+      "detail": "blocked: Fluent failure-message appends are not supported by the compat layer."
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitDictionaryAssert",
+      "name": "contains_key_value",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitDictionaryAssert",
+      "name": "contains_keys",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitDictionaryAssert",
+      "name": "contains_same_key_value",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `contains_same_key_value` on Gdunit4Chain; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitDictionaryAssert",
+      "name": "contains_same_keys",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `contains_same_keys` on Gdunit4Chain; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitDictionaryAssert",
+      "name": "has_size",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitDictionaryAssert",
+      "name": "is_empty",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitDictionaryAssert",
+      "name": "is_equal",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitDictionaryAssert",
+      "name": "is_not_empty",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitDictionaryAssert",
+      "name": "is_not_equal",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitDictionaryAssert",
+      "name": "is_not_null",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitDictionaryAssert",
+      "name": "is_not_same",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitDictionaryAssert",
+      "name": "is_null",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitDictionaryAssert",
+      "name": "is_same",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitDictionaryAssert",
+      "name": "not_contains_keys",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitDictionaryAssert",
+      "name": "not_contains_same_keys",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `not_contains_same_keys` on Gdunit4Chain; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitDictionaryAssert",
+      "name": "override_failure_message",
+      "deprecated": false,
+      "status": "flagged",
+      "detail": "blocked: Fluent failure-message overrides are not supported by the compat layer."
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitFailureAssert",
+      "name": "append_failure_message",
+      "deprecated": false,
+      "status": "flagged",
+      "detail": "blocked: Fluent failure-message appends are not supported by the compat layer."
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitFailureAssert",
+      "name": "contains_message",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `contains_message` on Gdunit4Chain; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitFailureAssert",
+      "name": "has_line",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `has_line` on Gdunit4Chain; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitFailureAssert",
+      "name": "has_message",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `has_message` on Gdunit4Chain; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitFailureAssert",
+      "name": "has_stack_trace",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `has_stack_trace` on Gdunit4Chain; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitFailureAssert",
+      "name": "is_equal",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitFailureAssert",
+      "name": "is_failed",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `is_failed` on Gdunit4Chain; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitFailureAssert",
+      "name": "is_not_equal",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitFailureAssert",
+      "name": "is_not_null",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitFailureAssert",
+      "name": "is_null",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitFailureAssert",
+      "name": "is_success",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `is_success` on Gdunit4Chain; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitFailureAssert",
+      "name": "override_failure_message",
+      "deprecated": false,
+      "status": "flagged",
+      "detail": "blocked: Fluent failure-message overrides are not supported by the compat layer."
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitFailureAssert",
+      "name": "starts_with_message",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `starts_with_message` on Gdunit4Chain; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitFileAssert",
+      "name": "append_failure_message",
+      "deprecated": false,
+      "status": "flagged",
+      "detail": "blocked: Fluent failure-message appends are not supported by the compat layer."
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitFileAssert",
+      "name": "contains_exactly",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `contains_exactly` on GdtFileAssert; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitFileAssert",
+      "name": "exists",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitFileAssert",
+      "name": "is_equal",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `is_equal` on GdtFileAssert; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitFileAssert",
+      "name": "is_file",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitFileAssert",
+      "name": "is_not_equal",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `is_not_equal` on GdtFileAssert; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitFileAssert",
+      "name": "is_not_null",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `is_not_null` on GdtFileAssert; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitFileAssert",
+      "name": "is_null",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `is_null` on GdtFileAssert; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitFileAssert",
+      "name": "is_script",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `is_script` on GdtFileAssert; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitFileAssert",
+      "name": "override_failure_message",
+      "deprecated": false,
+      "status": "flagged",
+      "detail": "blocked: Fluent failure-message overrides are not supported by the compat layer."
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitFloatAssert",
+      "name": "append_failure_message",
+      "deprecated": false,
+      "status": "flagged",
+      "detail": "blocked: Fluent failure-message appends are not supported by the compat layer."
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitFloatAssert",
+      "name": "is_between",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitFloatAssert",
+      "name": "is_equal",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitFloatAssert",
+      "name": "is_equal_approx",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitFloatAssert",
+      "name": "is_greater",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitFloatAssert",
+      "name": "is_greater_equal",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitFloatAssert",
+      "name": "is_in",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitFloatAssert",
+      "name": "is_less",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitFloatAssert",
+      "name": "is_less_equal",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitFloatAssert",
+      "name": "is_negative",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitFloatAssert",
+      "name": "is_not_equal",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitFloatAssert",
+      "name": "is_not_in",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitFloatAssert",
+      "name": "is_not_negative",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitFloatAssert",
+      "name": "is_not_null",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitFloatAssert",
+      "name": "is_not_zero",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitFloatAssert",
+      "name": "is_null",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitFloatAssert",
+      "name": "is_zero",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitFloatAssert",
+      "name": "override_failure_message",
+      "deprecated": false,
+      "status": "flagged",
+      "detail": "blocked: Fluent failure-message overrides are not supported by the compat layer."
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitFuncAssert",
+      "name": "append_failure_message",
+      "deprecated": false,
+      "status": "flagged",
+      "detail": "blocked: Fluent failure-message appends are not supported by the compat layer."
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitFuncAssert",
+      "name": "is_equal",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitFuncAssert",
+      "name": "is_false",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitFuncAssert",
+      "name": "is_not_equal",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitFuncAssert",
+      "name": "is_not_null",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitFuncAssert",
+      "name": "is_null",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitFuncAssert",
+      "name": "is_true",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitFuncAssert",
+      "name": "override_failure_message",
+      "deprecated": false,
+      "status": "flagged",
+      "detail": "blocked: Fluent failure-message overrides are not supported by the compat layer."
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitFuncAssert",
+      "name": "wait_until",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `wait_until` on Gdunit4Chain; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitGodotErrorAssert",
+      "name": "append_failure_message",
+      "deprecated": false,
+      "status": "flagged",
+      "detail": "blocked: Fluent failure-message appends are not supported by the compat layer."
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitGodotErrorAssert",
+      "name": "is_equal",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitGodotErrorAssert",
+      "name": "is_not_equal",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitGodotErrorAssert",
+      "name": "is_not_null",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitGodotErrorAssert",
+      "name": "is_null",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitGodotErrorAssert",
+      "name": "is_push_error",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `is_push_error` on Gdunit4Chain; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitGodotErrorAssert",
+      "name": "is_push_warning",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `is_push_warning` on Gdunit4Chain; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitGodotErrorAssert",
+      "name": "is_runtime_error",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `is_runtime_error` on Gdunit4Chain; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitGodotErrorAssert",
+      "name": "is_success",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `is_success` on Gdunit4Chain; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitGodotErrorAssert",
+      "name": "override_failure_message",
+      "deprecated": false,
+      "status": "flagged",
+      "detail": "blocked: Fluent failure-message overrides are not supported by the compat layer."
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitIntAssert",
+      "name": "append_failure_message",
+      "deprecated": false,
+      "status": "flagged",
+      "detail": "blocked: Fluent failure-message appends are not supported by the compat layer."
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitIntAssert",
+      "name": "is_between",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitIntAssert",
+      "name": "is_equal",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitIntAssert",
+      "name": "is_even",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitIntAssert",
+      "name": "is_greater",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitIntAssert",
+      "name": "is_greater_equal",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitIntAssert",
+      "name": "is_in",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitIntAssert",
+      "name": "is_less",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitIntAssert",
+      "name": "is_less_equal",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitIntAssert",
+      "name": "is_negative",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitIntAssert",
+      "name": "is_not_equal",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitIntAssert",
+      "name": "is_not_in",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitIntAssert",
+      "name": "is_not_negative",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitIntAssert",
+      "name": "is_not_null",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitIntAssert",
+      "name": "is_not_zero",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitIntAssert",
+      "name": "is_null",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitIntAssert",
+      "name": "is_odd",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitIntAssert",
+      "name": "is_zero",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitIntAssert",
+      "name": "override_failure_message",
+      "deprecated": false,
+      "status": "flagged",
+      "detail": "blocked: Fluent failure-message overrides are not supported by the compat layer."
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitObjectAssert",
+      "name": "append_failure_message",
+      "deprecated": false,
+      "status": "flagged",
+      "detail": "blocked: Fluent failure-message appends are not supported by the compat layer."
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitObjectAssert",
+      "name": "is_equal",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitObjectAssert",
+      "name": "is_inheriting",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `is_inheriting` on Gdunit4Chain; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitObjectAssert",
+      "name": "is_instanceof",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitObjectAssert",
+      "name": "is_not_equal",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitObjectAssert",
+      "name": "is_not_inheriting",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `is_not_inheriting` on Gdunit4Chain; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitObjectAssert",
+      "name": "is_not_instanceof",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitObjectAssert",
+      "name": "is_not_null",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitObjectAssert",
+      "name": "is_not_same",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitObjectAssert",
+      "name": "is_null",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitObjectAssert",
+      "name": "is_same",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitObjectAssert",
+      "name": "is_valid",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `is_valid` on Gdunit4Chain; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitObjectAssert",
+      "name": "override_failure_message",
+      "deprecated": false,
+      "status": "flagged",
+      "detail": "blocked: Fluent failure-message overrides are not supported by the compat layer."
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitResultAssert",
+      "name": "append_failure_message",
+      "deprecated": false,
+      "status": "flagged",
+      "detail": "blocked: Fluent failure-message appends are not supported by the compat layer."
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitResultAssert",
+      "name": "contains_message",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `contains_message` on Gdunit4Chain; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitResultAssert",
+      "name": "is_empty",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitResultAssert",
+      "name": "is_equal",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitResultAssert",
+      "name": "is_error",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `is_error` on Gdunit4Chain; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitResultAssert",
+      "name": "is_not_equal",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitResultAssert",
+      "name": "is_not_null",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitResultAssert",
+      "name": "is_null",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitResultAssert",
+      "name": "is_success",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `is_success` on Gdunit4Chain; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitResultAssert",
+      "name": "is_value",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `is_value` on Gdunit4Chain; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitResultAssert",
+      "name": "is_warning",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `is_warning` on Gdunit4Chain; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitResultAssert",
+      "name": "override_failure_message",
+      "deprecated": false,
+      "status": "flagged",
+      "detail": "blocked: Fluent failure-message overrides are not supported by the compat layer."
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitSceneRunner",
+      "name": "await_func",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `await_func` on SceneRunner; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitSceneRunner",
+      "name": "await_func_on",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `await_func_on` on SceneRunner; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitSceneRunner",
+      "name": "await_input_processed",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `await_input_processed` on SceneRunner; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitSceneRunner",
+      "name": "await_signal",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `await_signal` on SceneRunner; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitSceneRunner",
+      "name": "await_signal_on",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `await_signal_on` on SceneRunner; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitSceneRunner",
+      "name": "find_child",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `find_child` on SceneRunner; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitSceneRunner",
+      "name": "get_global_mouse_position",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `get_global_mouse_position` on SceneRunner; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitSceneRunner",
+      "name": "get_mouse_position",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `get_mouse_position` on SceneRunner; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitSceneRunner",
+      "name": "get_property",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `get_property` on SceneRunner; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitSceneRunner",
+      "name": "get_screen_touch_drag_position",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `get_screen_touch_drag_position` on SceneRunner; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitSceneRunner",
+      "name": "invoke",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `invoke` on SceneRunner; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitSceneRunner",
+      "name": "move_window_to_background",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `move_window_to_background` on SceneRunner; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitSceneRunner",
+      "name": "move_window_to_foreground",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `move_window_to_foreground` on SceneRunner; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitSceneRunner",
+      "name": "scene",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `scene` on SceneRunner; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitSceneRunner",
+      "name": "set_mouse_position",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `set_mouse_position` on SceneRunner; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitSceneRunner",
+      "name": "set_property",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `set_property` on SceneRunner; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitSceneRunner",
+      "name": "set_time_factor",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `set_time_factor` on SceneRunner; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitSceneRunner",
+      "name": "simulate_action_press",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `simulate_action_press` on SceneRunner; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitSceneRunner",
+      "name": "simulate_action_pressed",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitSceneRunner",
+      "name": "simulate_action_release",
+      "deprecated": false,
+      "status": "rewritten",
+      "detail": "-> simulate_action_released"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitSceneRunner",
+      "name": "simulate_frames",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitSceneRunner",
+      "name": "simulate_key_press",
+      "deprecated": true,
+      "status": "gap",
+      "detail": "no `simulate_key_press` on SceneRunner; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitSceneRunner",
+      "name": "simulate_key_pressed",
+      "deprecated": true,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitSceneRunner",
+      "name": "simulate_key_release",
+      "deprecated": true,
+      "status": "rewritten",
+      "detail": "-> simulate_key_released"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitSceneRunner",
+      "name": "simulate_mouse_button_press",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `simulate_mouse_button_press` on SceneRunner; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitSceneRunner",
+      "name": "simulate_mouse_button_pressed",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitSceneRunner",
+      "name": "simulate_mouse_button_release",
+      "deprecated": false,
+      "status": "rewritten",
+      "detail": "-> simulate_mouse_button_released"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitSceneRunner",
+      "name": "simulate_mouse_move",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitSceneRunner",
+      "name": "simulate_mouse_move_absolute",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `simulate_mouse_move_absolute` on SceneRunner; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitSceneRunner",
+      "name": "simulate_mouse_move_relative",
+      "deprecated": false,
+      "status": "flagged",
+      "detail": "blocked: Relative mouse movement has no gdtest equivalent in v1."
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitSceneRunner",
+      "name": "simulate_screen_touch_drag",
+      "deprecated": false,
+      "status": "flagged",
+      "detail": "blocked: Touch simulation helpers have no gdtest equivalent in v1."
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitSceneRunner",
+      "name": "simulate_screen_touch_drag_absolute",
+      "deprecated": false,
+      "status": "flagged",
+      "detail": "blocked: Touch simulation helpers have no gdtest equivalent in v1."
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitSceneRunner",
+      "name": "simulate_screen_touch_drag_drop",
+      "deprecated": false,
+      "status": "flagged",
+      "detail": "blocked: Touch simulation helpers have no gdtest equivalent in v1."
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitSceneRunner",
+      "name": "simulate_screen_touch_drag_relative",
+      "deprecated": false,
+      "status": "flagged",
+      "detail": "blocked: Touch simulation helpers have no gdtest equivalent in v1."
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitSceneRunner",
+      "name": "simulate_screen_touch_press",
+      "deprecated": false,
+      "status": "flagged",
+      "detail": "blocked: Touch simulation helpers have no gdtest equivalent in v1."
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitSceneRunner",
+      "name": "simulate_screen_touch_pressed",
+      "deprecated": false,
+      "status": "flagged",
+      "detail": "blocked: Touch simulation helpers have no gdtest equivalent in v1."
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitSceneRunner",
+      "name": "simulate_screen_touch_release",
+      "deprecated": false,
+      "status": "flagged",
+      "detail": "blocked: Touch simulation helpers have no gdtest equivalent in v1."
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitSceneRunner",
+      "name": "simulate_until_object_signal",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `simulate_until_object_signal` on SceneRunner; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitSceneRunner",
+      "name": "simulate_until_signal",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `simulate_until_signal` on SceneRunner; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitSignalAssert",
+      "name": "append_failure_message",
+      "deprecated": false,
+      "status": "flagged",
+      "detail": "blocked: Fluent failure-message appends are not supported by the compat layer."
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitSignalAssert",
+      "name": "is_emitted",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitSignalAssert",
+      "name": "is_equal",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `is_equal` on GdtSignalAssert; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitSignalAssert",
+      "name": "is_not_emitted",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitSignalAssert",
+      "name": "is_not_equal",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `is_not_equal` on GdtSignalAssert; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitSignalAssert",
+      "name": "is_not_null",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `is_not_null` on GdtSignalAssert; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitSignalAssert",
+      "name": "is_null",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `is_null` on GdtSignalAssert; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitSignalAssert",
+      "name": "is_signal_exists",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `is_signal_exists` on GdtSignalAssert; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitSignalAssert",
+      "name": "override_failure_message",
+      "deprecated": false,
+      "status": "flagged",
+      "detail": "blocked: Fluent failure-message overrides are not supported by the compat layer."
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitSignalAssert",
+      "name": "wait_until",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `wait_until` on GdtSignalAssert; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitStringAssert",
+      "name": "append_failure_message",
+      "deprecated": false,
+      "status": "flagged",
+      "detail": "blocked: Fluent failure-message appends are not supported by the compat layer."
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitStringAssert",
+      "name": "contains",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitStringAssert",
+      "name": "contains_ignoring_case",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitStringAssert",
+      "name": "ends_with",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitStringAssert",
+      "name": "has_length",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitStringAssert",
+      "name": "is_empty",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitStringAssert",
+      "name": "is_equal",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitStringAssert",
+      "name": "is_equal_ignoring_case",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitStringAssert",
+      "name": "is_not_empty",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitStringAssert",
+      "name": "is_not_equal",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitStringAssert",
+      "name": "is_not_equal_ignoring_case",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitStringAssert",
+      "name": "is_not_null",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitStringAssert",
+      "name": "is_null",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitStringAssert",
+      "name": "not_contains",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitStringAssert",
+      "name": "not_contains_ignoring_case",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitStringAssert",
+      "name": "override_failure_message",
+      "deprecated": false,
+      "status": "flagged",
+      "detail": "blocked: Fluent failure-message overrides are not supported by the compat layer."
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitStringAssert",
+      "name": "starts_with",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitTestSuite",
+      "name": "ResourcePath",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `ResourcePath` on GdTestCompatGdUnit; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitTestSuite",
+      "name": "add_child",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `add_child` on GdTestCompatGdUnit; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitTestSuite",
+      "name": "after",
+      "deprecated": false,
+      "status": "hook",
+      "detail": "worker calls it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitTestSuite",
+      "name": "after_test",
+      "deprecated": false,
+      "status": "hook",
+      "detail": "worker calls it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitTestSuite",
+      "name": "any",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `any` on GdTestCompatGdUnit; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitTestSuite",
+      "name": "any_aabb",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `any_aabb` on GdTestCompatGdUnit; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitTestSuite",
+      "name": "any_array",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `any_array` on GdTestCompatGdUnit; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitTestSuite",
+      "name": "any_basis",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `any_basis` on GdTestCompatGdUnit; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitTestSuite",
+      "name": "any_bool",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `any_bool` on GdTestCompatGdUnit; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitTestSuite",
+      "name": "any_class",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `any_class` on GdTestCompatGdUnit; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitTestSuite",
+      "name": "any_color",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `any_color` on GdTestCompatGdUnit; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitTestSuite",
+      "name": "any_dictionary",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `any_dictionary` on GdTestCompatGdUnit; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitTestSuite",
+      "name": "any_float",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `any_float` on GdTestCompatGdUnit; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitTestSuite",
+      "name": "any_int",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `any_int` on GdTestCompatGdUnit; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitTestSuite",
+      "name": "any_node_path",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `any_node_path` on GdTestCompatGdUnit; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitTestSuite",
+      "name": "any_object",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `any_object` on GdTestCompatGdUnit; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitTestSuite",
+      "name": "any_packed_byte_array",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `any_packed_byte_array` on GdTestCompatGdUnit; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitTestSuite",
+      "name": "any_packed_color_array",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `any_packed_color_array` on GdTestCompatGdUnit; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitTestSuite",
+      "name": "any_packed_float32_array",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `any_packed_float32_array` on GdTestCompatGdUnit; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitTestSuite",
+      "name": "any_packed_float64_array",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `any_packed_float64_array` on GdTestCompatGdUnit; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitTestSuite",
+      "name": "any_packed_int32_array",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `any_packed_int32_array` on GdTestCompatGdUnit; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitTestSuite",
+      "name": "any_packed_int64_array",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `any_packed_int64_array` on GdTestCompatGdUnit; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitTestSuite",
+      "name": "any_packed_string_array",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `any_packed_string_array` on GdTestCompatGdUnit; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitTestSuite",
+      "name": "any_packed_vector2_array",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `any_packed_vector2_array` on GdTestCompatGdUnit; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitTestSuite",
+      "name": "any_packed_vector3_array",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `any_packed_vector3_array` on GdTestCompatGdUnit; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitTestSuite",
+      "name": "any_plane",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `any_plane` on GdTestCompatGdUnit; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitTestSuite",
+      "name": "any_quat",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `any_quat` on GdTestCompatGdUnit; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitTestSuite",
+      "name": "any_rect2",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `any_rect2` on GdTestCompatGdUnit; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitTestSuite",
+      "name": "any_rid",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `any_rid` on GdTestCompatGdUnit; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitTestSuite",
+      "name": "any_string",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `any_string` on GdTestCompatGdUnit; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitTestSuite",
+      "name": "any_transform_2d",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `any_transform_2d` on GdTestCompatGdUnit; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitTestSuite",
+      "name": "any_transform_3d",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `any_transform_3d` on GdTestCompatGdUnit; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitTestSuite",
+      "name": "any_vector",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `any_vector` on GdTestCompatGdUnit; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitTestSuite",
+      "name": "any_vector2",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `any_vector2` on GdTestCompatGdUnit; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitTestSuite",
+      "name": "any_vector2i",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `any_vector2i` on GdTestCompatGdUnit; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitTestSuite",
+      "name": "any_vector3",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `any_vector3` on GdTestCompatGdUnit; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitTestSuite",
+      "name": "any_vector3i",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `any_vector3i` on GdTestCompatGdUnit; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitTestSuite",
+      "name": "any_vector4",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `any_vector4` on GdTestCompatGdUnit; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitTestSuite",
+      "name": "any_vector4i",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `any_vector4i` on GdTestCompatGdUnit; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitTestSuite",
+      "name": "assert_array",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitTestSuite",
+      "name": "assert_bool",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitTestSuite",
+      "name": "assert_dict",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitTestSuite",
+      "name": "assert_error",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `assert_error` on GdTestCompatGdUnit; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitTestSuite",
+      "name": "assert_failure",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `assert_failure` on GdTestCompatGdUnit; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitTestSuite",
+      "name": "assert_failure_await",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `assert_failure_await` on GdTestCompatGdUnit; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitTestSuite",
+      "name": "assert_file",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitTestSuite",
+      "name": "assert_float",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitTestSuite",
+      "name": "assert_func",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `assert_func` on GdTestCompatGdUnit; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitTestSuite",
+      "name": "assert_int",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitTestSuite",
+      "name": "assert_not_yet_implemented",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `assert_not_yet_implemented` on GdTestCompatGdUnit; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitTestSuite",
+      "name": "assert_object",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitTestSuite",
+      "name": "assert_result",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `assert_result` on GdTestCompatGdUnit; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitTestSuite",
+      "name": "assert_signal",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitTestSuite",
+      "name": "assert_str",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitTestSuite",
+      "name": "assert_that",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitTestSuite",
+      "name": "assert_vector",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `assert_vector` on GdTestCompatGdUnit; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitTestSuite",
+      "name": "auto_free",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitTestSuite",
+      "name": "await_idle_frame",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `await_idle_frame` on GdTestCompatGdUnit; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitTestSuite",
+      "name": "await_millis",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `await_millis` on GdTestCompatGdUnit; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitTestSuite",
+      "name": "await_signal_on",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `await_signal_on` on GdTestCompatGdUnit; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitTestSuite",
+      "name": "before",
+      "deprecated": false,
+      "status": "hook",
+      "detail": "worker calls it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitTestSuite",
+      "name": "before_test",
+      "deprecated": false,
+      "status": "hook",
+      "detail": "worker calls it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitTestSuite",
+      "name": "clean_temp_dir",
+      "deprecated": false,
+      "status": "flagged",
+      "detail": "manual: clean_temp_dir() has no safe generic rewrite in v1; convert it manually to delete_temp_dir(name) when the temp dir name is explicit."
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitTestSuite",
+      "name": "collect_orphan_node_details",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `collect_orphan_node_details` on GdTestCompatGdUnit; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitTestSuite",
+      "name": "create_temp_dir",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitTestSuite",
+      "name": "create_temp_file",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `create_temp_file` on GdTestCompatGdUnit; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitTestSuite",
+      "name": "discard_error_interupted_by_timeout",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `discard_error_interupted_by_timeout` on GdTestCompatGdUnit; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitTestSuite",
+      "name": "do_return",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `do_return` on GdTestCompatGdUnit; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitTestSuite",
+      "name": "error_as_string",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `error_as_string` on GdTestCompatGdUnit; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitTestSuite",
+      "name": "extr",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `extr` on GdTestCompatGdUnit; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitTestSuite",
+      "name": "fail",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitTestSuite",
+      "name": "is_failure",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `is_failure` on GdTestCompatGdUnit; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitTestSuite",
+      "name": "mock",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitTestSuite",
+      "name": "monitor_signals",
+      "deprecated": false,
+      "status": "flagged",
+      "detail": "manual: monitor_signals() is not auto-migrated; expand it to explicit per-signal gdtest watchers by hand."
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitTestSuite",
+      "name": "reset",
+      "deprecated": false,
+      "status": "flagged",
+      "detail": "blocked: reset(mock) has no gdtest equivalent in v1."
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitTestSuite",
+      "name": "resource_as_array",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `resource_as_array` on GdTestCompatGdUnit; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitTestSuite",
+      "name": "resource_as_string",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `resource_as_string` on GdTestCompatGdUnit; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitTestSuite",
+      "name": "resource_as_var",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `resource_as_var` on GdTestCompatGdUnit; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitTestSuite",
+      "name": "restore_project_settings",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `restore_project_settings` on GdTestCompatGdUnit; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitTestSuite",
+      "name": "save_project_settings",
+      "deprecated": true,
+      "status": "gap",
+      "detail": "no `save_project_settings` on GdTestCompatGdUnit; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitTestSuite",
+      "name": "scene_runner",
+      "deprecated": false,
+      "status": "flagged",
+      "detail": "manual: scene_runner() only auto-rewrites when the input is a string literal path."
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitTestSuite",
+      "name": "set_active_test_case",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `set_active_test_case` on GdTestCompatGdUnit; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitTestSuite",
+      "name": "snapshot_project_settings",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `snapshot_project_settings` on GdTestCompatGdUnit; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitTestSuite",
+      "name": "spy",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitTestSuite",
+      "name": "tuple",
+      "deprecated": false,
+      "status": "flagged",
+      "detail": "blocked: GdUnitTuple-based parameterized tests are not auto-migrated in v1."
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitTestSuite",
+      "name": "verify",
+      "deprecated": false,
+      "status": "flagged",
+      "detail": "manual: verify() only auto-rewrites for `verify(mock).method()` and `verify(mock, n).method()` with no call arguments."
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitTestSuite",
+      "name": "verify_no_interactions",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `verify_no_interactions` on GdTestCompatGdUnit; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitTestSuite",
+      "name": "verify_no_more_interactions",
+      "deprecated": false,
+      "status": "flagged",
+      "detail": "blocked: verify_no_more_interactions() has no gdtest equivalent in v1."
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitVectorAssert",
+      "name": "append_failure_message",
+      "deprecated": false,
+      "status": "flagged",
+      "detail": "blocked: Fluent failure-message appends are not supported by the compat layer."
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitVectorAssert",
+      "name": "is_between",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitVectorAssert",
+      "name": "is_equal",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitVectorAssert",
+      "name": "is_equal_approx",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitVectorAssert",
+      "name": "is_greater",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitVectorAssert",
+      "name": "is_greater_equal",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitVectorAssert",
+      "name": "is_less",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitVectorAssert",
+      "name": "is_less_equal",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitVectorAssert",
+      "name": "is_not_between",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `is_not_between` on Gdunit4Chain; migration report does not mention it"
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitVectorAssert",
+      "name": "is_not_equal",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitVectorAssert",
+      "name": "is_not_null",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitVectorAssert",
+      "name": "is_null",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gdunit4",
+      "surface": "GdUnitVectorAssert",
+      "name": "override_failure_message",
+      "deprecated": false,
+      "status": "flagged",
+      "detail": "blocked: Fluent failure-message overrides are not supported by the compat layer."
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "add_child_autofree",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "add_child_autoqfree",
+      "deprecated": false,
+      "status": "rewritten",
+      "detail": "-> add_child_autofree"
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "after_all",
+      "deprecated": false,
+      "status": "hook",
+      "detail": "worker calls it"
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "after_each",
+      "deprecated": false,
+      "status": "hook",
+      "detail": "worker calls it"
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "assert_accessors",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `assert_accessors` on GdTest; migration report does not mention it"
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "assert_almost_eq",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "assert_almost_ne",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `assert_almost_ne` on GdTest; migration report does not mention it"
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "assert_between",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "assert_call_count",
+      "deprecated": true,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "assert_called",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "assert_called_count",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `assert_called_count` on GdTest; migration report does not mention it"
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "assert_connected",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `assert_connected` on GdTest; migration report does not mention it"
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "assert_does_not_have",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `assert_does_not_have` on GdTest; migration report does not mention it"
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "assert_engine_error",
+      "deprecated": false,
+      "status": "flagged",
+      "detail": "blocked: Engine error assertions have no safe canonical gdtest rewrite in v1."
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "assert_engine_error_count",
+      "deprecated": false,
+      "status": "flagged",
+      "detail": "blocked: Engine error assertions have no safe canonical gdtest rewrite in v1."
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "assert_eq",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "assert_eq_deep",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `assert_eq_deep` on GdTest; migration report does not mention it"
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "assert_eq_shallow",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `assert_eq_shallow` on GdTest; migration report does not mention it"
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "assert_exports",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "assert_false",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "assert_file_does_not_exist",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `assert_file_does_not_exist` on GdTest; migration report does not mention it"
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "assert_file_empty",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `assert_file_empty` on GdTest; migration report does not mention it"
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "assert_file_exists",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `assert_file_exists` on GdTest; migration report does not mention it"
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "assert_file_not_empty",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `assert_file_not_empty` on GdTest; migration report does not mention it"
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "assert_freed",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `assert_freed` on GdTest; migration report does not mention it"
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "assert_gt",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "assert_gte",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "assert_has",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "assert_has_method",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `assert_has_method` on GdTest; migration report does not mention it"
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "assert_has_signal",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `assert_has_signal` on GdTest; migration report does not mention it"
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "assert_is",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "assert_lt",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "assert_lte",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "assert_ne",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "assert_ne_deep",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `assert_ne_deep` on GdTest; migration report does not mention it"
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "assert_ne_shallow",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `assert_ne_shallow` on GdTest; migration report does not mention it"
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "assert_no_new_orphans",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "assert_not_between",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `assert_not_between` on GdTest; migration report does not mention it"
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "assert_not_called",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "assert_not_connected",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `assert_not_connected` on GdTest; migration report does not mention it"
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "assert_not_freed",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `assert_not_freed` on GdTest; migration report does not mention it"
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "assert_not_null",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "assert_not_same",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `assert_not_same` on GdTest; migration report does not mention it"
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "assert_not_typeof",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `assert_not_typeof` on GdTest; migration report does not mention it"
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "assert_null",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "assert_property",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "assert_property_with_backing_variable",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `assert_property_with_backing_variable` on GdTest; migration report does not mention it"
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "assert_push_error",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "assert_push_error_count",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `assert_push_error_count` on GdTest; migration report does not mention it"
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "assert_push_warning",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "assert_push_warning_count",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `assert_push_warning_count` on GdTest; migration report does not mention it"
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "assert_readonly_property",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "assert_same",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `assert_same` on GdTest; migration report does not mention it"
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "assert_set_property",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `assert_set_property` on GdTest; migration report does not mention it"
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "assert_setget",
+      "deprecated": true,
+      "status": "gap",
+      "detail": "no `assert_setget` on GdTest; migration report does not mention it"
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "assert_signal_emit_count",
+      "deprecated": false,
+      "status": "flagged",
+      "detail": "manual: assert_signal_emit_count had optional arguments or an unsupported shape; convert it manually."
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "assert_signal_emitted",
+      "deprecated": false,
+      "status": "flagged",
+      "detail": "manual: assert_signal_emitted had optional arguments or an unsupported shape; convert it manually."
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "assert_signal_emitted_with_parameters",
+      "deprecated": false,
+      "status": "flagged",
+      "detail": "manual: assert_signal_emitted_with_parameters had optional arguments or an unsupported shape; convert it manually."
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "assert_signal_not_emitted",
+      "deprecated": false,
+      "status": "flagged",
+      "detail": "manual: assert_signal_not_emitted had optional arguments or an unsupported shape; convert it manually."
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "assert_string_contains",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "assert_string_ends_with",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "assert_string_starts_with",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "assert_true",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "assert_typeof",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `assert_typeof` on GdTest; migration report does not mention it"
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "autofree",
+      "deprecated": false,
+      "status": "rewritten",
+      "detail": "-> autoref"
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "autoqfree",
+      "deprecated": false,
+      "status": "rewritten",
+      "detail": "-> autoref"
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "before_all",
+      "deprecated": false,
+      "status": "hook",
+      "detail": "worker calls it"
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "before_each",
+      "deprecated": false,
+      "status": "hook",
+      "detail": "worker calls it"
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "clear_signal_watcher",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `clear_signal_watcher` on GdTest; migration report does not mention it"
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "compare_deep",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `compare_deep` on GdTest; migration report does not mention it"
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "compare_shallow",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `compare_shallow` on GdTest; migration report does not mention it"
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "did_wait_timeout",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `did_wait_timeout` on GdTest; migration report does not mention it"
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "double",
+      "deprecated": false,
+      "status": "flagged",
+      "detail": "blocked: Only `double(...).new()` is auto-rewritten in v1. Other double() forms need manual review."
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "double_inner",
+      "deprecated": true,
+      "status": "gap",
+      "detail": "no `double_inner` on GdTest; migration report does not mention it"
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "double_scene",
+      "deprecated": true,
+      "status": "gap",
+      "detail": "no `double_scene` on GdTest; migration report does not mention it"
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "double_script",
+      "deprecated": true,
+      "status": "gap",
+      "detail": "no `double_script` on GdTest; migration report does not mention it"
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "double_singleton",
+      "deprecated": false,
+      "status": "flagged",
+      "detail": "blocked: Singleton doubles need manual migration; no safe gdtest rewrite is applied."
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "fail_test",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `fail_test` on GdTest; migration report does not mention it"
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "get_assert_count",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `get_assert_count` on GdTest; migration report does not mention it"
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "get_call_count",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `get_call_count` on GdTest; migration report does not mention it"
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "get_call_parameters",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `get_call_parameters` on GdTest; migration report does not mention it"
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "get_double_strategy",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `get_double_strategy` on GdTest; migration report does not mention it"
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "get_elapsed_idle_frames",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `get_elapsed_idle_frames` on GdTest; migration report does not mention it"
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "get_elapsed_msec",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `get_elapsed_msec` on GdTest; migration report does not mention it"
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "get_elapsed_physics_frames",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `get_elapsed_physics_frames` on GdTest; migration report does not mention it"
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "get_elapsed_process_frames",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `get_elapsed_process_frames` on GdTest; migration report does not mention it"
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "get_elapsed_sec",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `get_elapsed_sec` on GdTest; migration report does not mention it"
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "get_elapsed_usec",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `get_elapsed_usec` on GdTest; migration report does not mention it"
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "get_errors",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `get_errors` on GdTest; migration report does not mention it"
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "get_fail_count",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `get_fail_count` on GdTest; migration report does not mention it"
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "get_logger",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `get_logger` on GdTest; migration report does not mention it"
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "get_pass_count",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `get_pass_count` on GdTest; migration report does not mention it"
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "get_pending_count",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `get_pending_count` on GdTest; migration report does not mention it"
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "get_signal_emit_count",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `get_signal_emit_count` on GdTest; migration report does not mention it"
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "get_signal_parameters",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `get_signal_parameters` on GdTest; migration report does not mention it"
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "get_summary",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `get_summary` on GdTest; migration report does not mention it"
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "get_summary_text",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `get_summary_text` on GdTest; migration report does not mention it"
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "ignore_method_when_doubling",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `ignore_method_when_doubling` on GdTest; migration report does not mention it"
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "is_failing",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `is_failing` on GdTest; migration report does not mention it"
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "is_passing",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `is_passing` on GdTest; migration report does not mention it"
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "partial_double",
+      "deprecated": false,
+      "status": "flagged",
+      "detail": "blocked: Only `partial_double(...).new()` is auto-rewritten in v1. Other partial_double() forms need manual review."
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "partial_double_singleton",
+      "deprecated": false,
+      "status": "flagged",
+      "detail": "blocked: Singleton doubles need manual migration; no safe gdtest rewrite is applied."
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "pass_test",
+      "deprecated": false,
+      "status": "rewritten",
+      "detail": "-> pass"
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "pause_before_teardown",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `pause_before_teardown` on GdTest; migration report does not mention it"
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "pending",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "print_tracked_errors",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `print_tracked_errors` on GdTest; migration report does not mention it"
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "register_inner_classes",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `register_inner_classes` on GdTest; migration report does not mention it"
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "replace_node",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `replace_node` on GdTest; migration report does not mention it"
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "reset_start_times",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `reset_start_times` on GdTest; migration report does not mention it"
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "run_x_times",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `run_x_times` on GdTest; migration report does not mention it"
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "set_double_strategy",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `set_double_strategy` on GdTest; migration report does not mention it"
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "set_logger",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `set_logger` on GdTest; migration report does not mention it"
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "should_skip_script",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `should_skip_script` on GdTest; migration report does not mention it"
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "simulate",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `simulate` on GdTest; migration report does not mention it"
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "skip_if_godot_version_lt",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `skip_if_godot_version_lt` on GdTest; migration report does not mention it"
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "skip_if_godot_version_ne",
+      "deprecated": false,
+      "status": "gap",
+      "detail": "no `skip_if_godot_version_ne` on GdTest; migration report does not mention it"
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "stub",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "use_parameters",
+      "deprecated": false,
+      "status": "flagged",
+      "detail": "blocked: Parameterized GUT tests need manual restructuring; v1 does not rewrite them."
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "wait_for_signal",
+      "deprecated": false,
+      "status": "flagged",
+      "detail": "manual: wait_for_signal() is not auto-migrated; use `await wait_until(func(): <flag set by the signal>, timeout_ms)` or await the signal directly."
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "wait_frames",
+      "deprecated": true,
+      "status": "rewritten",
+      "detail": "-> wait_physics_frames"
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "wait_idle_frames",
+      "deprecated": false,
+      "status": "rewritten",
+      "detail": "-> wait_process_frame"
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "wait_physics_frames",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "wait_process_frames",
+      "deprecated": false,
+      "status": "rewritten",
+      "detail": "-> wait_process_frame"
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "wait_seconds",
+      "deprecated": false,
+      "status": "rewritten",
+      "detail": "-> wait_physics_seconds"
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "wait_until",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "wait_while",
+      "deprecated": false,
+      "status": "native",
+      "detail": ""
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "watch_signals",
+      "deprecated": false,
+      "status": "flagged",
+      "detail": "manual: watch_signals() is not auto-migrated; expand to explicit gdtest per-signal assertions by hand."
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "yield_for",
+      "deprecated": true,
+      "status": "rewritten",
+      "detail": "-> wait_physics_seconds"
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "yield_frames",
+      "deprecated": true,
+      "status": "rewritten",
+      "detail": "-> wait_physics_frames"
+    },
+    {
+      "framework": "gut",
+      "surface": "GutTest",
+      "name": "yield_to",
+      "deprecated": true,
+      "status": "flagged",
+      "detail": "manual: yield_to() only auto-rewrites for `(object, \"signal\", timeout_seconds)` calls without a message."
+    }
+  ]
+}

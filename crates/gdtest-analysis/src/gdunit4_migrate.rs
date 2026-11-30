@@ -83,21 +83,21 @@ pub fn migrate_gdunit4_source(source: &[u8], _res_path: &str) -> GdUnit4Migratio
             });
         }
 
-        rewrite_call_name(
+        rewrite_method_name(
             line,
             line_no,
             "simulate_action_release",
             "simulate_action_released",
             &mut rewritten,
         );
-        rewrite_call_name(
+        rewrite_method_name(
             line,
             line_no,
             "simulate_mouse_button_release",
             "simulate_mouse_button_released",
             &mut rewritten,
         );
-        rewrite_call_name(
+        rewrite_method_name(
             line,
             line_no,
             "simulate_key_release",
@@ -315,6 +315,27 @@ fn rewrite_call_name(
     }
 }
 
+/// Like `rewrite_call_name`, but also matches `receiver.old_name(...)`: SceneRunner
+/// methods are always called on the runner, never bare.
+fn rewrite_method_name(
+    line: &mut String,
+    line_no: usize,
+    old_name: &str,
+    new_name: &str,
+    rewritten: &mut Vec<GdUnit4MigrationAction>,
+) {
+    let mut cursor = 0usize;
+    while let Some((start, end, args)) = find_call(line, old_name, cursor, true) {
+        line.replace_range(start..end, &format!("{new_name}({args})"));
+        rewritten.push(GdUnit4MigrationAction {
+            line: line_no,
+            pattern: format!("{old_name}(...)"),
+            replacement: format!("{new_name}(...)"),
+        });
+        cursor = start + new_name.len();
+    }
+}
+
 fn rewrite_scene_runner(
     line: &mut String,
     line_no: usize,
@@ -408,13 +429,24 @@ fn rewrite_verify_chain(
 }
 
 fn find_named_call(line: &str, name: &str, from: usize) -> Option<(usize, usize, String)> {
+    find_call(line, name, from, false)
+}
+
+/// Finds `name(...)` at or after `from`. With `allow_receiver`, `obj.name(...)` matches
+/// too (the returned range starts at `name`, so the receiver is kept).
+fn find_call(
+    line: &str,
+    name: &str,
+    from: usize,
+    allow_receiver: bool,
+) -> Option<(usize, usize, String)> {
     let needle = format!("{name}(");
     let mut search = from;
     while let Some(found) = line[search..].find(&needle) {
         let start = search + found;
         if start > 0 {
             let prev = line[..start].chars().next_back().unwrap_or(' ');
-            if prev.is_ascii_alphanumeric() || prev == '_' || prev == '.' {
+            if prev.is_ascii_alphanumeric() || prev == '_' || (prev == '.' && !allow_receiver) {
                 search = start + needle.len();
                 continue;
             }
@@ -628,6 +660,24 @@ func test_params() -> void:
                 .iter()
                 .any(|i| i.pattern == "clean_temp_dir(...)")
         );
+    }
+
+    #[test]
+    fn rewrites_scene_runner_release_methods_on_the_runner() {
+        let src = br#"extends GdUnitTestSuite
+
+func test_input():
+    var runner := scene_runner("res://player.tscn")
+    runner.simulate_action_release("jump")
+    runner.simulate_key_release(KEY_A)
+    runner.simulate_mouse_button_release(MOUSE_BUTTON_LEFT)
+"#;
+        let out = migrate_gdunit4_source(src, "res://test/test_input.gd");
+        let text = String::from_utf8(out.source).unwrap();
+        assert!(text.contains("runner.simulate_action_released(\"jump\")"));
+        assert!(text.contains("runner.simulate_key_released(KEY_A)"));
+        assert!(text.contains("runner.simulate_mouse_button_released(MOUSE_BUTTON_LEFT)"));
+        assert!(!text.contains("_release("));
     }
 
     #[test]

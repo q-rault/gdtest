@@ -109,6 +109,50 @@ pub fn migrate_gut_source(source: &[u8], _res_path: &str) -> GutMigrationOutput 
             "wait_physics_frames",
             &mut rewritten,
         );
+        // wait_seconds(time, msg): the message only labels GUT's log line, so drop it.
+        rewrite_call_keep_args(
+            line,
+            line_no,
+            "wait_seconds",
+            "wait_physics_seconds",
+            1,
+            true,
+            &mut rewritten,
+            &mut manual_followups,
+        );
+        // autofree/autoqfree/add_child_autoqfree: gdtest frees registered objects after each
+        // test, queue_free() for nodes in the tree, free() otherwise, so both GUT flavours map to it.
+        rewrite_call_keep_args(
+            line,
+            line_no,
+            "add_child_autoqfree",
+            "add_child_autofree",
+            1,
+            false,
+            &mut rewritten,
+            &mut manual_followups,
+        );
+        rewrite_call_keep_args(
+            line,
+            line_no,
+            "autoqfree",
+            "autoref",
+            1,
+            false,
+            &mut rewritten,
+            &mut manual_followups,
+        );
+        rewrite_call_keep_args(
+            line,
+            line_no,
+            "autofree",
+            "autoref",
+            1,
+            false,
+            &mut rewritten,
+            &mut manual_followups,
+        );
+        rewrite_pass_test(line, line_no, &mut rewritten, &mut manual_followups);
         rewrite_wait_process_frames(line, line_no, &mut rewritten, &mut manual_followups);
         rewrite_wait_idle_frames(line, line_no, &mut rewritten, &mut manual_followups);
         rewrite_signal_assertions(line, line_no, &mut rewritten, &mut manual_followups);
@@ -119,6 +163,13 @@ pub fn migrate_gut_source(source: &[u8], _res_path: &str) -> GutMigrationOutput 
                 line: line_no,
                 pattern: "watch_signals(...)".to_string(),
                 message: "watch_signals() is not auto-migrated; expand to explicit gdtest per-signal assertions by hand.".to_string(),
+            });
+        }
+        if find_named_call(&original_line, "wait_for_signal", 0).is_some() {
+            manual_followups.push(GutMigrationIssue {
+                line: line_no,
+                pattern: "wait_for_signal(...)".to_string(),
+                message: "wait_for_signal() is not auto-migrated; use `await wait_until(func(): <flag set by the signal>, timeout_ms)` or await the signal directly.".to_string(),
             });
         }
         if original_line.contains("use_parameters(") {
@@ -252,6 +303,74 @@ fn rewrite_call_name(
             replacement: format!("{new_name}(...)"),
         });
         cursor = start + new_name.len();
+    }
+}
+
+/// Renames `old_name(...)` to `new_name(...)` when it has at most `keep` arguments.
+/// With more, extra arguments are dropped when `drop_extra`, else the call is left for
+/// a manual follow-up.
+#[allow(clippy::too_many_arguments)]
+fn rewrite_call_keep_args(
+    line: &mut String,
+    line_no: usize,
+    old_name: &str,
+    new_name: &str,
+    keep: usize,
+    drop_extra: bool,
+    rewritten: &mut Vec<GutMigrationAction>,
+    manual_followups: &mut Vec<GutMigrationIssue>,
+) {
+    let mut cursor = 0usize;
+    while let Some((start, end, args)) = find_named_call(line, old_name, cursor) {
+        let parsed = split_top_level_args(&args);
+        if parsed.len() > keep && !drop_extra {
+            manual_followups.push(GutMigrationIssue {
+                line: line_no,
+                pattern: format!("{old_name}(...)"),
+                message: format!("{old_name} only auto-rewrites to {new_name} with at most {keep} argument(s); convert this call manually."),
+            });
+            cursor = end;
+            continue;
+        }
+        let kept = parsed.into_iter().take(keep).collect::<Vec<_>>().join(", ");
+        line.replace_range(start..end, &format!("{new_name}({kept})"));
+        rewritten.push(GutMigrationAction {
+            line: line_no,
+            pattern: format!("{old_name}(...)"),
+            replacement: format!("{new_name}(...)"),
+        });
+        cursor = start + new_name.len();
+    }
+}
+
+/// `pass_test("why")` on its own line becomes `pass`: a gdtest test with no failed
+/// assertion already passes. Anywhere else (e.g. inside an expression) it is flagged.
+fn rewrite_pass_test(
+    line: &mut String,
+    line_no: usize,
+    rewritten: &mut Vec<GutMigrationAction>,
+    manual_followups: &mut Vec<GutMigrationIssue>,
+) {
+    let Some((start, end, _)) = find_named_call(line, "pass_test", 0) else {
+        return;
+    };
+    let indent_len = line.len() - line.trim_start().len();
+    let rest = line[end..].trim();
+    if start == indent_len && (rest.is_empty() || rest.starts_with('#')) {
+        line.replace_range(start..end, "pass");
+        rewritten.push(GutMigrationAction {
+            line: line_no,
+            pattern: "pass_test(...)".to_string(),
+            replacement: "pass".to_string(),
+        });
+    } else {
+        manual_followups.push(GutMigrationIssue {
+            line: line_no,
+            pattern: "pass_test(...)".to_string(),
+            message:
+                "pass_test() only auto-rewrites as a statement on its own line; remove it by hand."
+                    .to_string(),
+        });
     }
 }
 
@@ -636,6 +755,47 @@ fn dedup_issues(issues: &mut Vec<GutMigrationIssue>) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn rewrites_gut_memory_and_wait_helpers() {
+        let src = br#"extends GutTest
+
+func test_helpers():
+    var a = autofree(Node.new())
+    var b = autoqfree(Node2D.new())
+    var c = add_child_autoqfree(Node.new())
+    var d = add_child_autoqfree(Node.new(), true)
+    await wait_seconds(0.5, "settle")
+    pass_test("nothing to check")
+    await wait_for_signal(a.ready, 1.0)
+"#;
+        let out = migrate_gut_source(src, "res://test/test_helpers.gd");
+        let text = String::from_utf8(out.source).unwrap();
+        assert!(text.contains("var a = autoref(Node.new())"));
+        assert!(text.contains("var b = autoref(Node2D.new())"));
+        assert!(text.contains("var c = add_child_autofree(Node.new())"));
+        assert!(text.contains("var d = add_child_autoqfree(Node.new(), true)"));
+        assert!(text.contains("await wait_physics_seconds(0.5)"));
+        assert!(text.contains("\n    pass\n"));
+        let manual: Vec<_> = out
+            .manual_followups
+            .iter()
+            .map(|i| i.pattern.as_str())
+            .collect();
+        assert!(manual.contains(&"add_child_autoqfree(...)"));
+        assert!(manual.contains(&"wait_for_signal(...)"));
+    }
+
+    #[test]
+    fn flags_pass_test_inside_an_expression() {
+        let src = b"extends GutTest\n\nfunc test_x():\n    if ok: pass_test(\"done\")\n";
+        let out = migrate_gut_source(src, "res://test/test_x.gd");
+        assert!(
+            out.manual_followups
+                .iter()
+                .any(|i| i.pattern == "pass_test(...)")
+        );
+    }
 
     #[test]
     fn rewrites_basic_gut_extends_and_waits() {
