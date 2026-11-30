@@ -40,19 +40,35 @@ ci: test
 transpile *ARGS:
     PYTHONUTF8=1 python benchmarks/transpile.py {{ ARGS }}
 
-# Benchmark your own project's test suite against GUT and gdUnit4.
-# Set GODOT_PROJECT_PATH and MANIFEST before running.
-# Manifest format: one "path/to/test.gd [file|test]" line per file; isolation defaults to file.
-# Example:
-# GODOT_PROJECT_PATH=~/my-game MANIFEST=~/my-game/bench.manifest just bench-project
-bench-project:
+# Time gdtest, GUT and gdUnit4 on a project's GdTest files.
+# Without MANIFEST, every `extends GdTest` file under test/ is used.
+# Manifest format: one "path/to/test.gd [file|test] [category]" line per file.
+#   GODOT_PROJECT_PATH=~/my-game just bench
+#   GODOT_PROJECT_PATH=~/my-game MANIFEST=~/my-game/bench.manifest just bench --j-sweep
+bench *ARGS:
     #!/usr/bin/env bash
     set -euo pipefail
-    : "${GODOT_PROJECT_PATH:?Usage: GODOT_PROJECT_PATH=/path/to/game MANIFEST=... just bench-project}"
-    : "${MANIFEST:?Usage: MANIFEST=/path/to/manifest.txt just bench-project}"
-    PYTHONUTF8=1 PYTHON3="python" RUNS="${BENCH_RUNS:-3}" \
-        benchmarks/bench.sh --tool all --manifest "$MANIFEST" \
-        | PYTHONUTF8=1 "python" benchmarks/report.py
+    : "${GODOT_PROJECT_PATH:?Usage: GODOT_PROJECT_PATH=/path/to/game [MANIFEST=...] just bench}"
+    extra=()
+    [[ -n "${MANIFEST:-}" ]] && extra=(--manifest "$MANIFEST")
+    PYTHONUTF8=1 benchmarks/bench.sh "${extra[@]+"${extra[@]}"}" {{ ARGS }} \
+        | PYTHONUTF8=1 python3 benchmarks/report.py
+
+# Kept for existing scripts: same as `just bench --tool all`.
+bench-project:
+    just bench --tool all
+
+# How much of GUT's and gdUnit4's API the migration handles (latest release tags).
+#   just api-coverage                          # compare with benchmarks/coverage/baseline.json
+#   just api-coverage --usage-from ~/my-game   # weight by what your tests call
+api-coverage *ARGS:
+    cargo build --release -q
+    python3 benchmarks/api_coverage.py --fetch --baseline benchmarks/coverage/baseline.json {{ ARGS }}
+
+# Refresh the committed API-coverage baseline after reviewing the changes.
+api-coverage-baseline:
+    cargo build --release -q
+    python3 benchmarks/api_coverage.py --fetch --json benchmarks/coverage/baseline.json --markdown benchmarks/coverage/baseline.md
 
 # Package the Godot runtime addon + editor plugin as a zip.
 package-editor:

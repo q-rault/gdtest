@@ -1,0 +1,59 @@
+name: upstream-api-coverage
+
+# Weekly check of how much of the latest GUT and gdUnit4 release APIs the
+# migration handles, compared with benchmarks/coverage/baseline.json.
+# The job fails when a function that used to migrate (or did not exist) is now a
+# silent gap, e.g. after an upstream release adds API or a migrator change regresses.
+# It needs no Godot: it parses upstream sources and runs `gdtest migrate` on probes.
+# After reviewing a change, refresh the baseline with `just api-coverage-baseline`.
+
+on:
+  schedule:
+    - cron: '0 6 * * 1'   # Mondays 06:00 UTC
+  workflow_dispatch:
+    inputs:
+      gut_ref:
+        description: GUT tag (default latest release)
+        required: false
+      gdunit4_ref:
+        description: gdUnit4 tag (default latest release)
+        required: false
+  pull_request:
+    paths:
+      - crates/gdtest-analysis/src/gut_migrate.rs
+      - crates/gdtest-analysis/src/gdunit4_migrate.rs
+      - addons/gdtest/**
+      - benchmarks/api_coverage.py
+      - benchmarks/coverage/**
+
+permissions:
+  contents: read
+
+jobs:
+  coverage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Build gdtest
+        run: cargo build --release --locked -p gdtest
+      - name: Measure API coverage
+        env:
+          GUT_REF: ${{ inputs.gut_ref }}
+          GDUNIT4_REF: ${{ inputs.gdunit4_ref }}
+        run: |
+          refs=()
+          [[ -n "$GUT_REF" ]] && refs+=(--gut-ref "$GUT_REF")
+          [[ -n "$GDUNIT4_REF" ]] && refs+=(--gdunit4-ref "$GDUNIT4_REF")
+          status=0
+          python3 benchmarks/api_coverage.py --fetch "${refs[@]}" \
+            --baseline benchmarks/coverage/baseline.json --fail-on-new-gaps \
+            --json coverage/api-coverage.json --markdown coverage/api-coverage.md || status=$?
+          cat coverage/api-coverage.md >> "$GITHUB_STEP_SUMMARY"
+          exit $status
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: api-coverage
+          path: coverage/
