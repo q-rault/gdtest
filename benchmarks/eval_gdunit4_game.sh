@@ -479,18 +479,26 @@ echo "== Warm-up import =="
 "$GODOT_EXE" --path "$GAME_DIR" --headless --import > "$RESULTS_DIR/import.txt" 2>&1 || true
 
 echo "== gdUnit4 baseline =="
-rm -rf "$BASELINE_REPORT_DIR"
-mkdir -p "$BASELINE_REPORT_DIR"
+# gdUnit4 resolves -rd against the project even when given an absolute path, so write
+# its report inside GAME_DIR and move it to BASELINE_REPORT_DIR afterwards.
+GDUNIT4_RD_REL=".gdtest_eval_reports"
+rm -rf "$BASELINE_REPORT_DIR" "$GAME_DIR/$GDUNIT4_RD_REL"
 BASELINE_START=$(now_ms)
 BASELINE_EXIT=0
 "$GODOT_EXE" --path "$GAME_DIR" --headless \
     -s res://addons/gdUnit4/bin/GdUnitCmdTool.gd \
     -a "$TEST_DIR_RES" \
-    -rd "$BASELINE_REPORT_DIR" \
+    -rd "$GDUNIT4_RD_REL" \
     --ignoreHeadlessMode \
     -c > "$RESULTS_DIR/gdunit4_run.log" 2>&1 || BASELINE_EXIT=$?
 BASELINE_END=$(now_ms)
 BASELINE_MS=$((BASELINE_END - BASELINE_START))
+mkdir -p "$(dirname "$BASELINE_REPORT_DIR")"
+if [[ -d "$GAME_DIR/$GDUNIT4_RD_REL" ]]; then
+    mv "$GAME_DIR/$GDUNIT4_RD_REL" "$BASELINE_REPORT_DIR"
+else
+    mkdir -p "$BASELINE_REPORT_DIR"
+fi
 printf '%s\n' "$BASELINE_MS" > "$RESULTS_DIR/gdunit4_time_ms.txt"
 write_kv "GDUNIT4_MS" "$BASELINE_MS"
 write_kv "GDUNIT4_EXIT" "$BASELINE_EXIT"

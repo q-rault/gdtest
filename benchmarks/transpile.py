@@ -31,11 +31,10 @@ Use `git restore .` or `git checkout -- <dir>` to revert.
           Native GUT/gdUnit4 files: common assertions are rewritten; complex
           patterns (method chains spanning multiple lines) may need manual cleanup.
 
-# TODO(next): 3 tests fail in GUT (58/61) due to --isolation=test semantics that GUT can't
-# replicate in a single process: (1) physics delta in headless completes a 0.05s windup in
-# one frame; (2) GameClock.current_tick accumulates across tests causing off-by-one timer
-# assertions; (3) stale command_buffer from previous tests affects corpse-targeting checks.
-# Fix would require injecting a before_each() that resets game-specific singleton state.
+Known limit: files meant for --isolation test can fail under GUT, which runs every
+test in one process. State left in autoloads or singletons by one test (clocks,
+command buffers, physics timing) leaks into the next; gdtest starts a fresh Godot
+per test there. The generated files do not reset that state.
 """
 
 import argparse

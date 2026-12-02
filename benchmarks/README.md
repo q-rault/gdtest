@@ -1,88 +1,147 @@
 # Benchmarks
 
-`bench.sh` times gdtest, GUT, and gdUnit4 against the same test suite and prints a comparison table with gdtest as the reference point.
+Three tools live here:
 
-## Prerequisites
+- `bench.sh` + `report.py`: time gdtest, GUT and gdUnit4 on the same tests.
+- `api_coverage.py`: measure how much of GUT's and gdUnit4's public API the migration (`gdtest migrate`) handles.
+- `eval_gut_game.sh` / `eval_gdunit4_game.sh` + `templates/`: collect evidence before migrating a real project.
+
+## What the numbers do and don't show
+
+So far the timings come from **small prototype projects** (a few dozen tests) on one machine. gdtest has not been benchmarked on a large production suite yet. Read results with these limits in mind:
+
+- **gdtest is not faster in every case.** On per-test-isolated files (`--isolation test`), gdtest starts a fresh Godot process for each test. GUT and gdUnit4 run every test in one process, so they do less work there and can be faster. In the sample run below, GUT was 1.3x faster on that kind of file.
+- **The tests are written for gdtest.** GUT and gdUnit4 run copies converted by `transpile.py`, so the benchmark measures runner overhead on gdtest-style tests. It does not show how GUT or gdUnit4 perform on suites written for them.
+- **Parallelism changes the picture.** `-j 4` runs several Godot processes, while GUT and gdUnit4 use one. To compare per-test overhead, use `-j 1` or `--j-sweep`. On small suites, more workers can be slower because start-up costs more than it saves.
+- **Small suites are dominated by Godot start-up.** The ratio changes with suite size, test kind (pure logic, scenes, physics) and hardware.
+
+Sample run on the lol-clone prototype (Apple Silicon, Godot 4.7.2, 2 runs, 3 files):
+
+| Files | gdtest j=1 | gdtest j=4 | GUT | gdUnit4 | Verdict |
+| --- | ---: | ---: | ---: | ---: | --- |
+| 2 pure-logic files, 22 tests | 0.56s | 0.76s | 1.08s | 1.25s | gdtest j=1 ~1.9x faster than GUT and ~2.2x faster than gdUnit4 |
+| 1 `--isolation test` file, 15 tests | 14.5s | — | 11.2s | not measured | GUT 1.3x faster |
+
+Measure your own project before you quote any of these numbers.
+
+## Timing: `bench.sh`
+
+Prerequisites:
 
 - `GODOT_EXE` set in `.env` at the repo root or in your environment
-- `cargo build --release` done (or `just build`)
-- `GODOT_PROJECT_PATH` pointing to a Godot project with GUT and gdUnit4 installed
-- Optional: `GDTEST_BIN` if you want to benchmark a binary outside `target/release/gdtest`
-
-## Usage
+- `cargo build --release`
+- `GODOT_PROJECT_PATH` pointing to a Godot project with gdtest tests, and GUT and/or gdUnit4 installed under `addons/` if you want them compared. A missing addon is skipped.
 
 ```sh
-# Full suite, all tools, 3 runs (default)
-benchmarks/bench.sh --tool all --category all
+# Every `extends GdTest` file under test/, gdtest vs GUT vs gdUnit4
+GODOT_PROJECT_PATH=~/my-game just bench
 
-# Quick smoke run (1 run)
-BENCH_RUNS=1 benchmarks/bench.sh --tool all
+# Compare at j=1, 4 and 8 (GUT and gdUnit4 are timed once)
+GODOT_PROJECT_PATH=~/my-game just bench --j-sweep
 
-# gdtest vs GUT only, pure-logic category
-benchmarks/bench.sh --tool gdtest,gut --category pure-logic
-
-# Parallelism sweep across j=1, 4, 8
-benchmarks/bench.sh --j-sweep
-
-# Benchmark your own project from a manifest file
-GODOT_PROJECT_PATH=/path/to/game MANIFEST=/path/to/bench.manifest \
-  benchmarks/bench.sh --tool all --manifest /path/to/bench.manifest
+# Choose files and group them into categories with a manifest
+GODOT_PROJECT_PATH=~/my-game MANIFEST=~/my-game/bench.manifest just bench --tool all
 ```
 
-Or use the Justfile recipes:
+Manifest format: one line per file, paths relative to the project. The isolation defaults to `file` and the category to `all`:
 
-```sh
-# Internal suite (reads GODOT_PROJECT_PATH from .env)
-just bench
-
-# Your game's suite
-GODOT_PROJECT_PATH=~/my-game MANIFEST=~/my-game/bench.manifest just bench-project
+```text
+# path                              isolation  category
+test/unit/test_damage.gd            file       logic
+test/scenes/test_minion_spawn.gd    file       scene
+test/cases/test_respawn_timer.gd    test       isolation
 ```
-
-## Flags
 
 | Flag | Default | Effect |
 | --- | --- | --- |
-| `--tool gdtest\|gut\|gdunit4\|all` | `gdtest,gut` | Which runners to include |
-| `--category pure-logic\|scene\|physics\|isolation\|all` | `all` | Test subset |
-| `--runs N` | `3` (or `$BENCH_RUNS`) | Timing samples per cell |
-| `-j N` | `4` | Worker count for gdtest |
-| `--j-sweep` | off | Run at j=1, 4, 8 |
-| `--manifest FILE` | none | One `path/to/test.gd [file\|test]` line per file |
-| `--no-warmup` | off | Skip the initial `godot --import` pass |
+| `--tests DIR` | `test` | Discover `extends GdTest` files under DIR (ignored with `--manifest`) |
+| `--manifest FILE` | none | Explicit file list with isolation and category |
+| `--category A,B` | all in the selection | Only these manifest categories |
+| `--tool gdtest,gut,gdunit4,gut-rt,gdunit4-rt\|all` | `gdtest,gut,gdunit4` | Runners to include |
+| `--runs N` | `3` (or `$BENCH_RUNS`) | Timed runs per cell, after one untimed warm-up run |
+| `-j N` | `4` | gdtest workers |
+| `--j-sweep` | off | gdtest at j=1, 4, 8 |
+| `--no-warmup` | off | Skip the initial `godot --import` |
 
-`BENCH_RUNS` sets the default run count. This is useful in CI: `BENCH_RUNS=1 just bench`.
+`gut-rt` and `gdunit4-rt` convert each file to GUT/gdUnit4 and back, then run it with gdtest. They check `transpile.py`, not speed.
 
-## Output
+### Output
 
 ```text
-category      tool        tests     j    median      min      max    vs gdtest
------------------------------------------------------------------------------
-all           gdtest         61     4   13.014s  12.992s  13.143s          ref
-all           gut            58    --   27.792s  27.733s  27.794s        2.14x
-all           gdunit4        61    --   24.411s  24.408s  24.458s        1.88x
-all           gut-rt         61    --   13.025s  12.991s  13.236s        1.00x
-all           gdunit4-rt     61    --   13.018s  12.999s  13.128s        1.00x
+category      tool          j     passed    median       min       max   spread
+-------------------------------------------------------------------------------
+logic         gdtest        1    22/22       0.56s     0.56s     0.57s       1%
+logic         gdunit4       1    22/22       1.25s     1.25s     1.26s       0%
+logic         gdtest        4    22/22       0.76s     0.76s     0.76s       1%
+logic         gdtest        8    22/22       1.26s     1.26s     1.31s       5%
 
-SUMMARY: gdtest vs gut - gdtest: 61 tests / gut: 58 tests - counts differ, comparison excluded
-SUMMARY: gdtest vs gdunit4 - both ran 61 tests - gdtest is 1.88x faster (13.0s vs 24.4s)
+SUMMARY [logic]: gdtest j=1 was 2.23x faster than gdunit4 (0.6s vs 1.3s)
+SUMMARY [logic]: gdtest j=4 was 1.66x faster than gdunit4 (0.8s vs 1.3s)
+SUMMARY [logic]: no clear difference between gdtest j=8 and gdunit4 (1.3s vs 1.3s, ranges overlap)
+NOTE: ...
 ```
 
-`vs gdtest` is `tool_time / gdtest_time`. Values above `1.00x` mean gdtest is faster.
+How to read it:
 
-The `SUMMARY:` lines are grep-friendly for CI log parsing.
+- Test counts come from each runner's JUnit output, so `passed` is what actually passed, not what was expected.
+- A runner that passed a different number of tests than gdtest is listed but not compared.
+- When the min-max ranges of two runners overlap, the verdict is "no clear difference" instead of a ratio.
+- Verdicts go either way: if GUT or gdUnit4 wins, the summary says so.
+- `SUMMARY:` and `ROUNDTRIP:` lines are grep-friendly for CI logs.
 
-## Choosing tests
+`report.py --save` writes a JSON record (versions, machine, runs, verdicts, caveats) to `benchmarks/results/` (git-ignored).
 
-Pass `--manifest /path/to/bench.manifest` to benchmark your own project's tests. The `--category` presets in `bench.sh` name files from a specific test suite and only work on a project that has them.
+## Migration coverage: `api_coverage.py`
 
-## Saved results
+This answers: *of everything GUT and gdUnit4 offer, how much does `gdtest migrate` turn into something gdtest can run?*
 
-JSON runs land in `benchmarks/results/` (`.gitignore`'d; only `.gitkeep` is tracked).
+Nothing in it is a hand-kept list of supported functions:
+
+1. It reads the public functions from the upstream sources: `GutTest`, `GdUnitTestSuite`, every `GdUnit*Assert` and `GdUnitSceneRunner`.
+2. It writes one probe call per function and runs the real `gdtest migrate` on it.
+3. It checks whether the function the migrated line calls exists in `addons/gdtest`.
+
+| Bucket | Meaning |
+| --- | --- |
+| native | Left as is, and gdtest has a function with that name |
+| rewritten | Renamed by the migrator to a function gdtest has |
+| hook | Lifecycle hook the gdtest worker calls |
+| flagged | The migration report marks it blocked or needing manual work |
+| **gap** | Left as is and missing in gdtest. The migrated file looks clean but fails when Godot loads it. |
+
+The check is by name. "native" means the call resolves, not that it behaves exactly like upstream.
+
+```sh
+# Latest release tags, compared with the committed baseline
+just api-coverage
+
+# Weight by what your own tests call: "x% of your calls migrate cleanly"
+just api-coverage --usage-from ~/my-game
+
+# The addon versions your game ships instead of the latest tags
+python3 benchmarks/api_coverage.py --gut-src ~/my-game --usage-from ~/my-game
+```
+
+Baseline (`benchmarks/coverage/baseline.md`), GUT v9.7.1 and gdUnit4 v6.2.3:
+
+| | Functions | Works | Works or flagged | Silent gaps |
+| --- | ---: | ---: | ---: | ---: |
+| GUT | 121 | 34.7% | 45.5% | 66 |
+| gdUnit4 | 315 | 46.7% | 60.3% | 125 |
+
+Weighted by real usage, it looks different. Across GUT's own test suite (112 files, 3,580 calls), **72%** of calls migrate to something gdtest can run. The most-called functions that still need work are flagged ones: `double`, `watch_signals` and `use_parameters`. The most-called silent gaps are `assert_almost_ne`, `get_logger` and `is_failing`.
+
+### Weekly check
+
+`.github/workflows/upstream-api-coverage.yml` runs every Monday, on manual dispatch, and on PRs that touch the migrators or the addon. It needs no Godot. It fetches the latest GUT and gdUnit4 releases, compares them with the baseline, and posts the report to the job summary. The job fails when a new silent gap appears, either from an upstream release or from a migrator regression.
+
+A weekly run is cheap (about a minute) and catches upstream releases within days. GUT and gdUnit4 release roughly monthly, so a monthly run could miss a release for weeks. Most weeks nothing changes and the job passes quietly.
+
+Refresh the baseline after you've reviewed a change: `just api-coverage-baseline`. The baseline's git history then records how coverage has changed over time.
 
 ## Transpiler
 
-`transpile.py` converts test files between GdTest, GUT, and gdUnit4.
+`transpile.py` converts test files between GdTest, GUT and gdUnit4. The benchmark uses it, and so can you.
 
 ```sh
 # Single file
@@ -98,7 +157,7 @@ just transpile --source gdunit4 --check test/cases/   # dry-run, exit 1 if diff
 just transpile --target gut --output-dir /tmp/gut-tests test/cases/
 ```
 
-The `--check` flag prints a unified diff and exits `1` if any file would change, without writing anything.
+For migrating a real project, prefer `gdtest migrate gut|gdunit4`: it covers more patterns and writes a report of what it could not convert.
 
 ## Evaluation kit
 
@@ -106,59 +165,30 @@ Use the templates in `benchmarks/templates/` when evaluating a real project for 
 
 - `game-scorecard.md`: 7-axis scorecard with scoring rubric and verdict bands
 - `metric-collection-checklist.md`: commands and evidence to collect per axis
-- `api-mapping-template.md`: per-project source API to gdtest mapping table
+- `api-mapping-template.md`: per-project source API to gdtest mapping table. Start from `just api-coverage --usage-from <project>`, which lists the calls that do not migrate cleanly.
 - `gut-migration-notes.md`: per-file migration notes for representative GUT ports
 - `gdunit4-migration-notes.md`: per-file migration notes for representative gdUnit4 ports
 
 Recommended flow:
 
-1. Run the checklist and keep the raw outputs.
+1. Run `api_coverage.py --usage-from` and the checklist, and keep the raw outputs.
 2. Fill the API mapping table while porting representative tests.
 3. Score the project only after you have evidence for all 7 axes.
 
-## GUT project evaluation
-
-For a GUT-based game, use `benchmarks/eval_gut_game.sh` to generate the raw artifacts for axes A, B, E, and F in one pass.
+### GUT project evaluation
 
 ```sh
-export GAME_DIR=/path/to/game
-export GODOT_EXE=/path/to/godot
-export GDTEST_BIN=/path/to/gdtest
-
+export GAME_DIR=/path/to/game GODOT_EXE=/path/to/godot GDTEST_BIN=/path/to/gdtest
 benchmarks/eval_gut_game.sh
 ```
 
-Outputs land in `benchmarks/results/<game>-gut-eval/` and include:
+Outputs land in `benchmarks/results/<game>-gut-eval/`: `gdtest_list.txt`, `gut_output.txt`, `gdtest_junit.xml`, `gut_assertions.csv`, `gut_porting_candidates.md`, `summary.env` and `README.md`. The timings there come from a single run each, so treat the ratio as a rough indication.
 
-- `gdtest_list.txt` for setup validation
-- `gut_output.txt` and `gdtest_junit.xml` for runtime and CI evidence
-- `gut_assertions.csv` for the assertion/helper inventory
-- `gut_porting_candidates.md` for choosing representative files to port
-- `summary.env` and `README.md` with timings and exit codes
-
-Use `benchmarks/templates/gut-migration-notes.md` while porting the chosen files so the scorecard can point at concrete rewrite examples.
-
-## gdUnit4 project evaluation
-
-For a gdUnit4-based game, use `benchmarks/eval_gdunit4_game.sh` to generate the raw artifacts for suite discovery, API inventory, baseline runtime, gdtest setup, and gdtest JUnit output in one pass.
-
-The harness is generic. Actual runs depend on those repositories being cloned locally as Godot projects with their gdUnit4 suites available on disk.
+### gdUnit4 project evaluation
 
 ```sh
-export GAME_DIR=/path/to/game
-export GODOT_EXE=/path/to/godot
-export GDTEST_BIN=/path/to/gdtest
-
+export GAME_DIR=/path/to/game GODOT_EXE=/path/to/godot GDTEST_BIN=/path/to/gdtest
 benchmarks/eval_gdunit4_game.sh
 ```
 
-Outputs land in `benchmarks/results/<game>-gdunit4-eval/` and include:
-
-- `gdunit4_suites.txt` for suite discovery
-- `assertion_stats.txt` for the API/helper/blocker inventory
-- `gdunit4_run.log` and `baseline_gdunit4_junit.xml` for source-runner evidence
-- `gdtest_setup_timing.txt`, `gdtest_junit.xml`, and `gdtest_time_ms.txt` for gdtest evidence
-- `gdunit4_porting_candidates.md` for portable vs excluded files and the 20-30 test sample
-- `summary.env` and `README.md` with timings, exit codes, and the gdUnit4/gdtest ratio
-
-Use `benchmarks/templates/gdunit4-migration-notes.md` while porting the chosen files so the scorecard can point at concrete rewrite examples.
+Outputs land in `benchmarks/results/<game>-gdunit4-eval/`: `gdunit4_suites.txt`, `assertion_stats.txt`, `gdunit4_run.log`, `baseline_gdunit4_junit.xml`, `gdtest_junit.xml`, `gdunit4_porting_candidates.md`, `summary.env` and `README.md`.
