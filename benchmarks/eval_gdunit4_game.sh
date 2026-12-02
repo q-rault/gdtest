@@ -59,6 +59,19 @@ else
     exit 1
 fi
 
+# Windows Python can't open the /c/... paths Git Bash uses: hand it C:/... ones.
+run_py() {
+    local args=() arg
+    for arg in "$@"; do
+        if [[ "$arg" == /* ]] && command -v cygpath >/dev/null 2>&1; then
+            args+=("$(cygpath -m "$arg")")
+        else
+            args+=("$arg")
+        fi
+    done
+    "${PYTHON[@]}" "${args[@]}"
+}
+
 normalize_fs_path() {
     local value="$1"
     if command -v cygpath >/dev/null 2>&1; then
@@ -97,7 +110,7 @@ write_kv() {
 safe_ratio() {
     local left="$1"
     local right="$2"
-    "${PYTHON[@]}" - "$left" "$right" <<'PY'
+    run_py - "$left" "$right" <<'PY'
 import sys
 left = float(sys.argv[1])
 right = float(sys.argv[2])
@@ -116,7 +129,7 @@ copy_harness() {
 ensure_under_game_dir() {
     local label="$1"
     local target="$2"
-    "${PYTHON[@]}" - "$label" "$GAME_DIR" "$target" <<'PY'
+    run_py - "$label" "$GAME_DIR" "$target" <<'PY'
 import os
 import sys
 
@@ -134,7 +147,7 @@ PY
 }
 
 abs_to_res() {
-    "${PYTHON[@]}" - "$GAME_DIR" "$1" <<'PY'
+    run_py - "$GAME_DIR" "$1" <<'PY'
 import os
 import sys
 
@@ -161,6 +174,11 @@ discover_suites() {
     else
         grep -rlE --include="*.gd" "$pattern" "$TEST_DIR" | sort > "$RESULTS_DIR/gdunit4_suites.txt" || true
     fi
+    if command -v cygpath >/dev/null 2>&1 && [[ -s "$RESULTS_DIR/gdunit4_suites.txt" ]]; then
+        # Python reads this list: on Windows it needs C:/... paths.
+        cygpath -m -f "$RESULTS_DIR/gdunit4_suites.txt" > "$RESULTS_DIR/gdunit4_suites.tmp"
+        mv "$RESULTS_DIR/gdunit4_suites.tmp" "$RESULTS_DIR/gdunit4_suites.txt"
+    fi
     if [[ ! -s "$RESULTS_DIR/gdunit4_suites.txt" ]]; then
         echo "no gdUnit4 suites found under $TEST_DIR" >&2
         write_kv "SUITE_COUNT" "0"
@@ -172,7 +190,7 @@ discover_suites() {
 }
 
 build_inventory() {
-    "${PYTHON[@]}" - "$TEST_DIR" "$RESULTS_DIR/gdunit4_suites.txt" "$RESULTS_DIR/assertion_stats.txt" "$RESULTS_DIR/gdunit4_porting_candidates.md" <<'PY'
+    run_py - "$TEST_DIR" "$RESULTS_DIR/gdunit4_suites.txt" "$RESULTS_DIR/assertion_stats.txt" "$RESULTS_DIR/gdunit4_porting_candidates.md" <<'PY'
 import pathlib
 import re
 import sys
@@ -335,7 +353,7 @@ PY
 
 stage_suite_copies() {
     validate_paths
-    "${PYTHON[@]}" - "$TEST_DIR" "$STAGED_TEST_DIR" "$RESULTS_DIR/gdunit4_suites.txt" "$HARNESS_PATH" "$RESULTS_DIR/gdtest_suite_targets.txt" <<'PY'
+    run_py - "$TEST_DIR" "$STAGED_TEST_DIR" "$RESULTS_DIR/gdunit4_suites.txt" "$HARNESS_PATH" "$RESULTS_DIR/gdtest_suite_targets.txt" <<'PY'
 import pathlib
 import re
 import shutil
@@ -374,7 +392,7 @@ PY
 
 copy_baseline_xml() {
     local src
-    src="$("${PYTHON[@]}" - "$BASELINE_REPORT_DIR" <<'PY'
+    src="$(run_py - "$BASELINE_REPORT_DIR" <<'PY'
 import pathlib
 import sys
 
@@ -397,7 +415,7 @@ PY
 
 xml_status() {
     local target="$1"
-    "${PYTHON[@]}" - "$target" <<'PY'
+    run_py - "$target" <<'PY'
 import sys
 import xml.etree.ElementTree as ET
 
@@ -496,12 +514,17 @@ GDUNIT4_RD_REL=".gdtest_eval_reports"
 rm -rf "$BASELINE_REPORT_DIR" "$GAME_DIR/$GDUNIT4_RD_REL"
 BASELINE_START=$(now_ms)
 BASELINE_EXIT=0
-"$GODOT_EXE" --path "$GAME_DIR" --headless \
-    -s res://addons/gdUnit4/bin/GdUnitCmdTool.gd \
-    -a "$TEST_DIR_RES" \
-    -rd "$GDUNIT4_RD_REL" \
-    --ignoreHeadlessMode \
-    -c > "$RESULTS_DIR/gdunit4_run.log" 2>&1 || BASELINE_EXIT=$?
+if [[ "${SKIP_ORIGINAL:-0}" == 1 ]]; then
+    # migration_e2e.py reads gdUnit4's results for this version from its cache.
+    echo "skipped (SKIP_ORIGINAL=1)"
+else
+    "$GODOT_EXE" --path "$GAME_DIR" --headless \
+        -s res://addons/gdUnit4/bin/GdUnitCmdTool.gd \
+        -a "$TEST_DIR_RES" \
+        -rd "$GDUNIT4_RD_REL" \
+        --ignoreHeadlessMode \
+        -c > "$RESULTS_DIR/gdunit4_run.log" 2>&1 || BASELINE_EXIT=$?
+fi
 BASELINE_END=$(now_ms)
 BASELINE_MS=$((BASELINE_END - BASELINE_START))
 mkdir -p "$(dirname "$BASELINE_REPORT_DIR")"
@@ -513,7 +536,11 @@ fi
 printf '%s\n' "$BASELINE_MS" > "$RESULTS_DIR/gdunit4_time_ms.txt"
 write_kv "GDUNIT4_MS" "$BASELINE_MS"
 write_kv "GDUNIT4_EXIT" "$BASELINE_EXIT"
-BASELINE_XML_COPY="$(copy_baseline_xml)"
+if [[ "${SKIP_ORIGINAL:-0}" == 1 ]]; then
+    BASELINE_XML_COPY="skipped"
+else
+    BASELINE_XML_COPY="$(copy_baseline_xml)"
+fi
 BASELINE_XML_STATE="$(xml_status "$RESULTS_DIR/baseline_gdunit4_junit.xml")"
 write_kv "BASELINE_JUNIT_COPY" "$BASELINE_XML_COPY"
 write_kv "BASELINE_XML_STATUS" "$BASELINE_XML_STATE"

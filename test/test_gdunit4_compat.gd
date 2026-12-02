@@ -175,3 +175,60 @@ func test_assert_file_empty_directory_and_file() -> void:
 	dir_path = create_temp_dir("gdunit4_compat_empty")
 	assert_file(dir_path).is_empty()
 	delete_temp_dir("gdunit4_compat_empty")
+
+# ── gdUnit4 suites are Nodes ───────────────────────────────────────────────────
+
+var _kept_child: Node
+
+func test_suite_is_a_node_in_the_tree() -> void:
+	assert_true(is_inside_tree(), "the suite is in the tree while a test runs")
+	var child := Node.new()
+	add_child(child)
+	assert_eq(get_children().size(), 1)
+	child.queue_free()
+
+func test_suite_instance_survives_between_tests() -> void:
+	# The suite has before(), so one instance serves the whole file and must
+	# not be freed with the per-test container.
+	assert_true(is_instance_valid(self))
+	assert_true(is_inside_tree())
+
+# ── Typed asserters accept null, like gdUnit4 ──────────────────────────────────
+
+func test_typed_asserters_accept_null() -> void:
+	assert_str(null).is_null()
+	assert_array(null).is_null()
+	assert_dict(null).is_null()
+	assert_object(null).is_null()
+	assert_int(null).is_null()
+	assert_float(null).is_null()
+	assert_bool(null).is_null()
+
+func test_assert_vector() -> void:
+	assert_vector(Vector2(1, 2)).is_equal(Vector2(1, 2))
+	assert_vector(Vector3i(1, 2, 3)).is_not_equal(Vector3i.ZERO)
+
+# ── Argument matchers ──────────────────────────────────────────────────────────
+
+func test_argument_matchers() -> void:
+	assert_true(any().matches(null))
+	assert_true(any_bool().matches(true))
+	assert_false(any_bool().matches(1))
+	assert_true(any_vector().matches(Vector3.ONE))
+	assert_false(any_vector().matches(1.0))
+	assert_true(any_class(Node).matches(self))
+	assert_false(any_class(Node).matches(RefCounted.new()))
+	assert_true(any_class(GdTestCompatGdUnit).matches(self))
+
+func test_create_temp_file() -> void:
+	var file := create_temp_file("compat_tmp", "a.txt")
+	assert_not_null(file)
+	file.store_string("x")
+	var path := file.get_path_absolute()
+	file.close()
+	assert_eq(FileAccess.get_file_as_string(path), "x")
+	delete_temp_dir("compat_tmp")
+
+func test_assert_array_accepts_packed_arrays() -> void:
+	assert_array(PackedStringArray(["a", "b"])).contains_exactly(["a", "b"])
+	assert_array(PackedInt32Array()).is_empty()

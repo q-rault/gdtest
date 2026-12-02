@@ -1,8 +1,10 @@
 name: upstream-migration-e2e
 
-# Weekly end-to-end check of `gdtest migrate`: does a migrated suite behave like
+# Monthly end-to-end check of `gdtest migrate`: does a migrated suite behave like
 # the original? For GUT and gdUnit4, at their latest release tag:
-#   1. run the framework's own test suite with Godot (baseline JUnit),
+#   1. run the framework's own test suite with Godot (baseline JUnit), unless
+#      benchmarks/coverage/upstream/<framework>-<version>.json already holds its
+#      results for that version (they only change with the upstream release),
 #   2. `gdtest migrate gut|gdunit4` it,
 #   3. run the migrated copy with gdtest,
 #   4. compare outcomes test by test (benchmarks/migration_e2e.py).
@@ -16,7 +18,7 @@ name: upstream-migration-e2e
 
 on:
   schedule:
-    - cron: '0 7 * * 1'   # Mondays 07:00 UTC, after upstream-api-coverage
+    - cron: '0 7 1 * *'   # 1st of the month, 07:00 UTC (GUT and gdUnit4 release about monthly)
   workflow_dispatch:
     inputs:
       gut_ref:
@@ -77,10 +79,15 @@ jobs:
       - name: Run original suite, migrate, run migrated suite
         env:
           GAME_DIR: ${{ steps.upstream.outputs.dir }}
+          VERSION: ${{ steps.upstream.outputs.version }}
           GDTEST_BIN: ${{ github.workspace }}/target/release/gdtest
           RESULTS_DIR: ${{ runner.temp }}/results
           MIGRATE: '1'
         run: |
+          # The original suite's results only change with the upstream version.
+          if [[ -f "benchmarks/coverage/upstream/$FRAMEWORK-$VERSION.json" ]]; then
+            export SKIP_ORIGINAL=1
+          fi
           if [[ "$FRAMEWORK" == gut ]]; then
             # GUT's own CI runs the dirs listed in its .gutconfig.json.
             export TEST_DIR="$GAME_DIR/test"
@@ -93,6 +100,9 @@ jobs:
             sed -i 's|^"res://addons": 1$|"res://addons": 1,\n"res://addons/gdtest": 0|' "$GAME_DIR/project.godot"
             grep -q '"res://addons/gdtest": 0' "$GAME_DIR/project.godot"
             export TEST_DIR="$GAME_DIR/addons/gdUnit4/test"
+            # gdUnit4 runs its suite serially, and several of its suites share and
+            # empty user://tmp: in parallel workers they race and fail at random.
+            export JOBS=1
             bash benchmarks/eval_gdunit4_game.sh
           fi
           cat "$RESULTS_DIR/summary.env"
@@ -115,6 +125,9 @@ jobs:
           mkdir -p e2e/raw
           cp -r "$RUNNER_TEMP/results/." e2e/raw/ 2>/dev/null || true
           rm -rf e2e/raw/baseline_gdunit4_report
+          # A new upstream version: its results, to commit under benchmarks/coverage/upstream/.
+          git ls-files --others --exclude-standard benchmarks/coverage/upstream \
+            | xargs -r cp -t e2e/
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -27,6 +27,10 @@ copies, `gut_migration_report.md` lists, file by file, what was converted and
 what is left for you to change by hand. Review the copies, then move them over
 your tests.
 
+Inner classes whose name starts with `Test`, which GUT runs as test classes,
+are renamed `describe_<Name>` (`class TestJump:` becomes `class describe_TestJump:`),
+since gdtest runs the tests of inner classes named `describe_*`.
+
 The conversion covers common assertions and lifecycle hooks. Complex patterns,
 such as multi-line method chains, engine error assertions and whole-object
 signal watchers, may need manual cleanup: see the API map below.

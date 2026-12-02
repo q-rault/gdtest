@@ -242,6 +242,8 @@ pub fn migrate_gut_source(source: &[u8], _res_path: &str) -> GutMigrationOutput 
         }
     }
 
+    rename_inner_test_classes(&mut lines, &mut rewritten);
+
     dedup_issues(&mut blocked);
     dedup_issues(&mut manual_followups);
 
@@ -276,6 +278,40 @@ pub fn migrate_gut_source(source: &[u8], _res_path: &str) -> GutMigrationOutput 
         rewritten,
         blocked,
         manual_followups,
+    }
+}
+
+/// GUT runs the top-level inner classes whose name starts with `Test` (its default
+/// `inner_class_prefix`); gdtest runs the ones named `describe_*`. Rename each such
+/// class, and the references to it in the same file, so its tests keep running.
+fn rename_inner_test_classes(lines: &mut [String], rewritten: &mut Vec<GutMigrationAction>) {
+    let declaration = Regex::new(r"^class\s+(Test\w*)\b").expect("valid regex");
+    let mut names = Vec::new();
+    for (idx, line) in lines.iter().enumerate() {
+        if let Some(caps) = declaration.captures(line) {
+            let name = caps[1].to_string();
+            rewritten.push(GutMigrationAction {
+                line: idx + 1,
+                pattern: format!("class {name}"),
+                replacement: format!("class describe_{name}"),
+            });
+            names.push(name);
+        }
+    }
+    for name in names {
+        let reference =
+            Regex::new(&format!(r"(^|[^\w.]){}\b", regex::escape(&name))).expect("valid regex");
+        for line in lines.iter_mut() {
+            if line.trim_start().starts_with('#') {
+                continue;
+            }
+            let replaced = reference.replace_all(line, |caps: &regex::Captures| {
+                format!("{}describe_{name}", &caps[1])
+            });
+            if replaced != *line {
+                *line = replaced.into_owned();
+            }
+        }
     }
 }
 
@@ -810,6 +846,34 @@ func test_waits():
         assert!(text.contains("extends GdTest"));
         assert!(text.contains("wait_physics_frames(2)"));
         assert!(text.contains("wait_physics_seconds(0.5)"));
+        assert_eq!(out.status, GutMigrationStatus::CandidateForExecution);
+    }
+
+    #[test]
+    fn renames_inner_test_classes_to_describe_classes() {
+        let src = br#"extends GutTest
+
+class Helper:
+    var TestLike = 1
+
+class TestMovement:
+    extends GutTest
+    func test_moves():
+        assert_true(true)
+
+class TestJump extends TestMovement:
+    func test_jumps():
+        var other = TestMovement.new()
+        assert_not_null(other.Helper)
+"#;
+        let out = migrate_gut_source(src, "res://test/test_inner.gd");
+        let text = String::from_utf8(out.source).unwrap();
+        assert!(text.contains("class describe_TestMovement:"));
+        assert!(text.contains("class describe_TestJump extends describe_TestMovement:"));
+        assert!(text.contains("var other = describe_TestMovement.new()"));
+        assert!(text.contains("class Helper:"));
+        assert!(text.contains("var TestLike = 1"));
+        assert!(text.contains("    extends GdTest"));
         assert_eq!(out.status, GutMigrationStatus::CandidateForExecution);
     }
 

@@ -422,6 +422,9 @@ async fn run_one_test(
     };
     let warn_deadline = timeout_warn_ms.map(|ms| now + Duration::from_millis(ms));
     let mut warn_fired = false;
+    // Once the stderr reader is gone, `recv()` returns `None` at once on every
+    // poll: listening further would spin this biased loop and starve the deadline.
+    let mut stderr_open = true;
 
     loop {
         tokio::select! {
@@ -560,7 +563,10 @@ async fn run_one_test(
                     }
                 }
             }
-            maybe_line = stderr_rx.recv() => {
+            maybe_line = stderr_rx.recv(), if stderr_open => {
+                if maybe_line.is_none() {
+                    stderr_open = false;
+                }
                 if let Some(line) = maybe_line {
                     if line.contains(SCRIPT_ERROR_MARKER) {
                         if saw_start {
@@ -684,6 +690,8 @@ async fn wait_for_ready(
         message: format_ready_failure(reason, startup_stderr, worker.log_path.as_deref()),
         died,
     };
+    // A closed stderr channel is ready at once on every poll: stop listening to it.
+    let mut stderr_open = true;
     loop {
         tokio::select! {
             ev = worker.next_event() => {
@@ -704,7 +712,10 @@ async fn wait_for_ready(
                     }
                 }
             }
-            maybe_line = stderr_rx.recv() => {
+            maybe_line = stderr_rx.recv(), if stderr_open => {
+                if maybe_line.is_none() {
+                    stderr_open = false;
+                }
                 if let Some(line) = maybe_line {
                     push_recent_line(&mut startup_stderr, line.trim().to_string());
                 }

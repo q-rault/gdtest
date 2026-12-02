@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-30 08:29 UTC",
+  "generated_at": "2026-12-02 21:43 UTC",
   "gdtest_version": "0.2.17",
   "versions": {
     "gut": "v9.7.1",
@@ -31,24 +31,24 @@
     "gdunit4": {
       "total": 315,
       "deprecated_excluded": 4,
-      "native": 141,
+      "native": 156,
       "rewritten": 2,
       "hook": 4,
       "flagged": 43,
-      "gap": 125,
-      "works_pct": 46.7,
-      "reported_pct": 60.3
+      "gap": 110,
+      "works_pct": 51.4,
+      "reported_pct": 65.1
     },
     "gdunit4/GdUnitTestSuite": {
       "total": 87,
       "deprecated_excluded": 1,
-      "native": 15,
+      "native": 30,
       "rewritten": 0,
       "hook": 4,
       "flagged": 7,
-      "gap": 61,
-      "works_pct": 21.8,
-      "reported_pct": 29.9
+      "gap": 46,
+      "works_pct": 39.1,
+      "reported_pct": 47.1
     },
     "gdunit4/GdUnitArrayAssert": {
       "total": 23,
@@ -1998,8 +1998,8 @@
       "surface": "GdUnitTestSuite",
       "name": "any",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `any` on GdTestCompatGdUnit; migration report does not mention it"
+      "status": "native",
+      "detail": ""
     },
     {
       "framework": "gdunit4",
@@ -2014,8 +2014,8 @@
       "surface": "GdUnitTestSuite",
       "name": "any_array",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `any_array` on GdTestCompatGdUnit; migration report does not mention it"
+      "status": "native",
+      "detail": ""
     },
     {
       "framework": "gdunit4",
@@ -2030,48 +2030,48 @@
       "surface": "GdUnitTestSuite",
       "name": "any_bool",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `any_bool` on GdTestCompatGdUnit; migration report does not mention it"
+      "status": "native",
+      "detail": ""
     },
     {
       "framework": "gdunit4",
       "surface": "GdUnitTestSuite",
       "name": "any_class",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `any_class` on GdTestCompatGdUnit; migration report does not mention it"
+      "status": "native",
+      "detail": ""
     },
     {
       "framework": "gdunit4",
       "surface": "GdUnitTestSuite",
       "name": "any_color",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `any_color` on GdTestCompatGdUnit; migration report does not mention it"
+      "status": "native",
+      "detail": ""
     },
     {
       "framework": "gdunit4",
       "surface": "GdUnitTestSuite",
       "name": "any_dictionary",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `any_dictionary` on GdTestCompatGdUnit; migration report does not mention it"
+      "status": "native",
+      "detail": ""
     },
     {
       "framework": "gdunit4",
       "surface": "GdUnitTestSuite",
       "name": "any_float",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `any_float` on GdTestCompatGdUnit; migration report does not mention it"
+      "status": "native",
+      "detail": ""
     },
     {
       "framework": "gdunit4",
       "surface": "GdUnitTestSuite",
       "name": "any_int",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `any_int` on GdTestCompatGdUnit; migration report does not mention it"
+      "status": "native",
+      "detail": ""
     },
     {
       "framework": "gdunit4",
@@ -2086,8 +2086,8 @@
       "surface": "GdUnitTestSuite",
       "name": "any_object",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `any_object` on GdTestCompatGdUnit; migration report does not mention it"
+      "status": "native",
+      "detail": ""
     },
     {
       "framework": "gdunit4",
@@ -2198,8 +2198,8 @@
       "surface": "GdUnitTestSuite",
       "name": "any_string",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `any_string` on GdTestCompatGdUnit; migration report does not mention it"
+      "status": "native",
+      "detail": ""
     },
     {
       "framework": "gdunit4",
@@ -2222,16 +2222,16 @@
       "surface": "GdUnitTestSuite",
       "name": "any_vector",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `any_vector` on GdTestCompatGdUnit; migration report does not mention it"
+      "status": "native",
+      "detail": ""
     },
     {
       "framework": "gdunit4",
       "surface": "GdUnitTestSuite",
       "name": "any_vector2",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `any_vector2` on GdTestCompatGdUnit; migration report does not mention it"
+      "status": "native",
+      "detail": ""
     },
     {
       "framework": "gdunit4",
@@ -2246,8 +2246,8 @@
       "surface": "GdUnitTestSuite",
       "name": "any_vector3",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `any_vector3` on GdTestCompatGdUnit; migration report does not mention it"
+      "status": "native",
+      "detail": ""
     },
     {
       "framework": "gdunit4",
@@ -2406,8 +2406,8 @@
       "surface": "GdUnitTestSuite",
       "name": "assert_vector",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `assert_vector` on GdTestCompatGdUnit; migration report does not mention it"
+      "status": "native",
+      "detail": ""
     },
     {
       "framework": "gdunit4",
@@ -2486,8 +2486,8 @@
       "surface": "GdUnitTestSuite",
       "name": "create_temp_file",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `create_temp_file` on GdTestCompatGdUnit; migration report does not mention it"
+      "status": "native",
+      "detail": ""
     },
     {
       "framework": "gdunit4",

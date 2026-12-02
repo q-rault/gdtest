@@ -11,8 +11,13 @@ MIGRATE=1 (see .github/workflows/upstream-migration-e2e.yml). This script reads
 their results directory:
 
     baseline_gut_junit.xml | baseline_gdunit4_junit.xml   original framework's JUnit
+                                                          (absent with SKIP_ORIGINAL=1)
     gut_migration_report.json | gdunit4_migration_report.json
     gdtest_junit.xml, gdtest_stderr.txt                    the migrated run
+
+The original framework's results only change with its version, so they are kept
+in coverage/upstream/<framework>-<version>.json: `compare` writes that file after a
+full run, and reads it when the eval script ran with SKIP_ORIGINAL=1.
 
 Each test the original framework ran lands in one bucket:
 
@@ -146,6 +151,8 @@ def read_gdtest_junit(path: Path, migrated_prefix: str) -> dict[str, tuple[str, 
         cls = case.get("classname", "").removeprefix("res://")
         cls = original_path(cls, migrated_prefix)
         inner, _, name = case.get("name", "").rpartition("/")
+        # `gdtest migrate gut` renames GUT's inner `TestX` classes to `describe_TestX`.
+        inner = inner.removeprefix("describe_")
         key = f"{cls}::{inner + '.' if inner else ''}{_func(name)}"
         _merge(out, key, *_outcome(case))
     return out
@@ -269,12 +276,29 @@ def test_issues(table: dict, test: str) -> list:
 
 # ── Classification ────────────────────────────────────────────────────────────
 
+def original_junit(framework: str, results: Path) -> Path:
+    return results / ("baseline_gut_junit.xml" if framework == "gut" else "baseline_gdunit4_junit.xml")
+
+
+def read_original(framework: str, project: Path, results: Path) -> dict[str, str]:
+    """Outcome of each test in the original framework's own run."""
+    path = original_junit(framework, results)
+    parsed = read_gut_junit(path) if framework == "gut" else read_gdunit4_junit(path, project)
+    return {key: outcome for key, (outcome, _msg) in parsed.items()}
+
+
+def upstream_cache(directory: Path, framework: str, version: str) -> Path:
+    return directory / f"{framework}-{version}.json"
+
+
+def write_upstream_cache(path: Path, framework: str, version: str, outcomes: dict[str, str]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    data = {"framework": framework, "version": version, "outcomes": dict(sorted(outcomes.items()))}
+    path.write_text(json.dumps(data, indent=1) + "\n", encoding="utf-8", newline="\n")
+
+
 def classify(framework: str, project: Path, results: Path, migrated_prefix: str,
-             godot: str | None = None) -> dict:
-    if framework == "gut":
-        baseline = read_gut_junit(results / "baseline_gut_junit.xml")
-    else:
-        baseline = read_gdunit4_junit(results / "baseline_gdunit4_junit.xml", project)
+             baseline: dict[str, str], godot: str | None = None) -> dict:
     report = json.loads((results / f"{framework}_migration_report.json").read_text(encoding="utf-8"))
     migrated = read_gdtest_junit(results / "gdtest_junit.xml", migrated_prefix)
     parse_errors = read_parse_errors(results / "gdtest_stderr.txt", migrated_prefix)
@@ -285,7 +309,7 @@ def classify(framework: str, project: Path, results: Path, migrated_prefix: str,
     per_file, statuses = issues_by_test(project, report)
 
     tests = {}
-    for key, (base, _msg) in sorted(baseline.items()):
+    for key, base in sorted(baseline.items()):
         file, _, test = key.partition("::")
         got, message = migrated.get(key, ("not_run", ""))
         if "cannot be instantiated" in message and file in parse_errors:
@@ -445,6 +469,9 @@ def main() -> None:
     c.add_argument("--baseline", type=Path, help="committed baseline to compare with")
     c.add_argument("--fail-on-new-regressions", action="store_true")
     c.add_argument("--write-baseline", type=Path, help="store this result as the framework's baseline")
+    c.add_argument("--upstream-dir", type=Path, default=Path(__file__).parent / "coverage" / "upstream",
+                   help="results of the original framework's own run, one file per upstream version: "
+                        "read when the run was skipped (SKIP_ORIGINAL=1), written when it was not")
     c.add_argument("--json", type=Path)
     c.add_argument("--markdown", type=Path)
 
@@ -466,11 +493,22 @@ def main() -> None:
         return
 
     project = args.project.resolve()
-    for needed in (f"{args.framework}_migration_report.json",
-                   "baseline_gut_junit.xml" if args.framework == "gut" else "baseline_gdunit4_junit.xml"):
-        if not (args.results / needed).is_file():
-            sys.exit(f"migration_e2e: missing {args.results / needed}")
-    result = classify(args.framework, project, args.results, args.migrated_dir, args.godot_exe)
+    report = args.results / f"{args.framework}_migration_report.json"
+    if not report.is_file():
+        sys.exit(f"migration_e2e: missing {report}")
+    cache = upstream_cache(args.upstream_dir, args.framework, args.version)
+    if original_junit(args.framework, args.results).is_file():
+        original = read_original(args.framework, project, args.results)
+        if original and not cache.is_file():
+            write_upstream_cache(cache, args.framework, args.version, original)
+            print(f"migration_e2e: wrote {cache}: commit it so later runs skip the original suite",
+                  file=sys.stderr)
+    elif cache.is_file():
+        original = json.loads(cache.read_text(encoding="utf-8"))["outcomes"]
+    else:
+        sys.exit(f"migration_e2e: no {original_junit(args.framework, args.results).name} "
+                 f"in {args.results} and no cached {cache}")
+    result = classify(args.framework, project, args.results, args.migrated_dir, original, args.godot_exe)
     if result["counts"]["total"] == 0:
         sys.exit("migration_e2e: the original run reported no tests")
     try:
