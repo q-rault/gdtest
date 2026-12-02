@@ -381,7 +381,7 @@ def write_baseline(path: Path, results: list[dict]) -> None:
     data = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
     data.setdefault("frameworks", {})
     for r in results:
-        data["frameworks"][r["framework"]] = baseline_entry(r)
+        data["frameworks"][r.get("name", r["framework"])] = baseline_entry(r)
     data["generated_at"] = max(r["generated_at"] for r in results)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(data, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
@@ -410,15 +410,15 @@ def verdict(r: dict) -> list[str]:
         if cmp_["now_flagged"]:
             extra.append(f"{len(cmp_['now_flagged'])} passing test(s) now flagged or blocked by the migrator")
         if cmp_["baseline_version"] != r["version"]:
-            extra.append(f"{name} changed from `{cmp_['baseline_version']}` to `{r['version']}` "
+            extra.append(f"{r.get('name', name)} changed from `{cmp_['baseline_version']}` to `{r['version']}` "
                          f"({cmp_['added_upstream']} tests added, {cmp_['removed_upstream']} removed)")
         if extra:
             text = "; ".join(extra)
             lines.append(text[0].upper() + text[1:] + ": refresh the baseline once reviewed.")
     if r.get("upstream_cache_written"):
-        lines.append(f"New {name} version: its own results were saved to `{r['upstream_cache_written']}` "
-                     "(in this run's artifact). Commit that file so later runs skip "
-                     f"{name}'s own suite.")
+        lines.append(f"New {r.get('name', name)} version: the results of its original {name} run were saved to "
+                     f"`{r['upstream_cache_written']}` (in this run's artifact). Commit that file so later runs "
+                     "skip the original run.")
     if not lines:
         return []
     quoted = [q for line in lines for q in (">", "> " + line)][1:]
@@ -439,11 +439,17 @@ def render_markdown(r: dict, limit: int = 40) -> str:
     name = {"gut": "GUT", "gdunit4": "gdUnit4"}[r["framework"]]
     regs = [(t, row) for t, row in r["tests"].items() if row["bucket"] == "regression"]
     unloaded = [(t, row) for t, row in regs if row.get("cause") == "load"]
-    out = [f"## {name} `{r['version']}`: migrated suite vs original", "", *verdict(r),
-           f"gdtest {r['gdtest_version']}, generated {r['generated_at']}. "
-           f"Each test {name} ran on its own suite, after `gdtest migrate {r['framework']}` and a run with gdtest. "
-           f"{name}'s suite tests {name} itself, so it calls parts of its API that game tests rarely use: "
-           "the absolute numbers say less than the changes since the baseline.", "",
+    if r.get("name", r["framework"]) == r["framework"]:
+        title = f"{name} `{r['version']}`: migrated suite vs original"
+        about = (f"Each test {name} ran on its own suite, after `gdtest migrate {r['framework']}` and a run with "
+                 f"gdtest. {name}'s suite tests {name} itself, so it calls parts of its API that game tests rarely "
+                 "use: the absolute numbers say less than the changes since the baseline.")
+    else:
+        title = f"{r['name']} `{r['version']}` ({name} tests): migrated suite vs original"
+        about = (f"Each test {name} ran in the {r['name']} project, after `gdtest migrate {r['framework']}` "
+                 "and a run with gdtest.")
+    out = [f"## {title}", "", *verdict(r),
+           f"gdtest {r['gdtest_version']}, generated {r['generated_at']}. {about}", "",
            "| Bucket | Tests | Meaning |", "| --- | ---: | --- |",
            f"| Migrated and pass | {c['pass']} | no migrator warning, passes in gdtest |",
            f"| **Behaviour regressions** | {c['regression']} | no migrator warning, passes in {name}, fails or does not "
@@ -526,7 +532,9 @@ def main() -> None:
 
     c = sub.add_parser("compare", help="classify a migrated run and compare with the baseline")
     c.add_argument("--framework", choices=["gut", "gdunit4"], required=True)
-    c.add_argument("--version", required=True, help="upstream tag the suite came from")
+    c.add_argument("--name", help="what the suite is, for the baseline and the results cache: the framework "
+                                  "(its own suite, the default) or a project that uses it")
+    c.add_argument("--version", required=True, help="upstream tag or commit the suite came from")
     c.add_argument("--project", type=Path, required=True, help="the upstream checkout")
     c.add_argument("--results", type=Path, required=True, help="eval script RESULTS_DIR")
     c.add_argument("--migrated-dir", default="gdtest_migrated", help="MIGRATED_DIR, relative to --project")
@@ -555,21 +563,24 @@ def main() -> None:
         return
 
     if args.cmd == "baseline":
-        write_baseline(args.out, [json.loads(p.read_text(encoding="utf-8")) for p in args.results])
+        # An artifact also holds a new version's results cache: not a compare result.
+        results = [json.loads(p.read_text(encoding="utf-8")) for p in args.results]
+        write_baseline(args.out, [r for r in results if "tests" in r])
         return
 
     project = args.project.resolve()
+    name = args.name or args.framework
     report = args.results / f"{args.framework}_migration_report.json"
     if not report.is_file():
         sys.exit(f"migration_e2e: missing {report}")
-    cache = upstream_cache(args.upstream_dir, args.framework, args.version)
+    cache = upstream_cache(args.upstream_dir, name, args.version)
     written = None
     if original_junit(args.framework, args.results).is_file():
         original = read_original(args.framework, project, args.results)
         if original and not cache.is_file():
             write_upstream_cache(cache, args.framework, args.version, original)
             written = cache
-            annotate("warning", f"new {args.framework} version {args.version}: commit {cache.name} "
+            annotate("warning", f"new {name} version {args.version}: commit {cache.name} "
                                 f"(in the run's artifact) to benchmarks/coverage/upstream/ so later runs "
                                 f"skip the original suite")
     elif cache.is_file():
@@ -585,6 +596,7 @@ def main() -> None:
     except OSError:
         ver = []
     result.update({
+        "name": name,
         "version": args.version,
         "gdtest_version": ver[-1] if ver else "unknown",
         "generated_at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
@@ -593,7 +605,7 @@ def main() -> None:
         result["upstream_cache_written"] = f"benchmarks/coverage/upstream/{written.name}"
     status = 0
     if args.baseline and args.baseline.is_file():
-        base = json.loads(args.baseline.read_text(encoding="utf-8")).get("frameworks", {}).get(args.framework)
+        base = json.loads(args.baseline.read_text(encoding="utf-8")).get("frameworks", {}).get(name)
         if base:
             result["comparison"] = compare(result, base)
             if args.fail_on_new_regressions and result["comparison"]["new_regressions"]:
@@ -611,9 +623,9 @@ def main() -> None:
         write_baseline(args.write_baseline, [result])
     if status:
         annotate("error", f"{len(result['comparison']['new_regressions'])} new behaviour regression(s) "
-                          f"in {args.framework} since the baseline: see the run summary")
+                          f"in {name} since the baseline: see the run summary")
     elif result.get("comparison") and (result["comparison"]["fixed"] or result["comparison"]["now_flagged"]):
-        annotate("notice", f"{args.framework}: {len(result['comparison']['fixed'])} regression(s) fixed, "
+        annotate("notice", f"{name}: {len(result['comparison']['fixed'])} regression(s) fixed, "
                            f"{len(result['comparison']['now_flagged'])} passing test(s) now flagged: "
                            "refresh the baseline once reviewed")
     sys.exit(status)

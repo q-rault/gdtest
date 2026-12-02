@@ -143,9 +143,11 @@ Refresh the baseline after you've reviewed a change: `just api-coverage-baseline
 
 ## Migration behaviour: `migration_e2e.py`
 
-`api_coverage.py` checks names. This checks behaviour: *does a migrated suite give the same results as the original?* It uses GUT's and gdUnit4's own test suites as the sample, at their latest release tag:
+`api_coverage.py` checks names. This checks behaviour: *does a migrated suite give the same results as the original?* It uses GUT's and gdUnit4's own test suites at their latest release tag, and the suites of projects that use them, pinned to a commit in the workflow's matrix: Dimensionfall (a game) and Friendslop-Template for GUT, beehave and godot-health-hitbox-hurtbox for gdUnit4. Each has its own entry in the baseline and its own results file, named after it.
 
-1. Run the suite with its own framework and Godot, writing JUnit (the reference). Its results only change with the upstream version, so they are kept in `benchmarks/coverage/upstream/<framework>-<version>.json`; when that file exists, the eval scripts skip this step (`SKIP_ORIGINAL=1`) and `compare` reads it.
+For each:
+
+1. Run the suite with its own framework and Godot, writing JUnit (the reference). Its results only change with the upstream version, so they are kept in `benchmarks/coverage/upstream/<name>-<version>.json`; when that file exists, the eval scripts skip this step (`SKIP_ORIGINAL=1`) and `compare` reads it.
 2. `gdtest migrate gut|gdunit4` it.
 3. Run the migrated copy with gdtest.
 4. Compare outcomes test by test.

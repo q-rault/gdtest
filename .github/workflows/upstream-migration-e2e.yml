@@ -1,10 +1,11 @@
 name: upstream-migration-e2e
 
 # Monthly end-to-end check of `gdtest migrate`: does a migrated suite behave like
-# the original? For GUT and gdUnit4, at their latest release tag:
-#   1. run the framework's own test suite with Godot (baseline JUnit), unless
-#      benchmarks/coverage/upstream/<framework>-<version>.json already holds its
-#      results for that version (they only change with the upstream release),
+# the original? For GUT's and gdUnit4's own suites at their latest release tag,
+# and for projects that use them, pinned to a commit (the matrix below):
+#   1. run the suite with its framework and Godot (baseline JUnit), unless
+#      benchmarks/coverage/upstream/<name>-<version>.json already holds its
+#      results for that version (they only change with the upstream version),
 #   2. `gdtest migrate gut|gdunit4` it,
 #   3. run the migrated copy with gdtest,
 #   4. compare outcomes test by test (benchmarks/migration_e2e.py).
@@ -13,7 +14,7 @@ name: upstream-migration-e2e
 # warning that pass upstream but fail in gdtest, and were not already listed in
 # benchmarks/coverage/migration_e2e.json. To refresh that baseline after
 # reviewing a run, download its `migration-e2e-*` artifacts and run
-#   python3 benchmarks/migration_e2e.py baseline gut.json gdunit4.json \
+#   python3 benchmarks/migration_e2e.py baseline */*.json \
 #     --out benchmarks/coverage/migration_e2e.json
 
 on:
@@ -59,15 +60,32 @@ concurrency:
 
 jobs:
   e2e:
-    name: ${{ matrix.framework }}
+    name: ${{ matrix.name }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
-        framework: [gut, gdunit4]
+        include:
+          # The frameworks' own suites, at their latest release.
+          - {name: gut, framework: gut}
+          - {name: gdunit4, framework: gdunit4}
+          # Projects that use them, pinned to a commit: tests written for a game
+          # or an addon rather than for the framework. To add one, give its
+          # repo, a full commit and its test folder (and GUT's -g options).
+          - {name: dimensionfall, framework: gut, repo: Dimensionfall/Dimensionfall,
+             commit: 326d270e2bfa2de7e915fe67b37c9f8635dc9c9f, tests: Tests/Unit,
+             gut_args: '-gdir=res://Tests/Unit'}
+          - {name: friendslop-template, framework: gut, repo: RGonzalezTech/Friendslop-Template,
+             commit: 0688903d84bfadb2d3dd32c00ba25b7b789c50e5, tests: test,
+             gut_args: '-gdir=res://test -ginclude_subdirs'}
+          - {name: beehave, framework: gdunit4, repo: bitbrain/beehave,
+             commit: fe589153fa780a3f88989578ceb5f539afffb7c2, tests: test}
+          - {name: health-hitbox-hurtbox, framework: gdunit4, repo: cluttered-code/godot-health-hitbox-hurtbox,
+             commit: c9d21850e6fa60a67f6a3ff0dac889bf803d06ad, tests: test}
     env:
       GODOT_VERSION: '4.7'
+      NAME: ${{ matrix.name }}
       FRAMEWORK: ${{ matrix.framework }}
       # One retry, so a timing-sensitive test does not show as a regression.
       GDTEST_RETRIES: '1'
@@ -88,39 +106,56 @@ jobs:
           exe="$RUNNER_TEMP/godot/${name}_linux.x86_64"
           chmod +x "$exe"
           echo "GODOT_EXE=$exe" >> "$GITHUB_ENV"
-      - name: Fetch upstream release
+      - name: Fetch the suite
         id: upstream
         env:
           REF: ${{ matrix.framework == 'gut' && inputs.gut_ref || inputs.gdunit4_ref }}
+          REPO: ${{ matrix.repo }}
+          COMMIT: ${{ matrix.commit }}
         run: |
-          python3 benchmarks/migration_e2e.py fetch --framework "$FRAMEWORK" \
-            ${REF:+--ref "$REF"} --cache "$RUNNER_TEMP/upstream" | tee -a "$GITHUB_OUTPUT"
+          if [[ -n "$REPO" ]]; then
+            dir="$RUNNER_TEMP/upstream/$NAME"
+            git init -q "$dir"
+            git -C "$dir" fetch -q --depth 1 "https://github.com/$REPO" "$COMMIT"
+            git -C "$dir" checkout -q FETCH_HEAD
+            printf 'dir=%s\nversion=%s\n' "$dir" "${COMMIT:0:7}" | tee -a "$GITHUB_OUTPUT"
+          else
+            python3 benchmarks/migration_e2e.py fetch --framework "$FRAMEWORK" \
+              ${REF:+--ref "$REF"} --cache "$RUNNER_TEMP/upstream" | tee -a "$GITHUB_OUTPUT"
+          fi
       - name: Run original suite, migrate, run migrated suite
         env:
           GAME_DIR: ${{ steps.upstream.outputs.dir }}
           VERSION: ${{ steps.upstream.outputs.version }}
+          TESTS: ${{ matrix.tests }}
+          PROJECT_GUT_ARGS: ${{ matrix.gut_args }}
           GDTEST_BIN: ${{ github.workspace }}/target/release/gdtest
           RESULTS_DIR: ${{ runner.temp }}/results
           MIGRATE: '1'
         run: |
-          # The original suite's results only change with the upstream version.
-          if [[ -f "benchmarks/coverage/upstream/$FRAMEWORK-$VERSION.json" ]]; then
+          # The original suite's results only change with its version.
+          if [[ -f "benchmarks/coverage/upstream/$NAME-$VERSION.json" ]]; then
             export SKIP_ORIGINAL=1
           fi
           if [[ "$FRAMEWORK" == gut ]]; then
-            # GUT's own CI runs the dirs listed in its .gutconfig.json.
-            export TEST_DIR="$GAME_DIR/test"
-            export GUT_ARGS="-gconfig=res://.gutconfig.json"
-            export MIGRATE_INPUTS="$GAME_DIR/test/unit $GAME_DIR/test/integration"
+            if [[ -n "$TESTS" ]]; then
+              export TEST_DIR="$GAME_DIR/$TESTS" GUT_ARGS="$PROJECT_GUT_ARGS"
+            else
+              # GUT's own CI runs the dirs listed in its .gutconfig.json.
+              export TEST_DIR="$GAME_DIR/test"
+              export GUT_ARGS="-gconfig=res://.gutconfig.json"
+              export MIGRATE_INPUTS="$GAME_DIR/test/unit $GAME_DIR/test/integration"
+            fi
             bash benchmarks/eval_gut_game.sh
           else
-            # gdUnit4 treats untyped code under res://addons as an error. That
-            # rule is for gdUnit4's own code, not for gdtest's runner.
-            sed -i 's|^"res://addons": 1$|"res://addons": 1,\n"res://addons/gdtest": 0|' "$GAME_DIR/project.godot"
-            grep -q '"res://addons/gdtest": 0' "$GAME_DIR/project.godot"
-            export TEST_DIR="$GAME_DIR/addons/gdUnit4/test"
-            # gdUnit4 runs its suite serially, and several of its suites share and
-            # empty user://tmp: in parallel workers they race and fail at random.
+            # gdUnit4 treats untyped code under res://addons as an error in its
+            # own project. That rule is for gdUnit4's code, not for gdtest's runner.
+            if grep -q '^"res://addons": 1$' "$GAME_DIR/project.godot"; then
+              sed -i 's|^"res://addons": 1$|"res://addons": 1,\n"res://addons/gdtest": 0|' "$GAME_DIR/project.godot"
+            fi
+            export TEST_DIR="$GAME_DIR/${TESTS:-addons/gdUnit4/test}"
+            # gdUnit4 runs suites serially, and suites may share and empty
+            # user://tmp: in parallel workers they would race and fail at random.
             export JOBS=1
             bash benchmarks/eval_gdunit4_game.sh
           fi
@@ -131,17 +166,17 @@ jobs:
           VERSION: ${{ steps.upstream.outputs.version }}
         run: |
           status=0
-          python3 benchmarks/migration_e2e.py compare --framework "$FRAMEWORK" --version "$VERSION" \
+          python3 benchmarks/migration_e2e.py compare --framework "$FRAMEWORK" --name "$NAME" --version "$VERSION" \
             --project "$PROJECT" --results "$RUNNER_TEMP/results" \
             --gdtest-bin target/release/gdtest --godot-exe "$GODOT_EXE" \
             --baseline benchmarks/coverage/migration_e2e.json --fail-on-new-regressions \
-            --json "e2e/$FRAMEWORK.json" --markdown "e2e/$FRAMEWORK.md" || status=$?
-          cat "e2e/$FRAMEWORK.md" >> "$GITHUB_STEP_SUMMARY"
+            --json "e2e/$NAME.json" --markdown "e2e/$NAME.md" || status=$?
+          cat "e2e/$NAME.md" >> "$GITHUB_STEP_SUMMARY"
           exit $status
       # The corpus's GUT/gdUnit4 tests must still be right for the framework's
       # latest release: each passes there, each must_fail test fails.
       - name: Migration corpus with the original framework
-        if: always() && steps.upstream.outputs.dir
+        if: always() && steps.upstream.outputs.dir && !matrix.repo
         env:
           ADDON: ${{ steps.upstream.outputs.dir }}/addons/${{ matrix.framework == 'gut' && 'gut' || 'gdUnit4' }}
         run: python3 benchmarks/migration_corpus.py --original "$FRAMEWORK=$ADDON" --godot-exe "$GODOT_EXE"
@@ -157,5 +192,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: migration-e2e-${{ matrix.framework }}
+          name: migration-e2e-${{ matrix.name }}
           path: e2e/
