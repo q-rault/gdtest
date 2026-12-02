@@ -355,7 +355,7 @@ def write_baseline(path: Path, results: list[dict]) -> None:
         data["frameworks"][r["framework"]] = baseline_entry(r)
     data["generated_at"] = max(r["generated_at"] for r in results)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(data, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    path.write_text(json.dumps(data, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
 
 
 # ── Report ────────────────────────────────────────────────────────────────────
@@ -492,10 +492,10 @@ def main() -> None:
     md = render_markdown(result)
     if args.json:
         args.json.parent.mkdir(parents=True, exist_ok=True)
-        args.json.write_text(json.dumps(result, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+        args.json.write_text(json.dumps(result, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     if args.markdown:
         args.markdown.parent.mkdir(parents=True, exist_ok=True)
-        args.markdown.write_text(md, encoding="utf-8")
+        args.markdown.write_text(md, encoding="utf-8", newline="\n")
     else:
         sys.stdout.write(md)
     if args.write_baseline:
