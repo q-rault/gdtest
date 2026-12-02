@@ -100,6 +100,9 @@ jobs:
             sed -i 's|^"res://addons": 1$|"res://addons": 1,\n"res://addons/gdtest": 0|' "$GAME_DIR/project.godot"
             grep -q '"res://addons/gdtest": 0' "$GAME_DIR/project.godot"
             export TEST_DIR="$GAME_DIR/addons/gdUnit4/test"
+            # gdUnit4 runs its suite serially, and several of its suites share and
+            # empty user://tmp: in parallel workers they race and fail at random.
+            export JOBS=1
             bash benchmarks/eval_gdunit4_game.sh
           fi
           cat "$RESULTS_DIR/summary.env"
