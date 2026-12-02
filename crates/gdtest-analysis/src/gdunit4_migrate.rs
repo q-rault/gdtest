@@ -111,21 +111,15 @@ pub fn migrate_gdunit4_source(source: &[u8], _res_path: &str) -> GdUnit4Migratio
             "wait_process_frame",
             &mut rewritten,
         );
-        rewrite_scene_runner(line, line_no, &mut rewritten, &mut manual_followups);
-        rewrite_verify_chain(line, line_no, &mut rewritten, &mut manual_followups);
+        // scene_runner(path), monitor_signals(), assert_signal(obj).is_emitted(...),
+        // do_return(v).on(mock).f(args) and verify(mock, n).f(args) stay as they
+        // are: GdTestCompatGdUnit has them with gdUnit4's behaviour.
 
         if original_line.contains("clean_temp_dir(") {
             manual_followups.push(GdUnit4MigrationIssue {
                 line: line_no,
                 pattern: "clean_temp_dir(...)".to_string(),
                 message: "clean_temp_dir() has no safe generic rewrite in v1; convert it manually to delete_temp_dir(name) when the temp dir name is explicit.".to_string(),
-            });
-        }
-        if original_line.contains("monitor_signals(") {
-            manual_followups.push(GdUnit4MigrationIssue {
-                line: line_no,
-                pattern: "monitor_signals(...)".to_string(),
-                message: "monitor_signals() is not auto-migrated; expand it to explicit per-signal gdtest watchers by hand.".to_string(),
             });
         }
         if original_line.contains("verify_signal(") {
@@ -244,6 +238,11 @@ pub fn migrate_gdunit4_source(source: &[u8], _res_path: &str) -> GdUnit4Migratio
         }
     }
 
+    // Parameterised tests can span several lines: rewrite them on the whole text.
+    let indent_unit = if text.contains("\n\t") { "\t" } else { "    " };
+    let body = rewrite_test_parameters(&lines.join("\n"), indent_unit, &mut rewritten);
+    lines = body.split('\n').map(str::to_string).collect();
+
     dedup_issues(&mut blocked);
     dedup_issues(&mut manual_followups);
 
@@ -336,96 +335,69 @@ fn rewrite_method_name(
     }
 }
 
-fn rewrite_scene_runner(
-    line: &mut String,
-    line_no: usize,
+/// gdUnit4 runs `func test_x(a, b, test_parameters := [[1, 2], [3, 4]]):` once per
+/// row, spreading it over the other parameters. gdtest does the same with the
+/// rows returned by a companion `get_test_x_cases()`: declare it, and drop the
+/// `test_parameters` parameter.
+fn rewrite_test_parameters(
+    text: &str,
+    indent_unit: &str,
     rewritten: &mut Vec<GdUnit4MigrationAction>,
-    manual_followups: &mut Vec<GdUnit4MigrationIssue>,
-) {
-    let mut cursor = 0usize;
-    while let Some((start, end, args)) = find_named_call(line, "scene_runner", cursor) {
-        let parsed = split_top_level_args(&args);
-        if parsed.len() != 1 {
-            manual_followups.push(GdUnit4MigrationIssue {
-                line: line_no,
-                pattern: "scene_runner(...)".to_string(),
-                message:
-                    "scene_runner() only auto-rewrites for a single scene path string argument."
-                        .to_string(),
-            });
-            cursor = end;
+) -> String {
+    let header = Regex::new(r"(?m)^([ \t]*)func[ \t]+(test\w*)[ \t]*\(").expect("valid regex");
+    let param = Regex::new(r"(?s)^test_parameters\s*(?::\s*[\w\[\]]+\s*)?:?=\s*(.+)$")
+        .expect("valid regex");
+    let tail = Regex::new(r"^\s*(->\s*[\w\[\]]+\s*)?:").expect("valid regex");
+    let mut out = text.to_string();
+    let found: Vec<_> = header
+        .captures_iter(text)
+        .map(|c| {
+            let m = c.get(0).expect("match");
+            (m.start(), m.end() - 1, c[1].to_string(), c[2].to_string())
+        })
+        .collect();
+    // From the end, so earlier offsets stay valid.
+    for (start, open, indent, name) in found.into_iter().rev() {
+        let Some(close) = find_matching_paren(text, open) else {
             continue;
-        }
-        let arg = parsed[0].trim();
-        if looks_like_string_literal(arg) {
-            line.replace_range(start..end, &format!("scene_runner(load({arg}))"));
-            rewritten.push(GdUnit4MigrationAction {
-                line: line_no,
-                pattern: "scene_runner(\"res://...\")".to_string(),
-                replacement: "scene_runner(load(\"res://...\"))".to_string(),
-            });
-            cursor = start + "scene_runner".len();
-        } else {
-            manual_followups.push(GdUnit4MigrationIssue {
-                line: line_no,
-                pattern: "scene_runner(...)".to_string(),
-                message:
-                    "scene_runner() only auto-rewrites when the input is a string literal path."
-                        .to_string(),
-            });
-            cursor = end;
-        }
-    }
-}
-
-fn rewrite_verify_chain(
-    line: &mut String,
-    line_no: usize,
-    rewritten: &mut Vec<GdUnit4MigrationAction>,
-    manual_followups: &mut Vec<GdUnit4MigrationIssue>,
-) {
-    let re = Regex::new(
-        r#"verify\s*\(\s*(?P<target>[^,\)]+?)\s*(?:,\s*(?P<count>[^,\)]+?)\s*)?\)\s*\.\s*(?P<method>[A-Za-z_][A-Za-z0-9_]*)\s*\(\s*\)"#,
-    )
-    .expect("valid verify regex");
-    let original = line.clone();
-    let mut changed = false;
-    let replaced = re.replace_all(&original, |caps: &regex::Captures<'_>| {
-        changed = true;
-        let target = caps.name("target").unwrap().as_str().trim();
-        let method = caps.name("method").unwrap().as_str().trim();
-        if let Some(count) = caps.name("count") {
-            rewritten.push(GdUnit4MigrationAction {
-                line: line_no,
-                pattern: "verify(mock, n).method()".to_string(),
-                replacement: "assert_call_count(mock, \"method\", n)".to_string(),
-            });
-            format!(
-                "assert_call_count({}, \"{}\", {})",
-                target,
-                method,
-                count.as_str().trim()
-            )
-        } else {
-            rewritten.push(GdUnit4MigrationAction {
-                line: line_no,
-                pattern: "verify(mock).method()".to_string(),
-                replacement: "assert_called(mock, \"method\")".to_string(),
-            });
-            format!("assert_called({}, \"{}\")", target, method)
-        }
-    });
-    if changed {
-        *line = replaced.into_owned();
-        return;
-    }
-    if original.contains("verify(") {
-        manual_followups.push(GdUnit4MigrationIssue {
-            line: line_no,
-            pattern: "verify(...)".to_string(),
-            message: "verify() only auto-rewrites for `verify(mock).method()` and `verify(mock, n).method()` with no call arguments.".to_string(),
+        };
+        let args: Vec<String> = split_top_level_args(&text[open + 1..close])
+            .into_iter()
+            .filter(|a| !a.trim().is_empty())
+            .collect();
+        let Some(last) = args.last().map(|a| a.trim().to_string()) else {
+            continue;
+        };
+        let Some(cases) = param.captures(&last).map(|c| c[1].trim().to_string()) else {
+            continue;
+        };
+        let Some(after) = tail.captures(&text[close + 1..]) else {
+            continue;
+        };
+        let end = close + 1 + after.get(0).map_or(0, |m| m.end());
+        let ret = after
+            .get(1)
+            .map_or(String::new(), |m| format!(" {}", m.as_str().trim()));
+        let others: Vec<String> = args[..args.len() - 1]
+            .iter()
+            .map(|a| a.trim().to_string())
+            .collect();
+        let line = text[..start].matches('\n').count() + 1;
+        out.replace_range(
+            start..end,
+            &format!(
+                "{indent}func get_{name}_cases() -> Array:\n{indent}{indent_unit}return {cases}\n\n\
+                 {indent}func {name}({}){ret}:",
+                others.join(", ")
+            ),
+        );
+        rewritten.push(GdUnit4MigrationAction {
+            line,
+            pattern: "func test_x(..., test_parameters := [...])".to_string(),
+            replacement: "func get_test_x_cases() + func test_x(...)".to_string(),
         });
     }
+    out
 }
 
 fn find_named_call(line: &str, name: &str, from: usize) -> Option<(usize, usize, String)> {
@@ -563,12 +535,6 @@ fn split_top_level_args(args: &str) -> Vec<String> {
     parts
 }
 
-fn looks_like_string_literal(arg: &str) -> bool {
-    let trimmed = arg.trim();
-    (trimmed.starts_with('"') && trimmed.ends_with('"'))
-        || (trimmed.starts_with('\'') && trimmed.ends_with('\''))
-}
-
 fn dedup_issues(issues: &mut Vec<GdUnit4MigrationIssue>) {
     issues.sort_by(|a, b| a.line.cmp(&b.line).then_with(|| a.pattern.cmp(&b.pattern)));
     issues.dedup_by(|a, b| a.line == b.line && a.pattern == b.pattern && a.message == b.message);
@@ -596,9 +562,10 @@ func test_scene() -> void:
         let text = String::from_utf8(out.source).unwrap();
         assert!(!text.contains("class_name DamageSuite"));
         assert!(text.contains("extends GdTestCompatGdUnit"));
-        assert!(text.contains("assert_call_count(mock_ai, \"fire\", 2)"));
-        assert!(text.contains("assert_called(mock_ai, \"rest\")"));
-        assert!(text.contains("scene_runner(load(\"res://ui/panel.tscn\"))"));
+        // The compat base has gdUnit4's verify() and scene_runner(path).
+        assert!(text.contains("verify(mock_ai, 2).fire()"));
+        assert!(text.contains("verify(mock_ai).rest()"));
+        assert!(text.contains("scene_runner(\"res://ui/panel.tscn\")"));
         assert!(text.contains("simulate_action_released(\"jump\")"));
         assert!(text.contains("simulate_mouse_button_released(MOUSE_BUTTON_LEFT)"));
         assert!(text.contains("simulate_key_released(KEY_A)"));
@@ -646,7 +613,7 @@ func test_params() -> void:
         assert!(out.blocked.iter().any(|i| i.pattern == "reset(...)"));
         assert!(out.blocked.iter().any(|i| i.pattern == "InputFactory.*"));
         assert!(
-            out.manual_followups
+            !out.manual_followups
                 .iter()
                 .any(|i| i.pattern == "monitor_signals(...)")
         );
@@ -660,6 +627,20 @@ func test_params() -> void:
                 .iter()
                 .any(|i| i.pattern == "clean_temp_dir(...)")
         );
+    }
+
+    #[test]
+    fn rewrites_test_parameters_into_a_cases_function() {
+        let src = b"extends GdUnitTestSuite\n\nfunc test_one(a: int, test_parameters := [[1], [2]]) -> void:\n\tassert_int(a).is_positive()\n\n\nfunc test_many(amount: int, armor: int, expected: int, test_parameters := [\n\t\t[10, 0, 10],\n\t\t[3, 10, 1],\n\t]) -> void:\n\tassert_int(amount - armor).is_equal(expected)\n\n\nfunc test_plain() -> void:\n\tpass\n";
+        let out = migrate_gdunit4_source(src, "res://test/test_params.gd");
+        let text = String::from_utf8(out.source).unwrap();
+        assert!(text.contains(
+            "func get_test_one_cases() -> Array:\n\treturn [[1], [2]]\n\nfunc test_one(a: int) -> void:\n"
+        ));
+        assert!(text.contains("func get_test_many_cases() -> Array:\n\treturn [\n\t\t[10, 0, 10],\n\t\t[3, 10, 1],\n\t]\n\n"));
+        assert!(text.contains("func test_many(amount: int, armor: int, expected: int) -> void:\n"));
+        assert!(text.contains("func test_plain() -> void:\n"));
+        assert_eq!(out.status, GdUnit4MigrationStatus::CandidateForExecution);
     }
 
     #[test]

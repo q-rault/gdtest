@@ -34,6 +34,13 @@ func test_dies_at_zero():
 	assert_signal_emitted(health, "died")
 
 
+func test_signal_reference_form():
+	watch_signals(health)
+	health.take_damage(50)
+	assert_signal_emitted(health.died)
+	assert_signal_emit_count(health.changed, 1)
+
+
 func test_heal_is_capped():
 	health.take_damage(5)
 	health.heal(100)

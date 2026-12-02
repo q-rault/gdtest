@@ -187,14 +187,31 @@ func get_calls(mock_obj: Object, method_name: String) -> Array:
 func get_call_log(mock_obj: Object) -> Array:
 	return Gdt.get_call_log(mock_obj)
 
-func assert_called(mock_obj: Object, method_name: String, msg: String = "") -> bool:
-	return Gdt.assert_called(mock_obj, method_name, msg)
+# The last argument is a message, or (as in GUT) an Array of the arguments the
+# call must have been made with.
+func assert_called(mock_obj: Object, method_name: String, msg_or_args: Variant = "") -> bool:
+	if msg_or_args is Array:
+		return Gdt.assert_called_with(mock_obj, method_name, msg_or_args)
+	return Gdt.assert_called(mock_obj, method_name, str(msg_or_args))
 
-func assert_not_called(mock_obj: Object, method_name: String, msg: String = "") -> bool:
-	return Gdt.assert_not_called(mock_obj, method_name, msg)
+func assert_not_called(mock_obj: Object, method_name: String, msg_or_args: Variant = "") -> bool:
+	if msg_or_args is Array:
+		var count := _calls_with(mock_obj, method_name, msg_or_args)
+		return Gdt.expect(count == 0, "expected '%s' not to have been called with %s" % [method_name, str(msg_or_args)])
+	return Gdt.assert_not_called(mock_obj, method_name, str(msg_or_args))
 
-func assert_call_count(mock_obj: Object, method_name: String, expected: int, msg: String = "") -> bool:
-	return Gdt.assert_call_count(mock_obj, method_name, expected, msg)
+func assert_call_count(mock_obj: Object, method_name: String, expected: int, msg_or_args: Variant = "") -> bool:
+	if msg_or_args is Array:
+		var count := _calls_with(mock_obj, method_name, msg_or_args)
+		return Gdt.expect(count == expected, "expected '%s' called %d time(s) with %s, got %d" % [method_name, expected, str(msg_or_args), count])
+	return Gdt.assert_call_count(mock_obj, method_name, expected, str(msg_or_args))
+
+func _calls_with(mock_obj: Object, method_name: String, args: Array) -> int:
+	var count := 0
+	for call_args in Gdt.get_calls(mock_obj, method_name):
+		if Gdt._args_match(call_args, args):
+			count += 1
+	return count
 
 func assert_called_with(mock_obj: Object, method_name: String, args: Array, msg: String = "") -> bool:
 	return Gdt.assert_called_with(mock_obj, method_name, args, msg)
@@ -253,3 +270,111 @@ func assert_emitted_before(obj_a: Object, sig_a: String, obj_b: Object, sig_b: S
 
 func assert_signal_order(steps: Array, msg: String = "") -> bool:
 	return Gdt.assert_signal_order(steps, msg)
+
+# ── GUT-style helpers ───────────────────────────────────────────────
+# `gdtest migrate gut` keeps these GUT calls as they are: they behave as in
+# GUT, so a migrated suite does not need restructuring.
+
+func assert_does_not_have(collection: Variant, value: Variant, msg: String = "") -> bool:
+	return Gdt.assert_not_has(collection, value, msg)
+
+func get_tree() -> SceneTree:
+	return Engine.get_main_loop() as SceneTree
+
+# GUT checks signals after the fact: watch_signals(obj) records every signal
+# `obj` emits from then on, and the assertions below read that record. (The
+# `assert_signal*` helpers above wait for an emission still to come instead.)
+# Each takes `(object, "signal_name", ...)` or, as GUT 9.3+, `(obj.signal_name, ...)`.
+var _watched_signals := {}  # instance id -> {signal name: [args of each emission]}
+
+func watch_signals(obj: Object) -> void:
+	var record := {}
+	_watched_signals[obj.get_instance_id()] = record
+	for info in obj.get_signal_list():
+		var sig_name: String = info.name
+		record[sig_name] = []
+		obj.connect(sig_name, func(...args: Array) -> void: record[sig_name].append(args))
+
+func get_signal_emit_count(obj: Variant, sig: Variant = "") -> int:
+	var emissions: Variant = _emissions(obj, sig)
+	return -1 if emissions == null else emissions.size()
+
+# The arguments of emission `index` (the last one by default), or null.
+func get_signal_parameters(obj: Variant, sig: Variant = "", index: int = -1) -> Variant:
+	var emissions: Variant = _emissions(obj, sig)
+	if emissions == null or emissions.is_empty() or index >= emissions.size() or index < -emissions.size():
+		return null
+	return emissions[index]
+
+func assert_signal_emitted(obj: Variant, sig: Variant = "", msg: String = "") -> bool:
+	var what := _signal_label(obj, sig)
+	return Gdt.expect(get_signal_emit_count(obj, sig) > 0, _signal_msg(obj, sig, msg, "expected %s to have been emitted" % what))
+
+func assert_signal_not_emitted(obj: Variant, sig: Variant = "", msg: String = "") -> bool:
+	var what := _signal_label(obj, sig)
+	return Gdt.expect(get_signal_emit_count(obj, sig) == 0, _signal_msg(obj, sig, msg, "expected %s not to have been emitted" % what))
+
+func assert_signal_emit_count(obj: Variant, sig: Variant, count: Variant = null, msg: String = "") -> bool:
+	if obj is Signal:  # (signal, count, msg)
+		msg = str(count) if count != null else ""
+		count = sig
+		sig = ""
+	var got := get_signal_emit_count(obj, sig)
+	return Gdt.expect(got == int(count), _signal_msg(obj, sig, msg, "expected %s to have been emitted %d time(s), got %d" % [_signal_label(obj, sig), int(count), got]))
+
+func assert_signal_emitted_with_parameters(obj: Variant, sig: Variant, params: Variant = null, index: int = -1) -> bool:
+	if obj is Signal:  # (signal, params, index)
+		if params != null:
+			index = int(params)
+		params = sig
+		sig = ""
+	var got: Variant = get_signal_parameters(obj, sig, index)
+	return Gdt.expect(got != null and got == params, _signal_msg(obj, sig, "", "expected %s to have been emitted with %s, got %s" % [_signal_label(obj, sig), str(params), str(got)]))
+
+func assert_has_signal(obj: Object, sig: String, msg: String = "") -> bool:
+	return Gdt.expect(obj.has_signal(sig), msg if msg != "" else "expected %s to have signal '%s'" % [obj, sig])
+
+# Waits until `sig` is emitted or `max_time` seconds pass. Returns whether it was
+# emitted; a timeout is not a failure (as in GUT).
+func wait_for_signal(sig: Signal, max_time: float, _msg: String = "") -> bool:
+	var fired := [false]
+	var on_emit := func(..._args: Array) -> void: fired[0] = true
+	sig.connect(on_emit)
+	var deadline := Time.get_ticks_msec() + int(max_time * 1000.0)
+	while not fired[0] and Time.get_ticks_msec() < deadline:
+		await get_tree().process_frame
+	if sig.is_connected(on_emit):
+		sig.disconnect(on_emit)
+	return fired[0]
+
+func _emissions(obj: Variant, sig: Variant) -> Variant:
+	var target: Object = obj.get_object() if obj is Signal else obj
+	var sig_name: String = obj.get_name() if obj is Signal else str(sig)
+	if target == null or not _watched_signals.has(target.get_instance_id()):
+		return null
+	return _watched_signals[target.get_instance_id()].get(sig_name, null)
+
+func _signal_label(obj: Variant, sig: Variant) -> String:
+	return "'%s'" % (obj.get_name() if obj is Signal else str(sig))
+
+func _signal_msg(obj: Variant, sig: Variant, msg: String, default: String) -> String:
+	if obj is Signal and sig is String and msg == "":
+		msg = sig
+	if _emissions(obj, sig) == null:
+		return "%s (call watch_signals() on the object first)" % default
+	return msg if msg != "" else default
+
+# GUT's `ParameterFactory.named_parameters(names, values)`: one Dictionary per
+# row, for `use_parameters()`.
+class _ParameterFactory:
+	static func named_parameters(names: Array, values: Array) -> Array:
+		var named := []
+		for row in values:
+			var items: Array = row if row is Array else [row]
+			var entry := {}
+			for j in names.size():
+				entry[names[j]] = items[j] if j < items.size() else null
+			named.append(entry)
+		return named
+
+var ParameterFactory = _ParameterFactory

@@ -15,6 +15,14 @@ func test_critical(p = use_parameters([[10, 15], [3, 5]])):
 	assert_eq(Damage.critical(p[0]), p[1])
 
 
+var falloff_cases = ParameterFactory.named_parameters(
+	["distance", "expected"], [[0.0, 100.0], [5.0, 50.0], [10.0, 0.0]])
+
+
+func test_falloff_named(p = use_parameters(falloff_cases)):
+	assert_almost_eq(Damage.falloff(100.0, p.distance, 10.0), p.expected, 0.001)
+
+
 func test_falloff_at_half_range():
 	assert_almost_eq(Damage.falloff(100.0, 5.0, 10.0), 50.0, 0.001)
 

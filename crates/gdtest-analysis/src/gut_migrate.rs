@@ -62,6 +62,7 @@ pub fn migrate_gut_source(source: &[u8], _res_path: &str) -> GutMigrationOutput 
     let mut manual_followups = Vec::new();
     let mut lines: Vec<String> = text.lines().map(str::to_string).collect();
     let had_trailing_newline = text.ends_with('\n');
+    let indent_unit = if text.contains("\n\t") { "\t" } else { "    " };
 
     for (idx, line) in lines.iter_mut().enumerate() {
         let line_no = idx + 1;
@@ -155,30 +156,21 @@ pub fn migrate_gut_source(source: &[u8], _res_path: &str) -> GutMigrationOutput 
         rewrite_pass_test(line, line_no, &mut rewritten, &mut manual_followups);
         rewrite_wait_process_frames(line, line_no, &mut rewritten, &mut manual_followups);
         rewrite_wait_idle_frames(line, line_no, &mut rewritten, &mut manual_followups);
-        rewrite_signal_assertions(line, line_no, &mut rewritten, &mut manual_followups);
+        rewrite_wait_predicate(line, line_no, "wait_until", &mut rewritten);
+        rewrite_wait_predicate(line, line_no, "wait_while", &mut rewritten);
+        // watch_signals(), the assert_signal_emitted*() family, get_signal_*()
+        // and wait_for_signal() stay as they are: GdTest has them with GUT's
+        // after-the-fact semantics.
         rewrite_yield_to(line, line_no, &mut rewritten, &mut manual_followups);
 
-        if original_line.contains("watch_signals(") {
-            manual_followups.push(GutMigrationIssue {
-                line: line_no,
-                pattern: "watch_signals(...)".to_string(),
-                message: "watch_signals() is not auto-migrated; expand to explicit gdtest per-signal assertions by hand.".to_string(),
-            });
-        }
-        if find_named_call(&original_line, "wait_for_signal", 0).is_some() {
-            manual_followups.push(GutMigrationIssue {
-                line: line_no,
-                pattern: "wait_for_signal(...)".to_string(),
-                message: "wait_for_signal() is not auto-migrated; use `await wait_until(func(): <flag set by the signal>, timeout_ms)` or await the signal directly.".to_string(),
-            });
-        }
-        if original_line.contains("use_parameters(") {
+        let parameterised = rewrite_use_parameters(line, line_no, indent_unit, &mut rewritten);
+        if !parameterised && original_line.contains("use_parameters(") {
             blocked.push(GutMigrationIssue {
                 line: line_no,
                 pattern: "use_parameters(...)".to_string(),
-                message:
-                    "Parameterized GUT tests need manual restructuring; v1 does not rewrite them."
-                        .to_string(),
+                message: "use_parameters() is only rewritten as the default of a test's single \
+                          parameter, `func test_x(p = use_parameters(cases)):`; convert this one by hand."
+                    .to_string(),
             });
         }
         if original_line.contains("assert_engine_error(")
@@ -526,71 +518,84 @@ fn rewrite_stub_to_return(
     }
 }
 
-fn rewrite_signal_assertions(
+/// GUT's `wait_until(callable, max_time, [time_between | msg], [msg])` takes
+/// seconds; gdtest's `wait_until(predicate, timeout_ms)` takes milliseconds. The
+/// polling interval and the message do not change the outcome, so they go.
+fn rewrite_wait_predicate(
     line: &mut String,
     line_no: usize,
+    name: &str,
     rewritten: &mut Vec<GutMigrationAction>,
-    manual_followups: &mut Vec<GutMigrationIssue>,
 ) {
-    let mappings = [
-        ("assert_signal_emitted", "assert_signal", 2usize, false),
-        (
-            "assert_signal_not_emitted",
-            "assert_no_signal",
-            2usize,
-            false,
-        ),
-        (
-            "assert_signal_emit_count",
-            "assert_signal_count",
-            3usize,
-            false,
-        ),
-        (
-            "assert_signal_emitted_with_parameters",
-            "assert_signal_with_args",
-            3usize,
-            true,
-        ),
-    ];
-    for (old_name, new_name, required_args, block_extra) in mappings {
-        let mut cursor = 0usize;
-        while let Some((start, end, args)) = find_named_call(line, old_name, cursor) {
-            let parsed = split_top_level_args(&args);
-            let uses_signal_ref = parsed
-                .first()
-                .map(|arg| !looks_like_signal_object_form(arg))
-                .unwrap_or(false);
-            if uses_signal_ref {
-                manual_followups.push(GutMigrationIssue {
-                    line: line_no,
-                    pattern: format!("{old_name}(signal_ref, ...)"),
-                    message: format!("{old_name} only auto-rewrites for `(object, \"signal\")` calls; signal-reference overloads need manual conversion."),
-                });
-                cursor = end;
-                continue;
-            }
-            if parsed.len() < required_args
-                || (block_extra && parsed.len() != required_args)
-                || (!block_extra && parsed.len() > required_args)
-            {
-                manual_followups.push(GutMigrationIssue {
-                    line: line_no,
-                    pattern: format!("{old_name}(...)"),
-                    message: format!("{old_name} had optional arguments or an unsupported shape; convert it manually."),
-                });
-                cursor = end;
-                continue;
-            }
-            line.replace_range(start..end, &format!("{new_name}({})", parsed.join(", ")));
-            rewritten.push(GutMigrationAction {
-                line: line_no,
-                pattern: format!("{old_name}(...)"),
-                replacement: format!("{new_name}(...)"),
-            });
-            cursor = start + new_name.len();
+    let mut cursor = 0usize;
+    while let Some((start, end, args)) = find_named_call(line, name, cursor) {
+        let parsed = split_top_level_args(&args);
+        if parsed.len() < 2 {
+            cursor = end;
+            continue;
         }
+        let replacement = format!(
+            "{name}({}, ({}) * 1000.0)",
+            parsed[0].trim(),
+            parsed[1].trim()
+        );
+        line.replace_range(start..end, &replacement);
+        rewritten.push(GutMigrationAction {
+            line: line_no,
+            pattern: format!("{name}(callable, seconds, ...)"),
+            replacement: format!("{name}(callable, milliseconds)"),
+        });
+        cursor = start + replacement.len();
     }
+}
+
+/// GUT runs `func test_x(p = use_parameters(cases)):` once per entry of `cases`,
+/// `p` being that entry. gdtest runs `test_x(args...)` once per case returned by
+/// a companion `get_test_x_cases()`, so declare that companion (each entry
+/// wrapped as the single argument) and drop the default. The companion goes on
+/// the same output line, so later line numbers do not move.
+fn rewrite_use_parameters(
+    line: &mut String,
+    line_no: usize,
+    indent_unit: &str,
+    rewritten: &mut Vec<GutMigrationAction>,
+) -> bool {
+    let header = Regex::new(r"^(\s*)func\s+(test\w*)\s*\(\s*(\w+)\s*(?::\s*\w+\s*)?=\s*")
+        .expect("valid regex");
+    let Some(caps) = header.captures(line) else {
+        return false;
+    };
+    let (indent, name, param) = (
+        caps[1].to_string(),
+        caps[2].to_string(),
+        caps[3].to_string(),
+    );
+    let rest_start = caps.get(0).map_or(0, |m| m.end());
+    let Some((call_start, call_end, args)) = find_named_call(line, "use_parameters", rest_start)
+    else {
+        return false;
+    };
+    let tail = &line[call_end..];
+    let tail_re = Regex::new(r"^\s*\)\s*(->\s*\w+\s*)?:\s*$").expect("valid regex");
+    if call_start != rest_start || !tail_re.is_match(tail) {
+        return false;
+    }
+    let ret = tail_re
+        .captures(tail)
+        .and_then(|c| c.get(1))
+        .map_or(String::new(), |m| format!(" {}", m.as_str().trim()));
+    *line = format!(
+        "{indent}func get_{name}_cases() -> Array:\n\
+         {indent}{indent_unit}return ({}).map(func(entry): return [entry])\n\n\
+         {indent}func {name}({param}){ret}:",
+        args.trim()
+    );
+    rewritten.push(GutMigrationAction {
+        line: line_no,
+        pattern: "func test_x(p = use_parameters(cases))".to_string(),
+        replacement: "func get_test_x_cases() + func test_x(p)".to_string(),
+    });
+    true
 }
 
 fn rewrite_yield_to(
@@ -804,6 +809,8 @@ func test_helpers():
     await wait_seconds(0.5, "settle")
     pass_test("nothing to check")
     await wait_for_signal(a.ready, 1.0)
+    await wait_until(func(): return a.ok, 1.5, "ready")
+    await wait_while(is_busy, 2, 0.1, "idle")
 "#;
         let out = migrate_gut_source(src, "res://test/test_helpers.gd");
         let text = String::from_utf8(out.source).unwrap();
@@ -819,7 +826,11 @@ func test_helpers():
             .map(|i| i.pattern.as_str())
             .collect();
         assert!(manual.contains(&"add_child_autoqfree(...)"));
-        assert!(manual.contains(&"wait_for_signal(...)"));
+        // GdTest has wait_for_signal() with GUT's behaviour.
+        assert!(text.contains("await wait_for_signal(a.ready, 1.0)"));
+        assert!(text.contains("await wait_until(func(): return a.ok, (1.5) * 1000.0)"));
+        assert!(text.contains("await wait_while(is_busy, (2) * 1000.0)"));
+        assert!(!manual.contains(&"wait_for_signal(...)"));
     }
 
     #[test]
@@ -878,24 +889,42 @@ class TestJump extends TestMovement:
     }
 
     #[test]
-    fn rewrites_signal_assertions_and_doubles() {
+    fn keeps_signal_assertions_and_rewrites_doubles() {
         let src = br#"extends GutTest
 
 func test_signal_and_mock():
     var m = double(HealthComponent).new()
     stub(m, "get_hp").to_return(42)
-    assert_signal_emitted(self, "done")
-    assert_signal_emit_count(self, "done", 2)
-    assert_signal_emitted_with_parameters(self, "done", [42])
+    watch_signals(m)
+    assert_signal_emitted(m, "done")
+    assert_signal_emit_count(m, "done", 2)
+    assert_signal_emitted_with_parameters(m, "done", [42])
+    assert_signal_emitted(m.done)
 "#;
         let out = migrate_gut_source(src, "res://test/test_signal.gd");
         let text = String::from_utf8(out.source).unwrap();
         assert!(text.contains("var m = mock(HealthComponent)"));
         assert!(text.contains("stub(m, \"get_hp\", 42)"));
-        assert!(text.contains("assert_signal(self, \"done\")"));
-        assert!(text.contains("assert_signal_count(self, \"done\", 2)"));
-        assert!(text.contains("assert_signal_with_args(self, \"done\", [42])"));
+        // GdTest checks recorded emissions as GUT does: the calls stay.
+        assert!(text.contains("    watch_signals(m)\n    assert_signal_emitted(m, \"done\")\n"));
+        assert!(text.contains("assert_signal_emitted_with_parameters(m, \"done\", [42])"));
+        assert!(text.contains("assert_signal_emitted(m.done)"));
         assert_eq!(out.status, GutMigrationStatus::CandidateForExecution);
+    }
+
+    #[test]
+    fn rewrites_use_parameters_into_a_cases_function() {
+        let src = b"extends GutTest\n\nvar cases = [[1, 2], [3, 4]]\n\nfunc test_add(p = use_parameters(cases)):\n\tassert_eq(p[0] + 1, p[1])\n\nclass TestInner:\n\textends GutTest\n\tfunc test_named(p = use_parameters(ParameterFactory.named_parameters(['a'], [1, 2]))) -> void:\n\t\tassert_true(p.a > 0)\n";
+        let out = migrate_gut_source(src, "res://test/test_params.gd");
+        let text = String::from_utf8(out.source).unwrap();
+        assert!(text.contains(
+            "func get_test_add_cases() -> Array:\n\treturn (cases).map(func(entry): return [entry])\n\nfunc test_add(p):\n"
+        ));
+        assert!(text.contains("\tfunc get_test_named_cases() -> Array:\n\t\treturn (ParameterFactory.named_parameters(['a'], [1, 2])).map("));
+        assert!(text.contains("\tfunc test_named(p) -> void:\n"));
+        assert_eq!(out.status, GutMigrationStatus::CandidateForExecution);
+        // Line numbers of later lines are unchanged in the report.
+        assert!(out.rewritten.iter().any(|a| a.line == 5));
     }
 
     #[test]
@@ -930,16 +959,6 @@ func test_unsupported():
             out.blocked
                 .iter()
                 .any(|i| i.pattern == "assert_engine_error*")
-        );
-        assert!(
-            out.manual_followups
-                .iter()
-                .any(|i| i.pattern == "watch_signals(...)")
-        );
-        assert!(
-            out.manual_followups
-                .iter()
-                .any(|i| i.pattern == "assert_signal_emitted(signal_ref, ...)")
         );
         assert!(
             out.manual_followups

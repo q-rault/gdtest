@@ -39,9 +39,10 @@ copies, `gdunit4_migration_report.md` lists, file by file, what was converted an
 what is left for you to change by hand. Review the copies, then move them over
 your tests.
 
-The conversion covers common assertions and lifecycle hooks. Complex patterns,
-such as multi-line method chains, engine error assertions and whole-object
-signal watchers, may need manual cleanup: see the API map below.
+The conversion covers assertions, lifecycle hooks, signal watching, mocks,
+scenes, awaits and parameterised tests: a game's everyday tests run unchanged
+after it. Rarer patterns, such as multi-line method chains and engine error
+assertions, may need manual cleanup: see the API map below.
 
 ## SceneRunner
 
@@ -49,15 +50,16 @@ gdUnit4's `GdUnitSceneRunner` requires a display. gdtest's
 [SceneRunner](/docs/scene-runner) uses `Input.action_press` / `action_release`
 and works fully headless. No `--ignoreHeadlessMode` flag is needed.
 
-The main migration caveat is input shape: `scene_runner(...)` on
-`GdTestCompatGdUnit` expects a `PackedScene`, not a scene path string.
+`scene_runner(...)` on `GdTestCompatGdUnit` takes a scene path or a
+`PackedScene` and returns a runner with gdUnit4's methods: `scene()`, `invoke()`,
+`get_property()`, `set_property()`, `await simulate_frames(n)`, `await_signal()`
+and the input simulation calls.
 
 ```gdscript
-# gdUnit4
-var runner = scene_runner("res://ui/panel.tscn")
-
-# gdtest (both paths)
-var runner = scene_runner(load("res://ui/panel.tscn"))
+# gdUnit4 and gdtest
+var runner := scene_runner("res://ui/panel.tscn")
+runner.invoke("open")
+await runner.simulate_frames(2)
 ```
 
 ## Performance
@@ -73,13 +75,11 @@ to measure it on your own project.
 2. Keep tests that only use the verified compat surface unchanged except for the
    base class swap.
 3. Rewrite the remaining partial APIs mechanically:
-   - `verify(mock, n).method()` → `assert_call_count(mock, "method", n)`
-   - `scene_runner("res://foo.tscn")` → `scene_runner(load("res://foo.tscn"))`
+   - `func test_x(a, b, test_parameters := [...])` → `get_test_x_cases()` + `func test_x(a, b)`
    - `simulate_*_release` → the `*_released` gdtest names
 4. Split out real gaps into follow-up work instead of forcing a one-shot migration:
    - deep stubs
    - annotation-driven parameterized tests
-   - all-signal monitoring
    - touch and animated pointer helpers
 5. When suites are stable, optionally convert fluent chains to flat assertions and
    switch to `extends GdTest` to drop the compat dependency entirely.
@@ -154,12 +154,14 @@ Both `GdTestCompatGdUnit` and `GdTest` expose these under the same names.
 
 | gdUnit4 | GdTestCompatGdUnit | GdTest (native) | Notes |
 | --- | --- | --- | --- |
-| `assert_signal(node).is_emitted("sig")` | `await assert_signal(node).is_emitted("sig")` | `await assert_signal(node, "sig")` | |
-| `assert_signal(node).is_not_emitted("sig")` | `await assert_signal(node).is_not_emitted("sig")` | `await assert_no_signal(node, "sig")` | |
-| `assert_signal(node).is_emitted("sig", a, b)` | `await Gdt.assert_signal_with_args(node, "sig", [a, b])` | `await assert_signal_with_args(node, "sig", [a, b])` | Partial — not the same fluent call shape. |
+| `await assert_signal(node).is_emitted("sig")` | Same | `await assert_signal(node, "sig")` | Sees emissions since `monitor_signals(node)`, then waits up to `wait_until(ms)` (2 s by default). |
+| `await assert_signal(node).is_not_emitted("sig")` | Same | `await assert_no_signal(node, "sig")` | |
+| `await assert_signal(node).is_emitted("sig", a, b)` | Same | `await assert_signal_with_args(node, "sig", [a, b])` | Matchers such as `any_int()` work. |
 | `assert_signal_count(node, sig, n)` | `await assert_signal_count(node, sig, n)` | `await assert_signal_count(node, sig, n)` | |
-| `monitor_signals(obj)` | `watch_signal(obj, sig)` | `watch_signal(obj, sig)` | Partial — `gdtest` watches one named signal at a time. |
-| `assert_signal(node).is_signal_exists("sig")` | `assert_true(node.has_signal("sig"))` | `assert_true(node.has_signal("sig"))` | No dedicated signal-existence assertion. |
+| `monitor_signals(obj)` | Same | `watch_signal(obj, sig)` | Records every signal of `obj`. |
+| `assert_signal(node).is_signal_exists("sig")` | Same | `assert_true(node.has_signal("sig"))` | |
+| `await await_signal_on(obj, "sig", args, ms)` | Same | `await assert_signal(obj, "sig", ms)` | |
+| `await await_millis(ms)`, `await await_idle_frame()` | Same | `await wait_physics_seconds(s)`, `await wait_process_frame()` | |
 
 ### Mocking and doubles
 
@@ -171,8 +173,9 @@ Both `GdTestCompatGdUnit` and `GdTest` expose these under the same names.
 | `stub(obj, "method", value)` | `stub(obj, "method", value)` | Direct. |
 | `stub_with_args(obj, "method", args, value)` | `stub_with_args(obj, "method", args, value)` | Direct. |
 | `assert_called`, `assert_not_called`, `assert_call_count`, `assert_called_with` | Same names | Forwarded to `Gdt`. |
-| `verify(mock, times).method()` | `assert_call_count(mock, "method", times)` | Partial — different API shape. |
-| `verify_no_interactions(mock)` | per-method assertions | Partial — no single "zero interaction" assertion. |
+| `do_return(value).on(mock).method(args)` | Same | Direct; arguments may be matchers. |
+| `verify(mock, times).method(args)` | Same | Direct; arguments may be matchers. |
+| `verify_no_interactions(mock)` | Same | Direct. |
 | `mock(MyScript, RETURN_DEEP_STUB)` | none | Gap — no deep-stub strategy. |
 | `reset(mock)` | recreate mock | Gap — no reset helper. |
 
@@ -180,7 +183,7 @@ Both `GdTestCompatGdUnit` and `GdTest` expose these under the same names.
 
 | gdUnit4 | GdTestCompatGdUnit / GdTest | Notes |
 | --- | --- | --- |
-| `scene_runner(scene_or_path)` | `scene_runner(load("res://..."))` | Partial — accepts `PackedScene`, not a path string. |
+| `scene_runner(scene_or_path)` | Same | Direct. |
 | `simulate_key_pressed(KEY_X)` | `simulate_key_pressed(KEY_X, modifiers)` | Partial — modifiers are a bitmask. |
 | `simulate_key_release(KEY_X)` | `simulate_key_released(KEY_X)` | Partial — renamed. |
 | `simulate_action_pressed(action)` | `simulate_action_pressed(action)` | Direct. |
@@ -198,6 +201,7 @@ Both `GdTestCompatGdUnit` and `GdTest` expose these under the same names.
 
 | gdUnit4 | gdtest | Notes |
 | --- | --- | --- |
+| `func test_x(a, b, test_parameters := [[...], ...])` | `get_test_x_cases()` + `func test_x(a, b)` | Direct; the migrator writes the cases function. |
 | `@GdUnitTestParameters(...)` | none | Gap — no annotation-driven parameterized tests. |
 | `GdUnitTuple` / `tuple(...)` | none | Gap — missing together with parameterized tests. |
 | `@GdUnitMock` | none | Gap — no annotation-driven mock injection. |
