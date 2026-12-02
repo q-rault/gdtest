@@ -14,12 +14,14 @@ use:
 ## What GdTestCompatGdUnit does
 
 `GdTestCompatGdUnit` is an intermediary base class that lets you run your existing
-gdUnit4 suites in gdtest without a full rewrite. It provides:
+gdUnit4 suites in gdtest without a full rewrite. Like `GdUnitTestSuite`, it is a
+`Node`: tests can call `add_child()`, `get_children()` and `get_tree()`. It provides:
 
 - **Lifecycle aliases** — `before()` / `after()` (suite-level), `before_test()` / `after_test()` (per-test), matching gdUnit4's naming exactly.
-- **Typed fluent asserters** — `assert_that(v)`, `assert_bool(v)`, `assert_int(v)`, `assert_float(v)`, `assert_str(v)`, `assert_array(v)`, `assert_dict(v)`, `assert_object(v)`, `assert_vector2(v)`, `assert_vector3(v)`, each returning a fluent chain with the common gdUnit4 chain methods (`is_equal`, `is_greater`, `is_zero`, `contains_exactly`, etc.).
+- **Typed fluent asserters** — `assert_that(v)`, `assert_bool(v)`, `assert_int(v)`, `assert_float(v)`, `assert_str(v)`, `assert_array(v)`, `assert_dict(v)`, `assert_object(v)`, `assert_vector(v)`, `assert_vector2(v)`, `assert_vector3(v)`, each accepting `null` like gdUnit4's and returning a fluent chain with the common gdUnit4 chain methods (`is_equal`, `is_greater`, `is_zero`, `contains_exactly`, etc.).
 - **Flat assertions** — `assert_eq`, `assert_true`, `assert_false`, `assert_null`, `assert_gt`, `assert_almost_eq`, and the rest, forwarded to `Gdt`.
-- **Utilities** — `auto_free`, `add_child_autofree`, `create_temp_dir`, `scene_runner`, and all mock helpers.
+- **Utilities** — `auto_free`, `add_child_autofree`, `create_temp_dir`, `create_temp_file`, `scene_runner`, and all mock helpers.
+- **Argument matchers** — `any()`, `any_bool()`, `any_int()`, `any_float()`, `any_string()`, `any_color()`, `any_vector()`, `any_vector2()`, `any_vector3()`, `any_array()`, `any_dictionary()`, `any_object()` and `any_class(klass)`.
 
 Think of `GdTestCompatGdUnit` as a migration step, not a long-term home. When you
 are ready to adopt native gdtest style, rewrite the fluent chains to flat assertions

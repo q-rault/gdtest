@@ -1,9 +1,11 @@
 class_name GdTestCompatGdUnit
-extends RefCounted
+extends Node
 
 const GDUNIT4_CHAIN := preload("res://addons/gdtest/gdunit4_chain.gd")
 
 # GdTestCompatGdUnit — compatibility base class for tests written in GDUnit4 style.
+#
+# Like GdUnitTestSuite, it is a Node: tests can call add_child(), get_tree().
 #
 # Migration from GDUnit4: replace `extends GdUnitTestSuite` with
 # `extends GdTestCompatGdUnit`. Lifecycle hooks and assertions map as follows:
@@ -27,31 +29,38 @@ func _h() -> Object:
 func assert_that(value: Variant) -> Object:
 	return GDUNIT4_CHAIN.new(value, _h())
 
-func assert_bool(value: bool) -> Object:
+func assert_bool(value: Variant) -> Object:
 	return GDUNIT4_CHAIN.new(value, _h())
 
-func assert_int(value: int) -> Object:
+func assert_int(value: Variant) -> Object:
 	return GDUNIT4_CHAIN.new(value, _h())
 
-func assert_float(value: float) -> Object:
+func assert_float(value: Variant) -> Object:
 	return GDUNIT4_CHAIN.new(value, _h())
 
-func assert_str(value: String) -> Object:
+func assert_str(value: Variant) -> Object:
 	return GDUNIT4_CHAIN.new(value, _h())
 
-func assert_array(value: Array) -> Object:
+func assert_array(value: Variant) -> Object:
+	# Packed arrays become Arrays, as gdUnit4's (and the old typed) parameter did.
+	if value != null and typeof(value) >= TYPE_PACKED_BYTE_ARRAY and typeof(value) < TYPE_MAX:
+		value = Array(value)
 	return GDUNIT4_CHAIN.new(value, _h())
 
-func assert_dict(value: Dictionary) -> Object:
+func assert_dict(value: Variant) -> Object:
 	return GDUNIT4_CHAIN.new(value, _h())
 
-func assert_object(value: Object) -> Object:
+func assert_object(value: Variant) -> Object:
 	return GDUNIT4_CHAIN.new(value, _h())
 
-func assert_vector2(value: Vector2) -> Object:
+func assert_vector2(value: Variant) -> Object:
 	return GDUNIT4_CHAIN.new(value, _h())
 
-func assert_vector3(value: Vector3) -> Object:
+func assert_vector3(value: Variant) -> Object:
+	return GDUNIT4_CHAIN.new(value, _h())
+
+# gdUnit4 4.x+ name for any Vector2/3/4 (and their int variants).
+func assert_vector(value: Variant) -> Object:
 	return GDUNIT4_CHAIN.new(value, _h())
 
 # Signal asserter — fluent GDUnit4 style (1 arg, returns GdtSignalAssert).
@@ -136,6 +145,13 @@ func create_temp_dir(name: String) -> String:
 func delete_temp_dir(name: String) -> void:
 	Gdt.delete_temp_dir(name)
 
+# gdUnit4: creates `file_name` in the temp folder `relative_path` (kept if it
+# exists) and returns it opened with `mode`.
+func create_temp_file(relative_path: String, file_name: String, mode: int = FileAccess.WRITE) -> FileAccess:
+	var dir := Gdt._temp_dir_path(relative_path)
+	DirAccess.make_dir_recursive_absolute(dir)
+	return FileAccess.open(dir.path_join(file_name), mode)
+
 func scene_runner(packed: PackedScene) -> SceneRunner:
 	return SceneRunner.new(instantiate_scene(packed))
 
@@ -201,3 +217,50 @@ func assert_call_count(mock_obj: Object, method_name: String, expected: int, msg
 
 func assert_called_with(mock_obj: Object, method_name: String, args: Array, msg: String = "") -> bool:
 	return Gdt.assert_called_with(mock_obj, method_name, args, msg)
+
+# ── Argument matchers (gdUnit4 names) ────────────────────────────────────────
+
+func any() -> Object:
+	return Gdt.any()
+
+func any_bool() -> Object:
+	return Gdt.any_bool()
+
+func any_int() -> Object:
+	return Gdt.any_int()
+
+func any_float() -> Object:
+	return Gdt.any_float()
+
+func any_string() -> Object:
+	return Gdt.any_string()
+
+func any_color() -> Object:
+	return Gdt.any_of_type(TYPE_COLOR)
+
+func any_vector() -> Object:
+	return Gdt.GdtMatcher.new(func(v: Variant) -> bool: return typeof(v) in [TYPE_VECTOR2, TYPE_VECTOR2I, TYPE_VECTOR3, TYPE_VECTOR3I, TYPE_VECTOR4, TYPE_VECTOR4I])
+
+func any_vector2() -> Object:
+	return Gdt.any_of_type(TYPE_VECTOR2)
+
+func any_vector3() -> Object:
+	return Gdt.any_of_type(TYPE_VECTOR3)
+
+func any_array() -> Object:
+	return Gdt.any_of_type(TYPE_ARRAY)
+
+func any_dictionary() -> Object:
+	return Gdt.any_of_type(TYPE_DICTIONARY)
+
+func any_object() -> Object:
+	return Gdt.any_of_type(TYPE_OBJECT)
+
+# Matches an instance of `klass`: a script, a native class such as Node, or a class name.
+func any_class(klass: Variant) -> Object:
+	return Gdt.GdtMatcher.new(func(v: Variant) -> bool:
+		if not v is Object:
+			return false
+		if klass is String or klass is StringName:
+			return (v as Object).is_class(klass)
+		return is_instance_of(v, klass))
