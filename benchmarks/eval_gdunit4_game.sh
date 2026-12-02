@@ -25,6 +25,11 @@ ISOLATION="${ISOLATION:-file}"
 STAGED_TEST_ROOT="${STAGED_TEST_ROOT:-$GAME_DIR/.gdtest_eval}"
 STAGED_TEST_DIR="${STAGED_TEST_DIR:-$STAGED_TEST_ROOT/$(basename "$TEST_DIR")}"
 BASELINE_REPORT_DIR="${BASELINE_REPORT_DIR:-$RESULTS_DIR/baseline_gdunit4_report}"
+# MIGRATE=1 runs `gdtest migrate gdunit4` on TEST_DIR and runs the migrated copies
+# with gdtest. MIGRATE=0 keeps the older staging: copies whose `extends` points at
+# the gdUnit4 compatibility layer.
+MIGRATE="${MIGRATE:-0}"
+MIGRATED_DIR="${MIGRATED_DIR:-$GAME_DIR/gdtest_migrated}"
 
 [[ -x "$GDTEST_BIN" ]] || {
     echo "missing $GDTEST_BIN - run cargo build --release or set GDTEST_BIN" >&2
@@ -71,6 +76,7 @@ STAGED_TEST_DIR="$(normalize_fs_path "$STAGED_TEST_DIR")"
 RESULTS_DIR="$(normalize_fs_path "$RESULTS_DIR")"
 GDTEST_BIN="$(normalize_fs_path "$GDTEST_BIN")"
 BASELINE_REPORT_DIR="$(normalize_fs_path "$BASELINE_REPORT_DIR")"
+MIGRATED_DIR="$(normalize_fs_path "$MIGRATED_DIR")"
 if [[ -f "$GODOT_EXE" || "$GODOT_EXE" == *:* ]]; then
     GODOT_EXE="$(normalize_fs_path "$GODOT_EXE")"
 fi
@@ -149,7 +155,12 @@ validate_paths() {
 }
 
 discover_suites() {
-    rg -l '^[[:space:]]*extends[[:space:]]+GdUnitTestSuite\b' "$TEST_DIR" -g "*.gd" | sort > "$RESULTS_DIR/gdunit4_suites.txt" || true
+    local pattern='^[[:space:]]*extends[[:space:]]+GdUnitTestSuite\b'
+    if command -v rg >/dev/null 2>&1; then
+        rg -l "$pattern" "$TEST_DIR" -g "*.gd" | sort > "$RESULTS_DIR/gdunit4_suites.txt" || true
+    else
+        grep -rlE --include="*.gd" "$pattern" "$TEST_DIR" | sort > "$RESULTS_DIR/gdunit4_suites.txt" || true
+    fi
     if [[ ! -s "$RESULTS_DIR/gdunit4_suites.txt" ]]; then
         echo "no gdUnit4 suites found under $TEST_DIR" >&2
         write_kv "SUITE_COUNT" "0"
@@ -510,7 +521,18 @@ write_kv "BASELINE_XML_STATUS" "$BASELINE_XML_STATE"
 echo "== gdtest setup =="
 SETUP_START=$(now_ms)
 copy_harness
-stage_suite_copies
+if [[ "$MIGRATE" == 1 ]]; then
+    rm -rf "$MIGRATED_DIR"
+    "$GDTEST_BIN" migrate gdunit4 "$TEST_DIR" \
+        --project-path "$GAME_DIR" \
+        --out "$MIGRATED_DIR" > "$RESULTS_DIR/migrate.txt" 2>&1
+    cp "$MIGRATED_DIR"/gdunit4_migration_report.* "$RESULTS_DIR/"
+    # Pass the files one by one: the default discovery globs (test/**) do not
+    # match a copy under MIGRATED_DIR.
+    find "$MIGRATED_DIR" -name "*.gd" | sort > "$RESULTS_DIR/gdtest_suite_targets.txt"
+else
+    stage_suite_copies
+fi
 mapfile -t GDTEST_TARGETS < "$RESULTS_DIR/gdtest_suite_targets.txt"
 write_kv "GDTEST_TARGET_COUNT" "${#GDTEST_TARGETS[@]}"
 LIST_EXIT=0

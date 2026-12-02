@@ -1,9 +1,10 @@
 # Benchmarks
 
-Three tools live here:
+Four tools live here:
 
 - `bench.sh` + `report.py`: time gdtest, GUT and gdUnit4 on the same tests.
 - `api_coverage.py`: measure how much of GUT's and gdUnit4's public API the migration (`gdtest migrate`) handles.
+- `migration_e2e.py`: migrate GUT's and gdUnit4's own test suites and check the migrated tests give the same results.
 - `eval_gut_game.sh` / `eval_gdunit4_game.sh` + `templates/`: collect evidence before migrating a real project.
 
 ## What the numbers do and don't show
@@ -138,6 +139,49 @@ Weighted by real usage, it looks different. Across GUT's own test suite (112 fil
 A weekly run is cheap (about a minute) and catches upstream releases within days. GUT and gdUnit4 release roughly monthly, so a monthly run could miss a release for weeks. Most weeks nothing changes and the job passes quietly.
 
 Refresh the baseline after you've reviewed a change: `just api-coverage-baseline`. The baseline's git history then records how coverage has changed over time.
+
+## Migration behaviour: `migration_e2e.py`
+
+`api_coverage.py` checks names. This checks behaviour: *does a migrated suite give the same results as the original?* It uses GUT's and gdUnit4's own test suites as the sample, at their latest release tag:
+
+1. Run the suite with its own framework and Godot, writing JUnit (the reference).
+2. `gdtest migrate gut|gdunit4` it.
+3. Run the migrated copy with gdtest.
+4. Compare outcomes test by test.
+
+Steps 1-3 are `eval_gut_game.sh` / `eval_gdunit4_game.sh` with `MIGRATE=1`; step 4 is `migration_e2e.py compare`.
+
+| Bucket | Meaning |
+| --- | --- |
+| pass | Migrated with no warning, passes in gdtest |
+| **regression** | Migrated with no warning, passes upstream, but fails or does not run in gdtest. A silent behaviour change: the ones to fix. |
+| flagged | The migrator asked for a manual follow-up in the test, or outside any test in its file |
+| not_convertible | The migrator reports a blocked pattern, or did not migrate the file |
+| baseline_not_passing | Failed, skipped or pending upstream: nothing to compare with |
+
+The report also groups regressions by cause, using Godot's parse error when a migrated file does not load.
+
+`.github/workflows/upstream-migration-e2e.yml` runs it every Monday and on manual dispatch, on Ubuntu with Godot 4.7, and posts the reports to the job summary. It fails only on **new** regressions: tests in the regression bucket that are not already in `benchmarks/coverage/migration_e2e.json`. After reviewing a run, refresh the baseline from its `migration-e2e-*` artifacts:
+
+```sh
+gh run download <run-id> -D /tmp/e2e
+python3 benchmarks/migration_e2e.py baseline /tmp/e2e/migration-e2e-gut/gut.json \
+  /tmp/e2e/migration-e2e-gdunit4/gdunit4.json --out benchmarks/coverage/migration_e2e.json
+```
+
+To run it locally (about 5 minutes per framework):
+
+```sh
+cargo build --release
+eval "$(python3 benchmarks/migration_e2e.py fetch --framework gut --cache /tmp/up)"   # sets dir, version
+GAME_DIR=$dir TEST_DIR=$dir/test GUT_ARGS=-gconfig=res://.gutconfig.json \
+  MIGRATE=1 MIGRATE_INPUTS="$dir/test/unit $dir/test/integration" RESULTS_DIR=/tmp/e2e/gut \
+  bash benchmarks/eval_gut_game.sh
+python3 benchmarks/migration_e2e.py compare --framework gut --version "$version" --project "$dir" \
+  --results /tmp/e2e/gut --godot-exe "$GODOT_EXE" --baseline benchmarks/coverage/migration_e2e.json
+```
+
+For gdUnit4, use `eval_gdunit4_game.sh` with `TEST_DIR=$dir/addons/gdUnit4/test`, after exempting `res://addons/gdtest` from gdUnit4's warnings-as-errors as the workflow does.
 
 ## Transpiler
 

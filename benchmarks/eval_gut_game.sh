@@ -22,6 +22,14 @@ HARNESS_DEST="${HARNESS_DEST:-$GAME_DIR/addons/gdtest}"
 HARNESS_PATH="${HARNESS_PATH:-addons/gdtest/gdtest_worker.gd}"
 JOBS="${JOBS:-4}"
 ISOLATION="${ISOLATION:-file}"
+# GUT options for the baseline run. The default runs every script under TEST_DIR;
+# a project with a .gutconfig.json can pass "-gconfig=res://.gutconfig.json".
+GUT_ARGS="${GUT_ARGS:--gdir=res://$(basename "$TEST_DIR")}"
+# MIGRATE=1 runs `gdtest migrate gut` on MIGRATE_INPUTS (default TEST_DIR) and
+# runs the migrated copies with gdtest instead of the original GUT scripts.
+MIGRATE="${MIGRATE:-0}"
+MIGRATE_INPUTS="${MIGRATE_INPUTS:-$TEST_DIR}"
+MIGRATED_DIR="${MIGRATED_DIR:-$GAME_DIR/gdtest_migrated}"
 
 [[ -x "$GDTEST_BIN" ]] || {
     echo "missing $GDTEST_BIN - run cargo build --release or set GDTEST_BIN" >&2
@@ -115,8 +123,20 @@ echo "== Warm-up import =="
 echo "== Axis A: gdtest setup =="
 SETUP_START=$(now_ms)
 copy_harness
+GDTEST_TARGETS=("$TEST_DIR")
+if [[ "$MIGRATE" == 1 ]]; then
+    rm -rf "$MIGRATED_DIR"
+    # shellcheck disable=SC2086 # MIGRATE_INPUTS is a space-separated list
+    "$GDTEST_BIN" migrate gut $MIGRATE_INPUTS \
+        --project-path "$GAME_DIR" \
+        --out "$MIGRATED_DIR" > "$RESULTS_DIR/migrate.txt" 2>&1
+    cp "$MIGRATED_DIR"/gut_migration_report.* "$RESULTS_DIR/"
+    # Pass the files one by one: the default discovery globs (test/**) do not
+    # match a copy under MIGRATED_DIR.
+    mapfile -t GDTEST_TARGETS < <(find "$MIGRATED_DIR" -name "*.gd" | sort)
+fi
 LIST_EXIT=0
-"$GDTEST_BIN" "$TEST_DIR" \
+"$GDTEST_BIN" "${GDTEST_TARGETS[@]}" \
     --godot-exe "$GODOT_EXE" \
     --project-path "$GAME_DIR" \
     --harness "$HARNESS_PATH" \
@@ -175,9 +195,10 @@ candidate_block "Parametriques" 'use_parameters\b'
 echo "== Axis E: baseline GUT =="
 GUT_START=$(now_ms)
 GUT_EXIT=0
+# shellcheck disable=SC2086 # GUT_ARGS holds several options
 "$GODOT_EXE" --path "$GAME_DIR" --headless \
     -s res://addons/gut/gut_cmdln.gd -- \
-    -gdir="res://$(basename "$TEST_DIR")" -gexit \
+    $GUT_ARGS -gexit -gjunit_xml_file="$RESULTS_DIR/baseline_gut_junit.xml" \
     > "$RESULTS_DIR/gut_output.txt" 2>&1 || GUT_EXIT=$?
 GUT_END=$(now_ms)
 GUT_MS=$((GUT_END - GUT_START))
@@ -188,7 +209,7 @@ write_kv "GUT_EXIT" "$GUT_EXIT"
 echo "== Axis E/F: gdtest run + JUnit =="
 GDTEST_START=$(now_ms)
 GDTEST_EXIT=0
-"$GDTEST_BIN" "$TEST_DIR" \
+"$GDTEST_BIN" "${GDTEST_TARGETS[@]}" \
     --godot-exe "$GODOT_EXE" \
     --project-path "$GAME_DIR" \
     --harness "$HARNESS_PATH" \
