@@ -1,4 +1,4 @@
-extends GutTest
+class_name InventoryTest extends GutTest
 
 var inventory: Inventory
 

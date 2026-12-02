@@ -47,8 +47,10 @@ pub fn migrate_gdunit4_file(path: &Path, res_path: &str) -> Result<GdUnit4Migrat
 
 pub fn is_gdunit4_test_source(source: &[u8]) -> bool {
     let text = String::from_utf8_lossy(source);
-    text.lines()
-        .any(|line| line.trim_start().starts_with("extends GdUnitTestSuite"))
+    // `extends GdUnitTestSuite`, or Godot 4's one-line `class_name X extends GdUnitTestSuite`.
+    let re = Regex::new(r"^\s*(?:class_name\s+\w+\s+)?extends\s+GdUnitTestSuite\b")
+        .expect("valid regex");
+    text.lines().any(|line| re.is_match(line))
 }
 
 pub fn migrate_gdunit4_source(source: &[u8], _res_path: &str) -> GdUnit4MigrationOutput {
@@ -286,12 +288,18 @@ fn replace_extends(line: &mut String) -> bool {
     *line != original
 }
 
+/// The migrated copy must not declare the original's global class name. On a
+/// one-line `class_name X extends Y`, the `extends` part stays.
 fn remove_class_name(line: &mut String) -> bool {
-    let trimmed = line.trim_start();
-    if !trimmed.starts_with("class_name ") {
+    let re = Regex::new(r"^(\s*)class_name\s+\w+\s*(.*)$").expect("valid regex");
+    let Some(caps) = re.captures(line) else {
         return false;
-    }
-    line.clear();
+    };
+    *line = if caps[2].is_empty() {
+        String::new()
+    } else {
+        format!("{}{}", &caps[1], &caps[2])
+    };
     true
 }
 
@@ -659,6 +667,17 @@ func test_input():
         assert!(text.contains("runner.simulate_key_released(KEY_A)"));
         assert!(text.contains("runner.simulate_mouse_button_released(MOUSE_BUTTON_LEFT)"));
         assert!(!text.contains("_release("));
+    }
+
+    #[test]
+    fn handles_one_line_class_name_and_extends() {
+        let src =
+            b"class_name PlayerTest extends GdUnitTestSuite\n\nfunc test_x() -> void:\n\tpass\n";
+        assert!(is_gdunit4_test_source(src));
+        let out = migrate_gdunit4_source(src, "res://test/PlayerTest.gd");
+        let text = String::from_utf8(out.source).unwrap();
+        assert!(text.starts_with("extends GdTestCompatGdUnit\n"));
+        assert!(!text.contains("class_name"));
     }
 
     #[test]

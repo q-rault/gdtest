@@ -47,12 +47,10 @@ pub fn migrate_gut_file(path: &Path, res_path: &str) -> Result<GutMigrationOutpu
 
 pub fn is_gut_test_source(source: &[u8]) -> bool {
     let text = String::from_utf8_lossy(source);
-    text.lines().any(|line| {
-        let trimmed = line.trim_start();
-        trimmed.starts_with("extends GutTest")
-            || trimmed.starts_with("extends \"res://addons/gut/test.gd\"")
-            || trimmed.starts_with("extends 'res://addons/gut/test.gd'")
-    })
+    // Also Godot 4's one-line `class_name X extends GutTest`.
+    let re = Regex::new(r#"^\s*(?:class_name\s+\w+\s+)?extends\s+(?:GutTest\b|"res://addons/gut/test\.gd"|'res://addons/gut/test\.gd')"#)
+        .expect("valid regex");
+    text.lines().any(|line| re.is_match(line))
 }
 
 pub fn migrate_gut_source(source: &[u8], _res_path: &str) -> GutMigrationOutput {
@@ -77,6 +75,15 @@ pub fn migrate_gut_source(source: &[u8], _res_path: &str) -> GutMigrationOutput 
                 line: line_no,
                 pattern: "extends GutTest".to_string(),
                 replacement: "extends GdTest".to_string(),
+            });
+        }
+
+        // The migrated copy must not declare the original's global class name.
+        if remove_class_name(line) {
+            rewritten.push(GutMigrationAction {
+                line: line_no,
+                pattern: "class_name ...".to_string(),
+                replacement: "(removed)".to_string(),
             });
         }
 
@@ -305,6 +312,20 @@ fn rename_inner_test_classes(lines: &mut [String], rewritten: &mut Vec<GutMigrat
             }
         }
     }
+}
+
+/// On a one-line `class_name X extends Y`, the `extends` part stays.
+fn remove_class_name(line: &mut String) -> bool {
+    let re = Regex::new(r"^(\s*)class_name\s+\w+\s*(.*)$").expect("valid regex");
+    let Some(caps) = re.captures(line) else {
+        return false;
+    };
+    *line = if caps[2].is_empty() {
+        String::new()
+    } else {
+        format!("{}{}", &caps[1], &caps[2])
+    };
+    true
 }
 
 fn replace_extends(line: &mut String) -> bool {
@@ -842,6 +863,16 @@ func test_helpers():
                 .iter()
                 .any(|i| i.pattern == "pass_test(...)")
         );
+    }
+
+    #[test]
+    fn handles_one_line_class_name_and_extends() {
+        let src = b"class_name PlayerTest extends GutTest\n\nfunc test_x():\n\tpass\n";
+        assert!(is_gut_test_source(src));
+        let out = migrate_gut_source(src, "res://test/test_player.gd");
+        let text = String::from_utf8(out.source).unwrap();
+        assert!(text.starts_with("extends GdTest\n"));
+        assert!(!text.contains("class_name"));
     }
 
     #[test]

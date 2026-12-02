@@ -1,4 +1,4 @@
-extends GdUnitTestSuite
+class_name DamageTest extends GdUnitTestSuite
 
 
 func test_after_armor(amount: int, armor: int, expected: int, test_parameters := [
