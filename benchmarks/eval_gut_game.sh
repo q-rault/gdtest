@@ -195,11 +195,16 @@ candidate_block "Parametriques" 'use_parameters\b'
 echo "== Axis E: baseline GUT =="
 GUT_START=$(now_ms)
 GUT_EXIT=0
-# shellcheck disable=SC2086 # GUT_ARGS holds several options
-"$GODOT_EXE" --path "$GAME_DIR" --headless \
-    -s res://addons/gut/gut_cmdln.gd -- \
-    $GUT_ARGS -gexit -gjunit_xml_file="$RESULTS_DIR/baseline_gut_junit.xml" \
-    > "$RESULTS_DIR/gut_output.txt" 2>&1 || GUT_EXIT=$?
+if [[ "${SKIP_ORIGINAL:-0}" == 1 ]]; then
+    # migration_e2e.py reads GUT's results for this version from its cache.
+    echo "skipped (SKIP_ORIGINAL=1)"
+else
+    # shellcheck disable=SC2086 # GUT_ARGS holds several options
+    "$GODOT_EXE" --path "$GAME_DIR" --headless \
+        -s res://addons/gut/gut_cmdln.gd -- \
+        $GUT_ARGS -gexit -gjunit_xml_file="$RESULTS_DIR/baseline_gut_junit.xml" \
+        > "$RESULTS_DIR/gut_output.txt" 2>&1 || GUT_EXIT=$?
+fi
 GUT_END=$(now_ms)
 GUT_MS=$((GUT_END - GUT_START))
 printf '%s\n' "$GUT_MS" > "$RESULTS_DIR/gut_time_ms.txt"

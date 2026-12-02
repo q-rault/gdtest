@@ -144,7 +144,7 @@ Refresh the baseline after you've reviewed a change: `just api-coverage-baseline
 
 `api_coverage.py` checks names. This checks behaviour: *does a migrated suite give the same results as the original?* It uses GUT's and gdUnit4's own test suites as the sample, at their latest release tag:
 
-1. Run the suite with its own framework and Godot, writing JUnit (the reference).
+1. Run the suite with its own framework and Godot, writing JUnit (the reference). Its results only change with the upstream version, so they are kept in `benchmarks/coverage/upstream/<framework>-<version>.json`; when that file exists, the eval scripts skip this step (`SKIP_ORIGINAL=1`) and `compare` reads it.
 2. `gdtest migrate gut|gdunit4` it.
 3. Run the migrated copy with gdtest.
 4. Compare outcomes test by test.
@@ -161,7 +161,7 @@ Steps 1-3 are `eval_gut_game.sh` / `eval_gdunit4_game.sh` with `MIGRATE=1`; step
 
 The report also groups regressions by cause, using Godot's parse error when a migrated file does not load.
 
-`.github/workflows/upstream-migration-e2e.yml` runs it every Monday and on manual dispatch, on Ubuntu with Godot 4.7, and posts the reports to the job summary. It fails only on **new** regressions: tests in the regression bucket that are not already in `benchmarks/coverage/migration_e2e.json`. After reviewing a run, refresh the baseline from its `migration-e2e-*` artifacts:
+`.github/workflows/upstream-migration-e2e.yml` runs it on the 1st of each month (GUT and gdUnit4 release about monthly; the API check above catches a release sooner), on manual dispatch, and on PRs that change the check. It runs on Ubuntu with Godot 4.7 and posts the reports to the job summary. When it meets a new upstream version, it runs the original suite once and puts that version's results file in the `migration-e2e-*` artifact: commit it under `benchmarks/coverage/upstream/`. It fails only on **new** regressions: tests in the regression bucket that are not already in `benchmarks/coverage/migration_e2e.json`. After reviewing a run, refresh the baseline from its `migration-e2e-*` artifacts:
 
 ```sh
 gh run download <run-id> -D /tmp/e2e

@@ -514,12 +514,17 @@ GDUNIT4_RD_REL=".gdtest_eval_reports"
 rm -rf "$BASELINE_REPORT_DIR" "$GAME_DIR/$GDUNIT4_RD_REL"
 BASELINE_START=$(now_ms)
 BASELINE_EXIT=0
-"$GODOT_EXE" --path "$GAME_DIR" --headless \
-    -s res://addons/gdUnit4/bin/GdUnitCmdTool.gd \
-    -a "$TEST_DIR_RES" \
-    -rd "$GDUNIT4_RD_REL" \
-    --ignoreHeadlessMode \
-    -c > "$RESULTS_DIR/gdunit4_run.log" 2>&1 || BASELINE_EXIT=$?
+if [[ "${SKIP_ORIGINAL:-0}" == 1 ]]; then
+    # migration_e2e.py reads gdUnit4's results for this version from its cache.
+    echo "skipped (SKIP_ORIGINAL=1)"
+else
+    "$GODOT_EXE" --path "$GAME_DIR" --headless \
+        -s res://addons/gdUnit4/bin/GdUnitCmdTool.gd \
+        -a "$TEST_DIR_RES" \
+        -rd "$GDUNIT4_RD_REL" \
+        --ignoreHeadlessMode \
+        -c > "$RESULTS_DIR/gdunit4_run.log" 2>&1 || BASELINE_EXIT=$?
+fi
 BASELINE_END=$(now_ms)
 BASELINE_MS=$((BASELINE_END - BASELINE_START))
 mkdir -p "$(dirname "$BASELINE_REPORT_DIR")"
@@ -531,7 +536,11 @@ fi
 printf '%s\n' "$BASELINE_MS" > "$RESULTS_DIR/gdunit4_time_ms.txt"
 write_kv "GDUNIT4_MS" "$BASELINE_MS"
 write_kv "GDUNIT4_EXIT" "$BASELINE_EXIT"
-BASELINE_XML_COPY="$(copy_baseline_xml)"
+if [[ "${SKIP_ORIGINAL:-0}" == 1 ]]; then
+    BASELINE_XML_COPY="skipped"
+else
+    BASELINE_XML_COPY="$(copy_baseline_xml)"
+fi
 BASELINE_XML_STATE="$(xml_status "$RESULTS_DIR/baseline_gdunit4_junit.xml")"
 write_kv "BASELINE_JUNIT_COPY" "$BASELINE_XML_COPY"
 write_kv "BASELINE_XML_STATUS" "$BASELINE_XML_STATE"
