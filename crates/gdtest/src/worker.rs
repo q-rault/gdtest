@@ -125,10 +125,20 @@ impl Worker {
                 .stderr
                 .take()
                 .ok_or_else(|| anyhow!("no stderr pipe"))?;
-            let mut lines = BufReader::new(stderr).lines();
+            let mut reader = BufReader::new(stderr);
             let (tx, rx) = mpsc::unbounded_channel::<String>();
             tokio::spawn(async move {
-                while let Ok(Some(line)) = lines.next_line().await {
+                // Bytes, not `lines()`: a line that isn't UTF-8 would end the
+                // stream while Godot still runs.
+                let mut buf = Vec::new();
+                loop {
+                    buf.clear();
+                    match reader.read_until(b'\n', &mut buf).await {
+                        Ok(0) | Err(_) => break,
+                        Ok(_) => {}
+                    }
+                    let line = String::from_utf8_lossy(&buf);
+                    let line = line.trim_end_matches(['\n', '\r']).to_string();
                     if tx.send(line).is_err() {
                         break;
                     }

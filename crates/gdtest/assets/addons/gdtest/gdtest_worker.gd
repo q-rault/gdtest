@@ -584,6 +584,12 @@ func _run_test(script_path: String, func_name: String) -> void:
 		_send({"event": "test_batch_done"})
 		_release_test_instance(instance, instance is Node)
 		return
+	# Calling a test that needs arguments aborts it without a result.
+	var required_args: int = _required_arg_count(instance, func_name)
+	if required_args > 0:
+		_send({"event": "test_error", "name": func_name, "message": "`%s` takes %d argument(s) and has no `%s` to provide them" % [func_name, required_args, cases_func]})
+		_release_test_instance(instance, instance is Node)
+		return
 	# Lazy container: only create one if the test class extends Node (so
 	# its `_ready()` can fire) or if the test calls `Gdt.add_child_autofree`
 	# during execution. Pure-RefCounted tests that don't touch the tree
@@ -641,6 +647,10 @@ func _run_test(script_path: String, func_name: String) -> void:
 	if _current_container != null:
 		var c := _current_container
 		_current_container = null
+		# A Node suite instance (one with before/before_all) serves the whole
+		# file: take it out of the tree instead of freeing it with the container.
+		if instance == _active_suite_instance and instance is Node and (instance as Node).get_parent() == c:
+			c.remove_child(instance)
 		c.queue_free()
 		await process_frame
 	# RefCounted instances drop with the local going out of scope; Node
@@ -1127,6 +1137,12 @@ func assert_property_with_range(obj: Object, prop_name: String, min_val: float, 
 	var m: String = msg if msg != "" else \
 		"property '%s' range: expected [%s, %s], got [%s, %s]" % [prop_name, min_val, max_val, actual_min, actual_max]
 	return expect(actual_min == min_val and actual_max == max_val, m)
+
+func _required_arg_count(instance: Object, method: String) -> int:
+	for m in instance.get_method_list():
+		if m["name"] == method:
+			return (m["args"] as Array).size() - (m["default_args"] as Array).size()
+	return 0
 
 func _free_instance(instance: Object) -> void:
 	if instance is RefCounted:
