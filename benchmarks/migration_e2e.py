@@ -126,6 +126,13 @@ def read_gdunit4_junit(path: Path, project: Path) -> dict[str, tuple[str, str]]:
     return out
 
 
+def original_path(res: str, migrated_prefix: str) -> str:
+    """`res://[.gdtest_rewrite/]<migrated dir>/<path>` -> `<path>`. gdtest runs some
+    files from its assert-rewriting copy under .gdtest_rewrite/."""
+    res = res.removeprefix("res://").removeprefix(".gdtest_rewrite/")
+    return res.removeprefix(migrated_prefix.strip("/") + "/")
+
+
 def read_gdtest_junit(path: Path, migrated_prefix: str) -> dict[str, tuple[str, str]]:
     """gdtest: classname `res://<migrated dir>/<original path>`, name `[Inner/]test_x`."""
     out: dict = {}
@@ -137,7 +144,7 @@ def read_gdtest_junit(path: Path, migrated_prefix: str) -> dict[str, tuple[str, 
         return out
     for case in root.iter("testcase"):
         cls = case.get("classname", "").removeprefix("res://")
-        cls = cls.removeprefix(migrated_prefix.strip("/") + "/")
+        cls = original_path(cls, migrated_prefix)
         inner, _, name = case.get("name", "").rpartition("/")
         key = f"{cls}::{inner + '.' if inner else ''}{_func(name)}"
         _merge(out, key, *_outcome(case))
@@ -146,10 +153,29 @@ def read_gdtest_junit(path: Path, migrated_prefix: str) -> dict[str, tuple[str, 
 
 def read_parse_errors(stderr: Path, migrated_prefix: str) -> dict[str, str]:
     """First Godot parse error per migrated file, keyed by original path."""
-    errors: dict[str, str] = {}
     if not stderr.is_file():
-        return errors
-    lines = stderr.read_text(encoding="utf-8", errors="replace").splitlines()
+        return {}
+    return parse_errors_in(stderr.read_text(encoding="utf-8", errors="replace"), migrated_prefix)
+
+
+def check_parse_errors(godot: str, project: Path, files: list[str], migrated_prefix: str) -> dict[str, str]:
+    """Ask Godot why migrated files do not load. gdtest's stderr carries Godot's
+    parse errors on some platforms only, so `--check-only` each file."""
+    errors: dict[str, str] = {}
+    for rel in files:
+        res = f"res://{migrated_prefix.strip('/')}/{rel}"
+        try:
+            run = subprocess.run([godot, "--headless", "--path", str(project), "--check-only", "--script", res],
+                                 capture_output=True, text=True, timeout=120)
+        except (OSError, subprocess.TimeoutExpired):
+            continue
+        errors.update(parse_errors_in(run.stdout + "\n" + run.stderr, migrated_prefix))
+    return errors
+
+
+def parse_errors_in(text: str, migrated_prefix: str) -> dict[str, str]:
+    errors: dict[str, str] = {}
+    lines = text.splitlines()
     for i, line in enumerate(lines):
         m = re.search(r"Parse Error: (.*)", line)
         if not m:
@@ -157,7 +183,7 @@ def read_parse_errors(stderr: Path, migrated_prefix: str) -> dict[str, str]:
         for nxt in lines[i + 1:i + 4]:
             at = re.search(r"\(res://([^:)]+\.gd):(\d+)\)", nxt)
             if at:
-                rel = at.group(1).removeprefix(migrated_prefix.strip("/") + "/")
+                rel = original_path(at.group(1), migrated_prefix)
                 errors.setdefault(rel, f"line {at.group(2)}: {m.group(1).strip()}")
                 break
     return errors
@@ -243,7 +269,8 @@ def test_issues(table: dict, test: str) -> list:
 
 # ── Classification ────────────────────────────────────────────────────────────
 
-def classify(framework: str, project: Path, results: Path, migrated_prefix: str) -> dict:
+def classify(framework: str, project: Path, results: Path, migrated_prefix: str,
+             godot: str | None = None) -> dict:
     if framework == "gut":
         baseline = read_gut_junit(results / "baseline_gut_junit.xml")
     else:
@@ -251,6 +278,10 @@ def classify(framework: str, project: Path, results: Path, migrated_prefix: str)
     report = json.loads((results / f"{framework}_migration_report.json").read_text(encoding="utf-8"))
     migrated = read_gdtest_junit(results / "gdtest_junit.xml", migrated_prefix)
     parse_errors = read_parse_errors(results / "gdtest_stderr.txt", migrated_prefix)
+    unloadable = sorted({k.partition("::")[0] for k, (_, msg) in migrated.items()
+                         if "cannot be instantiated" in msg} - parse_errors.keys())
+    if godot and unloadable:
+        parse_errors.update(check_parse_errors(godot, project, unloadable, migrated_prefix))
     per_file, statuses = issues_by_test(project, report)
 
     tests = {}
@@ -410,6 +441,7 @@ def main() -> None:
     c.add_argument("--results", type=Path, required=True, help="eval script RESULTS_DIR")
     c.add_argument("--migrated-dir", default="gdtest_migrated", help="MIGRATED_DIR, relative to --project")
     c.add_argument("--gdtest-bin", default="gdtest")
+    c.add_argument("--godot-exe", help="explain files that fail to load with `godot --check-only`")
     c.add_argument("--baseline", type=Path, help="committed baseline to compare with")
     c.add_argument("--fail-on-new-regressions", action="store_true")
     c.add_argument("--write-baseline", type=Path, help="store this result as the framework's baseline")
@@ -438,7 +470,7 @@ def main() -> None:
                    "baseline_gut_junit.xml" if args.framework == "gut" else "baseline_gdunit4_junit.xml"):
         if not (args.results / needed).is_file():
             sys.exit(f"migration_e2e: missing {args.results / needed}")
-    result = classify(args.framework, project, args.results, args.migrated_dir)
+    result = classify(args.framework, project, args.results, args.migrated_dir, args.godot_exe)
     if result["counts"]["total"] == 0:
         sys.exit("migration_e2e: the original run reported no tests")
     try:

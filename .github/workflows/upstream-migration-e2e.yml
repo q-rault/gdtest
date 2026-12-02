@@ -104,7 +104,7 @@ jobs:
           status=0
           python3 benchmarks/migration_e2e.py compare --framework "$FRAMEWORK" --version "$VERSION" \
             --project "$PROJECT" --results "$RUNNER_TEMP/results" \
-            --gdtest-bin target/release/gdtest \
+            --gdtest-bin target/release/gdtest --godot-exe "$GODOT_EXE" \
             --baseline benchmarks/coverage/migration_e2e.json --fail-on-new-regressions \
             --json "e2e/$FRAMEWORK.json" --markdown "e2e/$FRAMEWORK.md" || status=$?
           cat "e2e/$FRAMEWORK.md" >> "$GITHUB_STEP_SUMMARY"
