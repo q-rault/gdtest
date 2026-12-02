@@ -27,16 +27,33 @@ on:
       gdunit4_ref:
         description: gdUnit4 tag (default latest release)
         required: false
-  # Only changes to the check itself: a run takes 10-20 minutes.
+  # PRs that can change how a migrated suite behaves: the migrators, the GDScript
+  # side tests run in (base classes, compat layer, worker), the worker pool, and
+  # the check itself. With the original suites' results cached, a run takes a
+  # few minutes, so a regression is caught before merge rather than next month.
   pull_request:
     paths:
       - .github/workflows/upstream-migration-e2e.yml
       - benchmarks/migration_e2e.py
       - benchmarks/eval_gut_game.sh
       - benchmarks/eval_gdunit4_game.sh
+      - benchmarks/coverage/migration_e2e.json
+      - benchmarks/coverage/upstream/**
+      - crates/gdtest-analysis/src/gut_migrate.rs
+      - crates/gdtest-analysis/src/gdunit4_migrate.rs
+      - crates/gdtest-analysis/src/rewrite.rs
+      - crates/gdtest/src/migrate.rs
+      - crates/gdtest/src/pool.rs
+      - crates/gdtest/src/worker.rs
+      - addons/gdtest/**
 
 permissions:
   contents: read
+
+# A new push to a PR cancels the run of the previous one.
+concurrency:
+  group: migration-e2e-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   e2e:
