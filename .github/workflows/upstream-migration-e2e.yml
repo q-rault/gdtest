@@ -39,6 +39,8 @@ on:
       - benchmarks/eval_gdunit4_game.sh
       - benchmarks/coverage/migration_e2e.json
       - benchmarks/coverage/upstream/**
+      - benchmarks/migration_corpus.py
+      - benchmarks/migration_corpus/**
       - crates/gdtest-analysis/src/gut_migrate.rs
       - crates/gdtest-analysis/src/gdunit4_migrate.rs
       - crates/gdtest-analysis/src/rewrite.rs
@@ -136,6 +138,13 @@ jobs:
             --json "e2e/$FRAMEWORK.json" --markdown "e2e/$FRAMEWORK.md" || status=$?
           cat "e2e/$FRAMEWORK.md" >> "$GITHUB_STEP_SUMMARY"
           exit $status
+      # The corpus's GUT/gdUnit4 tests must still be right for the framework's
+      # latest release: each passes there, each must_fail test fails.
+      - name: Migration corpus with the original framework
+        if: always() && steps.upstream.outputs.dir
+        env:
+          ADDON: ${{ steps.upstream.outputs.dir }}/addons/${{ matrix.framework == 'gut' && 'gut' || 'gdUnit4' }}
+        run: python3 benchmarks/migration_corpus.py --original "$FRAMEWORK=$ADDON" --godot-exe "$GODOT_EXE"
       - name: Collect raw results
         if: always()
         run: |

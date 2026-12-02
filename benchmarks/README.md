@@ -5,6 +5,7 @@ Four tools live here:
 - `bench.sh` + `report.py`: time gdtest, GUT and gdUnit4 on the same tests.
 - `api_coverage.py`: measure how much of GUT's and gdUnit4's public API the migration (`gdtest migrate`) handles.
 - `migration_e2e.py`: migrate GUT's and gdUnit4's own test suites and check the migrated tests give the same results.
+- `migration_corpus.py`: migrate game tests written GUT- and gdUnit4-style (`migration_corpus/`) and check each behaves as expected.
 - `eval_gut_game.sh` / `eval_gdunit4_game.sh` + `templates/`: collect evidence before migrating a real project.
 
 ## What the numbers do and don't show
@@ -182,6 +183,23 @@ python3 benchmarks/migration_e2e.py compare --framework gut --version "$version"
 ```
 
 For gdUnit4, use `eval_gdunit4_game.sh` with `TEST_DIR=$dir/addons/gdUnit4/test`, after exempting `res://addons/gdtest` from gdUnit4's warnings-as-errors as the workflow does.
+
+## Migration of game tests: `migration_corpus.py`
+
+GUT's and gdUnit4's own suites test the frameworks, not a game. `benchmarks/migration_corpus/` is a small Godot project with game code (a player scene, health with signals, an inventory, a timer-driven spawner, a service to mock, static damage rules) and the tests a game would write for it, once GUT-style (`gut/`) and once gdUnit4-style (`gdunit4/`): hooks, assertions, signals, scenes, awaits, doubles and mocks, parameterised tests, inner classes.
+
+`migration_corpus.py` copies it to a temporary folder, runs `gdtest migrate`, runs the result with gdtest, and checks each test: it must pass, unless its name contains `must_fail`, in which case it must fail. Those catch a migration that turns an assertion into a no-op. A test the migrator flags or blocks is a mismatch too, since the corpus only uses everyday idioms.
+
+What does not work yet is listed, with the reason, in `migration_corpus/known_gaps.json`. The check fails on a test that misbehaves and is not listed, and on a listed test that now behaves as expected (remove it from the list). After fixing gaps, or to see the state from scratch, rewrite the list with `--write-known-gaps` and review its diff.
+
+```sh
+cargo build --release
+python3 benchmarks/migration_corpus.py --godot-exe "$GODOT_EXE"                    # both frameworks, ~10 s
+python3 benchmarks/migration_corpus.py --framework gut --work /tmp/corpus           # keep the migrated files
+python3 benchmarks/migration_corpus.py --write-known-gaps                           # record the current state
+```
+
+`--original gut=<addons/gut>` or `--original gdunit4=<addons/gdUnit4>` runs the corpus with the real framework instead, to check the tests themselves are right. CI runs the migrated check on every PR on Linux, Windows and macOS; the monthly e2e job runs `--original` against each framework's latest release.
 
 ## Transpiler
 
