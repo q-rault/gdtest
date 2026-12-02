@@ -1,6 +1,6 @@
 # GUT / gdUnit4 API coverage of gdtest migration
 
-Generated 2026-11-30 08:29 UTC with gdtest 0.2.17.
+Generated 2026-12-02 21:43 UTC with gdtest 0.2.17.
 
 Upstream versions: gut `v9.7.1`, gdunit4 `v6.2.3`
 
@@ -10,8 +10,8 @@ Deprecated upstream functions are listed but left out of the percentages. "Works
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | gut | **all** | 121 | 31 | 7 | 4 | 13 | 66 | 34.7% | 45.5% |
 | gut | GutTest | 121 | 31 | 7 | 4 | 13 | 66 | 34.7% | 45.5% |
-| gdunit4 | **all** | 315 | 141 | 2 | 4 | 43 | 125 | 46.7% | 60.3% |
-| gdunit4 | GdUnitTestSuite | 87 | 15 | 0 | 4 | 7 | 61 | 21.8% | 29.9% |
+| gdunit4 | **all** | 315 | 156 | 2 | 4 | 43 | 110 | 51.4% | 65.1% |
+| gdunit4 | GdUnitTestSuite | 87 | 30 | 0 | 4 | 7 | 46 | 39.1% | 47.1% |
 | gdunit4 | GdUnitArrayAssert | 23 | 15 | 0 | 0 | 2 | 6 | 65.2% | 73.9% |
 | gdunit4 | GdUnitBoolAssert | 8 | 6 | 0 | 0 | 2 | 0 | 75.0% | 100.0% |
 | gdunit4 | GdUnitDictionaryAssert | 17 | 12 | 0 | 0 | 2 | 3 | 70.6% | 82.4% |
@@ -97,18 +97,9 @@ Deprecated upstream functions are listed but left out of the percentages. "Works
 | gdunit4 | GdUnitSignalAssert | `wait_until` | no `wait_until` on GdtSignalAssert; migration report does not mention it |
 | gdunit4 | GdUnitTestSuite | `ResourcePath` | no `ResourcePath` on GdTestCompatGdUnit; migration report does not mention it |
 | gdunit4 | GdUnitTestSuite | `add_child` | no `add_child` on GdTestCompatGdUnit; migration report does not mention it |
-| gdunit4 | GdUnitTestSuite | `any` | no `any` on GdTestCompatGdUnit; migration report does not mention it |
 | gdunit4 | GdUnitTestSuite | `any_aabb` | no `any_aabb` on GdTestCompatGdUnit; migration report does not mention it |
-| gdunit4 | GdUnitTestSuite | `any_array` | no `any_array` on GdTestCompatGdUnit; migration report does not mention it |
 | gdunit4 | GdUnitTestSuite | `any_basis` | no `any_basis` on GdTestCompatGdUnit; migration report does not mention it |
-| gdunit4 | GdUnitTestSuite | `any_bool` | no `any_bool` on GdTestCompatGdUnit; migration report does not mention it |
-| gdunit4 | GdUnitTestSuite | `any_class` | no `any_class` on GdTestCompatGdUnit; migration report does not mention it |
-| gdunit4 | GdUnitTestSuite | `any_color` | no `any_color` on GdTestCompatGdUnit; migration report does not mention it |
-| gdunit4 | GdUnitTestSuite | `any_dictionary` | no `any_dictionary` on GdTestCompatGdUnit; migration report does not mention it |
-| gdunit4 | GdUnitTestSuite | `any_float` | no `any_float` on GdTestCompatGdUnit; migration report does not mention it |
-| gdunit4 | GdUnitTestSuite | `any_int` | no `any_int` on GdTestCompatGdUnit; migration report does not mention it |
 | gdunit4 | GdUnitTestSuite | `any_node_path` | no `any_node_path` on GdTestCompatGdUnit; migration report does not mention it |
-| gdunit4 | GdUnitTestSuite | `any_object` | no `any_object` on GdTestCompatGdUnit; migration report does not mention it |
 | gdunit4 | GdUnitTestSuite | `any_packed_byte_array` | no `any_packed_byte_array` on GdTestCompatGdUnit; migration report does not mention it |
 | gdunit4 | GdUnitTestSuite | `any_packed_color_array` | no `any_packed_color_array` on GdTestCompatGdUnit; migration report does not mention it |
 | gdunit4 | GdUnitTestSuite | `any_packed_float32_array` | no `any_packed_float32_array` on GdTestCompatGdUnit; migration report does not mention it |
@@ -122,13 +113,9 @@ Deprecated upstream functions are listed but left out of the percentages. "Works
 | gdunit4 | GdUnitTestSuite | `any_quat` | no `any_quat` on GdTestCompatGdUnit; migration report does not mention it |
 | gdunit4 | GdUnitTestSuite | `any_rect2` | no `any_rect2` on GdTestCompatGdUnit; migration report does not mention it |
 | gdunit4 | GdUnitTestSuite | `any_rid` | no `any_rid` on GdTestCompatGdUnit; migration report does not mention it |
-| gdunit4 | GdUnitTestSuite | `any_string` | no `any_string` on GdTestCompatGdUnit; migration report does not mention it |
 | gdunit4 | GdUnitTestSuite | `any_transform_2d` | no `any_transform_2d` on GdTestCompatGdUnit; migration report does not mention it |
 | gdunit4 | GdUnitTestSuite | `any_transform_3d` | no `any_transform_3d` on GdTestCompatGdUnit; migration report does not mention it |
-| gdunit4 | GdUnitTestSuite | `any_vector` | no `any_vector` on GdTestCompatGdUnit; migration report does not mention it |
-| gdunit4 | GdUnitTestSuite | `any_vector2` | no `any_vector2` on GdTestCompatGdUnit; migration report does not mention it |
 | gdunit4 | GdUnitTestSuite | `any_vector2i` | no `any_vector2i` on GdTestCompatGdUnit; migration report does not mention it |
-| gdunit4 | GdUnitTestSuite | `any_vector3` | no `any_vector3` on GdTestCompatGdUnit; migration report does not mention it |
 | gdunit4 | GdUnitTestSuite | `any_vector3i` | no `any_vector3i` on GdTestCompatGdUnit; migration report does not mention it |
 | gdunit4 | GdUnitTestSuite | `any_vector4` | no `any_vector4` on GdTestCompatGdUnit; migration report does not mention it |
 | gdunit4 | GdUnitTestSuite | `any_vector4i` | no `any_vector4i` on GdTestCompatGdUnit; migration report does not mention it |
@@ -138,12 +125,10 @@ Deprecated upstream functions are listed but left out of the percentages. "Works
 | gdunit4 | GdUnitTestSuite | `assert_func` | no `assert_func` on GdTestCompatGdUnit; migration report does not mention it |
 | gdunit4 | GdUnitTestSuite | `assert_not_yet_implemented` | no `assert_not_yet_implemented` on GdTestCompatGdUnit; migration report does not mention it |
 | gdunit4 | GdUnitTestSuite | `assert_result` | no `assert_result` on GdTestCompatGdUnit; migration report does not mention it |
-| gdunit4 | GdUnitTestSuite | `assert_vector` | no `assert_vector` on GdTestCompatGdUnit; migration report does not mention it |
 | gdunit4 | GdUnitTestSuite | `await_idle_frame` | no `await_idle_frame` on GdTestCompatGdUnit; migration report does not mention it |
 | gdunit4 | GdUnitTestSuite | `await_millis` | no `await_millis` on GdTestCompatGdUnit; migration report does not mention it |
 | gdunit4 | GdUnitTestSuite | `await_signal_on` | no `await_signal_on` on GdTestCompatGdUnit; migration report does not mention it |
 | gdunit4 | GdUnitTestSuite | `collect_orphan_node_details` | no `collect_orphan_node_details` on GdTestCompatGdUnit; migration report does not mention it |
-| gdunit4 | GdUnitTestSuite | `create_temp_file` | no `create_temp_file` on GdTestCompatGdUnit; migration report does not mention it |
 | gdunit4 | GdUnitTestSuite | `discard_error_interupted_by_timeout` | no `discard_error_interupted_by_timeout` on GdTestCompatGdUnit; migration report does not mention it |
 | gdunit4 | GdUnitTestSuite | `do_return` | no `do_return` on GdTestCompatGdUnit; migration report does not mention it |
 | gdunit4 | GdUnitTestSuite | `error_as_string` | no `error_as_string` on GdTestCompatGdUnit; migration report does not mention it |

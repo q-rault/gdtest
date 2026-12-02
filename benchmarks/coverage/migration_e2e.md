@@ -1,17 +1,17 @@
 ## GUT `v9.7.1`: migrated suite vs original
 
-gdtest 0.2.17, generated 2026-12-02 20:22 UTC. Each test GUT ran on its own suite, after `gdtest migrate gut` and a run with gdtest.
+gdtest 0.2.17, generated 2026-12-02 21:40 UTC. Each test GUT ran on its own suite, after `gdtest migrate gut` and a run with gdtest.
 
 | Bucket | Tests | Meaning |
 | --- | ---: | --- |
-| Migrated and pass | 57 | no migrator warning, passes in gdtest |
-| **Behaviour regressions** | 917 | no migrator warning, passes in GUT, fails or does not run in gdtest |
+| Migrated and pass | 152 | no migrator warning, passes in gdtest |
+| **Behaviour regressions** | 822 | no migrator warning, passes in GUT, fails or does not run in gdtest |
 | Flagged | 160 | migrator asked for a manual follow-up (0 pass anyway) |
 | Not convertible | 624 | blocked pattern, or file not migrated |
 | Not passing in GUT | 4 | failed, skipped or pending upstream: not compared |
 | Total | 1762 | |
 
-Of the tests migrated without a warning, 5.9% behave the same.
+Of the tests migrated without a warning, 15.6% behave the same.
 
 Migrator: 59 files (27 clean, 32 with follow-ups), 134 blocked patterns, 122 manual follow-ups.
 
@@ -19,22 +19,29 @@ Migrator: 59 files (27 clean, 32 with follow-ups), 134 blocked patterns, 122 man
 
 | Tests | Reason |
 | ---: | --- |
-| 794 | not run by gdtest |
+| 429 | parse error: Function "autoref()" not found in base self. |
+| 115 | parse error: Identifier "ParameterFactory" not declared in the current scope. |
+| 69 | parse error: Function "use_parameters()" not found in base self. |
+| 32 | parse error: Function "register_inner_classes()" not found in base self. |
 | 29 | parse error: Invalid argument for "mock()" function: argument N should be "GDScript" but is "GDScriptNativeClass". |
+| 25 | parse error: Identifier "InputFactory" not declared in the current scope. |
 | 23 | parse error: Function "assert_signal()" not found in base self. |
 | 20 | parse error: Identifier "gut" not declared in the current scope. |
-| 10 | parse error: Function "register_inner_classes()" not found in base self. |
+| 19 | parse error: Function "run_x_times()" not found in base self. |
+| 14 | parse error: Identifier "DOUBLE_STRATEGY" not declared in the current scope. |
+| 10 | parse error: Function "add_child()" not found in base self. |
 | 7 | parse error: Function "double()" not found in base self. |
-| 6 | parse error: Function "use_parameters()" not found in base self. |
 | 6 | parse error: Function "is_passing()" not found in base self. |
 | 5 | parse error: Identifier "CompareResult" not declared in the current scope. |
-| 4 | parse error: Function "autoref()" not found in base self. |
-| 4 | parse error: Identifier "ParameterFactory" not declared in the current scope. |
+| 4 | error: script error: Invalid access to property or key 'error_tracker' on a base object of type 'Nil'. (<path> in describe_TestOptParse._assert_error_count) (st |
 | 4 | parse error: Cannot pass a value of type "bool" as "String". |
+| 3 | error: script error: Invalid access to property or key 'error_tracker' on a base object of type 'Nil'. (<path> in describe_TestOptionAliases._assert_error_count |
 | 2 | parse error: Function "get_tree()" not found in base self. |
-| 1 | parse error: Function "add_child()" not found in base self. |
+| 2 | parse error: Identifier "InputSender" not declared in the current scope. |
 | 1 | parse error: Function "partial_double()" not found in base self. |
 | 1 | parse error: Function "get_node()" not found in base self. |
+| 1 | error: script error: Invalid call. Nonexistent function 'get_current_test_object' in base 'Nil'. (<path> in describe_TestOptParse.is_failing) (stderr: SCRIPT ER |
+| 1 | error: script error: Invalid call. Nonexistent function 'get_doubler' in base 'Nil'. (<path> in describe_TestSpy._smart_double) \| Invalid call. Nonexistent func |
 
 ### Regressions by file
 
@@ -42,7 +49,6 @@ Migrator: 59 files (27 clean, 32 with follow-ups), 134 blocked patterns, 122 man
 | ---: | --- |
 | 220 | `test/unit/test_test.gd` |
 | 87 | `test/unit/test_input_sender.gd` |
-| 67 | `test/unit/test_optparse.gd` |
 | 58 | `test/unit/test_doubler.gd` |
 | 46 | `test/unit/test_test_spy_asserts.gd` |
 | 40 | `test/unit/test_script_parser.gd` |
@@ -51,7 +57,6 @@ Migrator: 59 files (27 clean, 32 with follow-ups), 134 blocked patterns, 122 man
 | 29 | `test/unit/test_utils.gd` |
 | 25 | `test/unit/test_input_factory.gd` |
 | 23 | `test/unit/test_awaiter.gd` |
-| 23 | `test/unit/test_spy.gd` |
 | 22 | `test/integration/test_doubler_and_stubber.gd` |
 | 22 | `test/unit/test_signal_asserts.gd` |
 | 19 | `test/unit/test_comparator.gd` |
@@ -59,11 +64,11 @@ Migrator: 59 files (27 clean, 32 with follow-ups), 134 blocked patterns, 122 man
 | 19 | `test/unit/test_update_detector.gd` |
 | 14 | `test/unit/test_autofree.gd` |
 | 14 | `test/unit/test_bugs/test_i482_double_resource.gd` |
-| 13 | `test/unit/test_diff_formatter.gd` |
 | 10 | `test/unit/test_gut_directory.gd` |
 | 9 | `test/integration/test_double_return_value_are_unique.gd` |
 | 9 | `test/integration/test_everything_together.gd` |
 | 9 | `test/unit/test_method_maker.gd` |
+| 8 | `test/unit/test_optparse.gd` |
 | 7 | `test/unit/test_nothing.gd` |
 | 6 | `test/unit/test_bugs/test_i288_wait_times.gd` |
 | 6 | `test/unit/test_config_validator.gd` |
@@ -79,7 +84,9 @@ Migrator: 59 files (27 clean, 32 with follow-ups), 134 blocked patterns, 122 man
 | 1 | `test/integration/test_gut_and_error_tracker.gd` |
 | 1 | `test/integration/test_version_configuration.gd` |
 | 1 | `test/unit/test_bugs/test_i436.gd` |
-| 1 | `test/unit/test_bugs/test_i805_autoload_clash.gd` |
+| 1 | `test/unit/test_command_line_auto_load.gd` |
+| 1 | `test/unit/test_gut_runner.gd` |
+| 1 | `test/unit/test_gut_user_preferences.gd` |
 
 ### Why tests are flagged or not convertible
 
@@ -101,18 +108,18 @@ Migrator: 59 files (27 clean, 32 with follow-ups), 134 blocked patterns, 122 man
 
 ## gdUnit4 `v6.2.3`: migrated suite vs original
 
-gdtest 0.2.17, generated 2026-12-02 20:26 UTC. Each test gdUnit4 ran on its own suite, after `gdtest migrate gdunit4` and a run with gdtest.
+gdtest 0.2.17, generated 2026-12-02 21:41 UTC. Each test gdUnit4 ran on its own suite, after `gdtest migrate gdunit4` and a run with gdtest.
 
 | Bucket | Tests | Meaning |
 | --- | ---: | --- |
-| Migrated and pass | 256 | no migrator warning, passes in gdtest |
-| **Behaviour regressions** | 520 | no migrator warning, passes in gdUnit4, fails or does not run in gdtest |
+| Migrated and pass | 284 | no migrator warning, passes in gdtest |
+| **Behaviour regressions** | 491 | no migrator warning, passes in gdUnit4, fails or does not run in gdtest |
 | Flagged | 147 | migrator asked for a manual follow-up (0 pass anyway) |
 | Not convertible | 356 | blocked pattern, or file not migrated |
-| Not passing in gdUnit4 | 30 | failed, skipped or pending upstream: not compared |
+| Not passing in gdUnit4 | 31 | failed, skipped or pending upstream: not compared |
 | Total | 1309 | |
 
-Of the tests migrated without a warning, 33.0% behave the same.
+Of the tests migrated without a warning, 36.6% behave the same.
 
 Migrator: 148 files (90 clean, 58 with follow-ups), 696 blocked patterns, 269 manual follow-ups.
 
@@ -120,46 +127,46 @@ Migrator: 148 files (90 clean, 58 with follow-ups), 696 blocked patterns, 269 ma
 
 | Tests | Reason |
 | ---: | --- |
+| 204 | parse error: Function "assert_failure()" not found in base self. |
 | 74 | parse error: Function "assert_result()" not found in base self. |
-| 68 | parse error: Function "assert_failure()" not found in base self. |
-| 45 | parse error: Cannot pass a value of type "null" as "Array". |
-| 44 | parse error: Function "add_child()" not found in base self. |
-| 30 | parse error: Function "assert_vector()" not found in base self. |
-| 29 | parse error: Cannot pass a value of type "null" as "String". |
-| 28 | parse error: Function "create_temp_file()" not found in base self. |
-| 21 | parse error: Invalid argument for "new()" function: argument N should be "Node" but is "<path> |
-| 20 | parse error: Invalid argument for "get_parameters()" function: argument N should be "Node" but is "<path> |
-| 19 | parse error: Cannot pass a value of type "null" as "float". |
-| 19 | parse error: Cannot pass a value of type "null" as "int". |
+| 30 | parse error: Function "assert_error()" not found in base self. |
+| 28 | parse error: Function "clean_temp_dir()" not found in base self. |
+| 19 | parse error: Function "assert_failure_await()" not found in base self. |
 | 18 | parse error: Function "tuple()" not found in base self. |
-| 13 | parse error: Function "any_bool()" not found in base self. |
+| 13 | parse error: Function "any_vectorNi()" not found in base self. |
 | 11 | parse error: Invalid argument for "mock()" function: argument N should be "GDScript" but is "GDScriptNativeClass". |
-| 10 | parse error: Function "assert_error()" not found in base self. |
-| 7 | parse error: Invalid argument for "create()" function: argument N should be "Node" but is "<path> |
+| 9 | parse error: Function "await_idle_frame()" not found in base self. |
+| 9 | parse error: Function "resource_as_string()" not found in base self. |
+| 7 | parse error: Function "await_signal_on()" not found in base self. |
 | 6 | parse error: Function "assert_func()" not found in base self. |
 | 5 | parse error: Function "discard_error_interupted_by_timeout()" not found in base self. |
-| 5 | error: timed out after Nms, the limit for a test (--timeout) |
-| 4 | parse error: Function "await_signal_on()" not found in base self. |
-| 4 | parse error: Function "get_children()" not found in base self. |
-| 4 | parse error: Function "any_class()" not found in base self. |
+| 4 | error: `test_split_argumensN` takes N argument(s) and has no `get_test_split_argumensN_cases` to provide them |
 | 3 | expected Object(Resource,"resource_local_to_scene":false,"resource_name":"","script":Resource("uid://bnNqdbNjeNvss", "<path> "<path> ,"_resource_path":"","_suit |
 | 3 | expected Object(Resource,"resource_local_to_scene":false,"resource_name":"","script":Resource("uid://cNdyNbNqNeNho", "<path> message","_current_value":null,"_er |
-| 3 | parse error: Function "any()" not found in base self. |
 | 2 | expected Object(Resource,"resource_local_to_scene":false,"resource_name":"","script":Resource("uid://bnNqdbNjeNvss", "<path> "<path> ,"_resource_path":"path","_ |
+| 2 | error: script error: Invalid call to function 'contains_exactly' in base 'RefCounted (GdUnitNChain)'. Expected N argument(s). (<path> in test_get_parameters_fro |
+| 2 | expected N < N at <path>   N \| assert_int(elapsed_time/ITERATIONS).is_less(N) |
 | 2 | expected Array[Resource("uid://detmbNmbkklb", "<path> "<path> ]) == [Object(RefCounted,"script":Resource("uid://detmbNmbkklb", "<path> ] (order matters) at <pat |
 | 2 | error: script error: Invalid type in function 'contains_keys' in base 'RefCounted (GdUnitNChain)'. Cannot convert argument N from int to Array. (<path> in test_ |
 | 2 | expected Object(RefCounted,"script":Resource("uid://wlkNukiNxlN", "<path> "<path> "<path> , Object(RefCounted,"script":Resource("uid://guwdqyvNgawk", "<path> ,  |
 | 2 | parse error: Invalid argument for "spy()" function: argument N should be "Object" but is "String". |
 | 2 | expected [Object(RefCounted,"script":Resource("uid://dogkmrebupjfs", "<path> , Object(RefCounted,"script":Resource("uid://dogkmrebupjfs", "<path> , Object(RefCo |
-| 1 | error: script error: Invalid type in function 'assert_str' in base 'RefCounted (CallBackValueProviderTest.gd)'. Cannot convert argument N from Nil to String. (< |
+| 1 | error: `test_as_string` takes N argument(s) and has no `get_test_as_string_cases` to provide them |
+| 1 | error: `test_filter_value` takes N argument(s) and has no `get_test_filter_value_cases` to provide them |
+| 1 | error: `test_is_array_type` takes N argument(s) and has no `get_test_is_array_type_cases` to provide them |
 | 1 | expected Object(RefCounted,"script":Resource("uid://dogkmrebupjfs", "<path>  == Object(RefCounted,"script":Resource("uid://dogkmrebupjfs", "<path>  at <path>    |
 | 1 | expected Object(RefCounted,"script":Resource("uid://cdnuNgvrpNng", "<path> "info": "test", "meta": N })  == Object(RefCounted,"script":Resource("uid://cdnuNgvrp |
 | 1 | expected N == N at <path>   N \| assert_int(_instance_called).is_equal(N) |
 | 1 | expected Object(RefCounted,"script":Resource("uid://guwdqyvNgawk", "<path>  == Object(RefCounted,"script":Resource("uid://guwdqyvNgawk", "<path>  at <path>   N  |
+| 1 | error: `test_parameterized_dynamic` takes N argument(s) and has no `get_test_parameterized_dynamic_cases` to provide them |
+| 1 | error: `test_parameterized_static` takes N argument(s) and has no `get_test_parameterized_static_cases` to provide them |
+| 1 | error: `test_parameterized_static_external` takes N argument(s) and has no `get_test_parameterized_static_external_cases` to provide them |
 | 1 | expected Object(Resource,"resource_local_to_scene":false,"resource_name":"","script":Resource("uid://cNdyNbNqNeNho", "<path> is a error","_current_value":null," |
-| 1 | error: script error: Invalid type in function 'assert_object' in base 'RefCounted (GdBuiltinConstantsTest.gd)'. Cannot convert argument N from VectorN to Object |
+| 1 | error: `test_project_settings_auto_save_is_passed_to_the_sub_contexts` takes N argument(s) and has no `get_test_project_settings_auto_save_is_passed_to_the_sub_ |
+| 1 | error: script error: Invalid call to function 'contains_exactly' in base 'RefCounted (GdUnitNChain)'. Expected N argument(s). (<path> in test_get_parameters_dyn |
+| 1 | error: script error: Invalid call. Nonexistent function 'is_valid' in base 'RefCounted (GdUnitNChain)'. (<path> in test_get_parameters_typed_static_created) |
+| 1 | error: script error: Invalid call. Nonexistent function 'is_valid' in base 'RefCounted (GdUnitNChain)'. (<path> in test_get_parameters_untyped) (stderr: SCRIPT  |
 | 1 | error: script error: Trying to return a value of type "RefCounted (GdUnitNChain)" from a function whose return type is "GdUnitStringAssert". (<path> in assert_i |
-| 1 | error: script error: Invalid type in function 'contains_exactly' in base 'RefCounted (GdUnitNChain)'. Cannot convert argument N from String to Array. (<path> in |
 
 ### Regressions by file
 
@@ -175,7 +182,6 @@ Migrator: 148 files (90 clean, 58 with follow-ups), 696 blocked patterns, 269 ma
 | 19 | `addons/gdUnit4/test/asserts/GdUnitFloatAssertImplTest.gd` |
 | 19 | `addons/gdUnit4/test/asserts/GdUnitIntAssertImplTest.gd` |
 | 19 | `addons/gdUnit4/test/asserts/GdUnitSignalAssertImplTest.gd` |
-| 15 | `addons/gdUnit4/test/core/parameters/GdCallableParameterSetResolverTest.gd` |
 | 13 | `addons/gdUnit4/test/core/GdUnitSettingsTest.gd` |
 | 13 | `addons/gdUnit4/test/matchers/AnyBuildInTypeArgumentMatcherTest.gd` |
 | 12 | `addons/gdUnit4/test/asserts/GdUnitObjectAssertImplTest.gd` |
@@ -186,25 +192,26 @@ Migrator: 148 files (90 clean, 58 with follow-ups), 696 blocked patterns, 269 ma
 | 10 | `addons/gdUnit4/test/core/execution/GdUnitProjectSettingsAutoSaveTest.gd` |
 | 9 | `addons/gdUnit4/test/asserts/GdUnitResultAssertImplTest.gd` |
 | 9 | `addons/gdUnit4/test/core/hooks/GdUnitTestSessionHookServiceTest.gd` |
+| 9 | `addons/gdUnit4/test/core/parameters/GdCallableParameterSetResolverTest.gd` |
 | 9 | `addons/gdUnit4/test/ui/parts/GdUnitReportPanelTest.gd` |
 | 9 | `addons/gdUnit4/test/update/GdMarkDownReaderTest.gd` |
 | 8 | `addons/gdUnit4/test/asserts/GdUnitAssertImplTest.gd` |
 | 8 | `addons/gdUnit4/test/asserts/GdUnitBoolAssertImplTest.gd` |
-| 7 | `addons/gdUnit4/test/core/parameters/GdParameterSetResolverFactoryTest.gd` |
 | 6 | `addons/gdUnit4/test/asserts/GdUnitFuncAssertImplTest.gd` |
 | 6 | `addons/gdUnit4/test/asserts/GdUnitGodotErrorAssertImplTest.gd` |
 | 6 | `addons/gdUnit4/test/core/GdUnitRunnerConfigTest.gd` |
-| 6 | `addons/gdUnit4/test/core/discovery/resources/DiscoverExampleTestSuite.gd` |
 | 6 | `addons/gdUnit4/test/core/event/GdUnitTestEventSerdeTest.gd` |
-| 6 | `addons/gdUnit4/test/core/parameters/GdPropertyParameterSetResolverTest.gd` |
 | 5 | `addons/gdUnit4/test/GdUnitTestCaseTimeoutTest.gd` |
 | 5 | `addons/gdUnit4/test/cmd/CmdArgumentParserTest.gd` |
 | 5 | `addons/gdUnit4/test/core/parse/GdFunctionDescriptorTest.gd` |
 | 4 | `addons/gdUnit4/test/GdUnitAwaiterTest.gd` |
-| 4 | `addons/gdUnit4/test/GdUnitScanTestSuiteTest.gd` |
 | 4 | `addons/gdUnit4/test/asserts/GdUnitVariantAssertThatTest.gd` |
-| 4 | `addons/gdUnit4/test/matchers/AnyClazzArgumentMatcherTest.gd` |
+| 4 | `addons/gdUnit4/test/core/parameters/GdPropertyParameterSetResolverTest.gd` |
 | 3 | `addons/gdUnit4/test/core/GdArrayToolsTest.gd` |
+| 3 | `addons/gdUnit4/test/core/GdUnitSignalAwaiterTest.gd` |
+| 3 | `addons/gdUnit4/test/core/discovery/GdUnitTestDiscovererTest.gd` |
+| 3 | `addons/gdUnit4/test/core/discovery/resources/DiscoverExampleTestSuite.gd` |
+| 3 | `addons/gdUnit4/test/core/report/GdUnitReportTest.gd` |
 
 ### Why tests are flagged or not convertible
 
