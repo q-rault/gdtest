@@ -146,6 +146,8 @@ def read_gdtest_junit(path: Path, migrated_prefix: str) -> dict[str, tuple[str, 
         cls = case.get("classname", "").removeprefix("res://")
         cls = original_path(cls, migrated_prefix)
         inner, _, name = case.get("name", "").rpartition("/")
+        # `gdtest migrate gut` renames GUT's inner `TestX` classes to `describe_TestX`.
+        inner = inner.removeprefix("describe_")
         key = f"{cls}::{inner + '.' if inner else ''}{_func(name)}"
         _merge(out, key, *_outcome(case))
     return out
