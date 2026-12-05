@@ -1,9 +1,10 @@
 # Benchmarks
 
-Four tools live here:
+The tools here:
 
 - `bench.sh` + `report.py`: time gdtest, GUT and gdUnit4 on the same tests.
 - `api_coverage.py`: measure how much of GUT's and gdUnit4's public API the migration (`gdtest migrate`) handles.
+- `docs_api_sync.py`: check the API tables of the migration guides against that measure.
 - `migration_e2e.py`: migrate GUT's and gdUnit4's own test suites and check the migrated tests give the same results.
 - `migration_corpus.py`: migrate game tests written GUT- and gdUnit4-style (`migration_corpus/`) and check each behaves as expected.
 - `eval_gut_game.sh` / `eval_gdunit4_game.sh` + `templates/`: collect evidence before migrating a real project.
@@ -141,6 +142,22 @@ A weekly run is cheap (about a minute) and catches upstream releases within days
 
 Refresh the baseline after you've reviewed a change: `just api-coverage-baseline`. The baseline's git history then records how coverage has changed over time.
 
+## Migration guides' API tables: `docs_api_sync.py`
+
+`docs/migrate-from-gut.mdx` and `docs/migrate-from-gdunit4.mdx` map upstream calls to gdtest by hand. `docs_api_sync.py` runs `api_coverage.py`'s measure and reads each table row (the upstream call in the first column, status words such as Direct, Partial, Workaround, Gap or none, and the gdtest calls in the gdtest columns). It reports:
+
+- **missing**: an upstream function that does not migrate unchanged (rewritten, flagged or a silent gap) with no row. Functions that work under the same name need none.
+- **stale**: a row for a function the upstream sources no longer have.
+- **says-works** / **says-gap**: a row whose status contradicts the measure.
+- **no-gdtest**: a gdtest function named in a row that `addons/gdtest` does not have.
+
+```sh
+just docs-api-sync                                                    # latest releases
+python3 benchmarks/docs_api_sync.py --fetch --gut-ref v9.7.1 --gdunit4-ref v6.2.3
+```
+
+The `upstream-api-coverage` workflow runs it weekly against the latest releases, so a release that adds API shows up as missing rows, and on PRs that touch the guides, the migrators or the addon against the versions in `coverage/baseline.json`. The check is by name: a row about one form of a call (`double(X).new()`) is marked Partial, and probe limits that make a supported form look flagged are listed in `KNOWN_PROBE_LIMITS`.
+
 ## Migration behaviour: `migration_e2e.py`
 
 `api_coverage.py` checks names. This checks behaviour: *does a migrated suite give the same results as the original?* It uses GUT's and gdUnit4's own test suites at their latest release tag, and the suites of projects that use them, pinned to a commit in the workflow's matrix: Dimensionfall (a game) and Friendslop-Template for GUT, beehave and godot-health-hitbox-hurtbox for gdUnit4. Each has its own entry in the baseline and its own results file, named after it.
@@ -201,7 +218,7 @@ python3 benchmarks/migration_corpus.py --framework gut --work /tmp/corpus       
 python3 benchmarks/migration_corpus.py --write-known-gaps                           # record the current state
 ```
 
-`--original gut=<addons/gut>` or `--original gdunit4=<addons/gdUnit4>` runs the corpus with the real framework instead, to check the tests themselves are right. CI runs the migrated check on every PR on Linux, Windows and macOS; the monthly e2e job runs `--original` against each framework's latest release.
+`--original gut=<addons/gut>` or `--original gdunit4=<addons/gdUnit4>` runs the corpus with the real framework instead, to check the tests themselves are right. `--installed` (same argument) runs the migrated check with the real framework still in `addons/`, as in a project that migrates step by step: it catches a gdtest class whose name clashes with one of the framework's global classes. CI runs the migrated check on every PR on Linux, Windows and macOS; the e2e job runs `--original` and `--installed` against each framework's latest release.
 
 ## Transpiler
 

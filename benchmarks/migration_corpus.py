@@ -21,12 +21,17 @@ migration_corpus/known_gaps.json; a listed test that now behaves as expected als
 fails the check, so the list does not go stale.
 
 --original runs the same tests with the real framework instead, to check that
-the corpus itself is right (every test passes there, every must_fail test fails):
+the corpus itself is right (every test passes there, every must_fail test fails).
+--installed keeps the real framework in addons/ while the migrated tests run, as
+in a project that migrates step by step: gdtest's classes must not clash with
+the framework's global class names.
+
 
     python3 benchmarks/migration_corpus.py                       # both frameworks
     python3 benchmarks/migration_corpus.py --framework gut
     python3 benchmarks/migration_corpus.py --original gut=/up/gut-v9.7.1/addons/gut \\
         --original gdunit4=/up/gdunit4-v6.2.3/addons/gdUnit4
+    python3 benchmarks/migration_corpus.py --installed gdunit4=/up/gdunit4-v6.2.3/addons/gdUnit4
 
 Exit codes: 0 every test as expected, 1 setup error, 2 mismatches.
 """
@@ -82,9 +87,19 @@ def copy_corpus(work: Path) -> None:
     shutil.copytree(CORPUS, work, ignore=shutil.ignore_patterns(".godot", MIGRATED, "known_gaps.json"))
 
 
-def migrated_outcomes(framework: str, work: Path, args) -> tuple[dict, dict, Path]:
-    """Migrate the corpus, run it with gdtest; outcomes and migrator issues per test."""
+def copy_addon(framework: str, addon: Path, work: Path) -> None:
+    # gdUnit4 ships its own test suite inside the addon: not needed to run ours.
+    skip_own_tests = lambda d, names: ["test"] if Path(d) == addon else []  # noqa: E731
+    shutil.copytree(addon, work / "addons" / ADDON_DIR[framework], ignore=skip_own_tests)
+
+
+def migrated_outcomes(framework: str, work: Path, args, installed: Path | None = None) -> tuple[dict, dict, Path]:
+    """Migrate the corpus, run it with gdtest; outcomes and migrator issues per test.
+
+    With `installed`, the original framework stays in addons/ during the run."""
     shutil.copytree(REPO / "addons" / "gdtest", work / "addons" / "gdtest")
+    if installed:
+        copy_addon(framework, installed, work)
     out = work / MIGRATED
     logs = work / "logs"
     logs.mkdir(exist_ok=True)
@@ -120,9 +135,7 @@ def migrated_outcomes(framework: str, work: Path, args) -> tuple[dict, dict, Pat
 def original_outcomes(framework: str, addon: Path, work: Path, args) -> tuple[dict, dict, Path]:
     """Run the corpus with the real framework."""
     (work / framework / ".gdignore").unlink()
-    # gdUnit4 ships its own test suite inside the addon: not needed to run ours.
-    skip_own_tests = lambda d, names: ["test"] if Path(d) == addon else []  # noqa: E731
-    shutil.copytree(addon, work / "addons" / ADDON_DIR[framework], ignore=skip_own_tests)
+    copy_addon(framework, addon, work)
     logs = work / "logs"
     logs.mkdir(exist_ok=True)
     run([args.godot_exe, "--headless", "--path", work, "--import"], logs / "import.txt")
@@ -167,7 +180,9 @@ def reason(row: dict) -> str:
 def render(framework: str, mode: str, rows: list[dict]) -> str:
     name = FRAMEWORKS[framework]
     counts = {s: sum(1 for r in rows if r["status"] == s) for s in ("ok", "known gap", "unexpected", "known gap fixed")}
-    what = f"run by {name} itself" if mode == "original" else f"after `gdtest migrate {framework}`, run by gdtest"
+    what = {"original": f"run by {name} itself",
+            "migrated": f"after `gdtest migrate {framework}`, run by gdtest",
+            "installed": f"after `gdtest migrate {framework}`, run by gdtest with {name} still installed"}[mode]
     out = [f"### Migration corpus, {name} tests {what}", "",
            f"{len(rows)} tests: {counts['ok']} as expected, {counts['known gap']} known gaps, "
            f"**{counts['unexpected']} unexpected**, {counts['known gap fixed']} known gaps now fixed.", ""]
@@ -193,19 +208,28 @@ def main() -> None:
     ap.add_argument("--jobs", type=int, default=4)
     ap.add_argument("--original", action="append", default=[], metavar="FRAMEWORK=ADDON_DIR",
                     help="run the corpus with the real framework, from its addon folder, instead of migrating it")
+    ap.add_argument("--installed", action="append", default=[], metavar="FRAMEWORK=ADDON_DIR",
+                    help="migrate and run with gdtest, keeping the real framework installed in addons/")
     ap.add_argument("--work", type=Path, help="work directory (default: a temporary one, removed afterwards)")
     ap.add_argument("--markdown", type=Path, help="also write the report here")
     ap.add_argument("--write-known-gaps", action="store_true",
                     help="record every test that does not behave as expected in known_gaps.json")
     args = ap.parse_args()
 
-    originals = {}
-    for item in args.original:
-        fw, _, path = item.partition("=")
-        if fw not in FRAMEWORKS or not Path(path, "plugin.cfg").is_file():
-            sys.exit(f"migration_corpus: --original wants gut=<addons/gut> or gdunit4=<addons/gdUnit4>, got {item}")
-        originals[fw] = Path(path)
-    frameworks = list(originals) or args.framework or list(FRAMEWORKS)
+    def addons(items: list[str], flag: str) -> dict[str, Path]:
+        out = {}
+        for item in items:
+            fw, _, path = item.partition("=")
+            if fw not in FRAMEWORKS or not Path(path, "plugin.cfg").is_file():
+                sys.exit(f"migration_corpus: {flag} wants gut=<addons/gut> or gdunit4=<addons/gdUnit4>, got {item}")
+            out[fw] = Path(path).resolve()
+        return out
+
+    originals = addons(args.original, "--original")
+    installed = addons(args.installed, "--installed")
+    if originals and installed:
+        sys.exit("migration_corpus: pass --original or --installed, not both")
+    frameworks = list(originals) or list(installed) or args.framework or list(FRAMEWORKS)
     known = json.loads((CORPUS / "known_gaps.json").read_text(encoding="utf-8"))
     if not originals and shutil.which(str(args.gdtest_bin)) is None and not args.gdtest_bin.is_file():
         sys.exit(f"migration_corpus: missing {args.gdtest_bin}: run cargo build --release or pass --gdtest-bin")
@@ -221,14 +245,15 @@ def main() -> None:
                 outcomes, issues, logs = original_outcomes(fw, originals[fw], work, args)
                 rows = check(fw, outcomes, issues, {})
             else:
-                outcomes, issues, logs = migrated_outcomes(fw, work, args)
+                outcomes, issues, logs = migrated_outcomes(fw, work, args, installed.get(fw))
                 rows = check(fw, outcomes, issues, known.get(fw, {}))
             if not outcomes:
                 sys.exit(f"migration_corpus: no test results for {fw}; logs in {logs}")
             if args.write_known_gaps and fw not in originals:
                 gaps[fw] = {r["test"]: reason(r) for r in rows if r["status"] in ("unexpected", "known gap")}
                 rows = check(fw, outcomes, issues, gaps[fw])
-            report.append(render(fw, "original" if fw in originals else "migrated", rows))
+            mode = "original" if fw in originals else "installed" if fw in installed else "migrated"
+            report.append(render(fw, mode, rows))
             if any(r["status"] in ("unexpected", "known gap fixed") for r in rows):
                 status = 2
                 if not args.work:

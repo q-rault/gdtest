@@ -4,6 +4,8 @@ use anyhow::{Context, Result};
 use regex::Regex;
 use serde::Serialize;
 
+use crate::framework_api;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum GutMigrationStatus {
@@ -96,6 +98,7 @@ pub fn migrate_gut_source(source: &[u8], _res_path: &str) -> GutMigrationOutput 
         );
         rewrite_constructor_chain(line, line_no, "double", "mock", &mut rewritten);
         rewrite_stub_to_return(line, line_no, &mut rewritten);
+        rewrite_call_name(line, line_no, "fail_test", "fail", &mut rewritten);
         rewrite_call_name(
             line,
             line_no,
@@ -242,6 +245,35 @@ pub fn migrate_gut_source(source: &[u8], _res_path: &str) -> GutMigrationOutput 
     }
 
     rename_inner_test_classes(&mut lines, &mut rewritten);
+
+    // What the file still takes from GUT: without it, the migrated file would
+    // not load, or its tests would fail, with no warning from the migrator.
+    for found in framework_api::find_framework_uses(
+        &lines,
+        framework_api::GUT_ONLY_CALLS,
+        framework_api::GUT_ONLY_NAMES,
+        None,
+    ) {
+        manual_followups.push(GutMigrationIssue {
+            line: found.line,
+            pattern: found.what.clone(),
+            message: format!(
+                "`{}` comes from GUT and gdtest has no equivalent: replace it, or the file will not run.",
+                found.what
+            ),
+        });
+    }
+    for found in framework_api::foreign_test_class_bases(&lines) {
+        manual_followups.push(GutMigrationIssue {
+            line: found.line,
+            pattern: format!("extends {}", found.what),
+            message: format!(
+                "This test class extends `{}`, not GutTest: migrate that base class too, \
+                 or its tests will not run as before.",
+                found.what
+            ),
+        });
+    }
 
     dedup_issues(&mut blocked);
     dedup_issues(&mut manual_followups);
@@ -829,6 +861,8 @@ func test_helpers():
     var d = add_child_autoqfree(Node.new(), true)
     await wait_seconds(0.5, "settle")
     pass_test("nothing to check")
+    if a == null:
+        fail_test("no node")
     await wait_for_signal(a.ready, 1.0)
     await wait_until(func(): return a.ok, 1.5, "ready")
     await wait_while(is_busy, 2, 0.1, "idle")
@@ -836,6 +870,7 @@ func test_helpers():
         let out = migrate_gut_source(src, "res://test/test_helpers.gd");
         let text = String::from_utf8(out.source).unwrap();
         assert!(text.contains("var a = autoref(Node.new())"));
+        assert!(text.contains("fail(\"no node\")"));
         assert!(text.contains("var b = autoref(Node2D.new())"));
         assert!(text.contains("var c = add_child_autofree(Node.new())"));
         assert!(text.contains("var d = add_child_autoqfree(Node.new(), true)"));

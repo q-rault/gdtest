@@ -4,6 +4,8 @@ use anyhow::{Context, Result};
 use regex::Regex;
 use serde::Serialize;
 
+use crate::framework_api;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum GdUnit4MigrationStatus {
@@ -238,6 +240,24 @@ pub fn migrate_gdunit4_source(source: &[u8], _res_path: &str) -> GdUnit4Migratio
                 message: "Extractor helpers are not auto-migrated in v1.".to_string(),
             });
         }
+    }
+
+    // What the file still takes from gdUnit4: without it, the migrated file
+    // would not load, or its tests would fail, with no warning from the migrator.
+    for found in framework_api::find_framework_uses(
+        &lines,
+        framework_api::GDUNIT4_ONLY_CALLS,
+        framework_api::GDUNIT4_ONLY_NAMES,
+        Some("GdUnit"),
+    ) {
+        manual_followups.push(GdUnit4MigrationIssue {
+            line: found.line,
+            pattern: found.what.clone(),
+            message: format!(
+                "`{}` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run.",
+                found.what
+            ),
+        });
     }
 
     // Parameterised tests can span several lines: rewrite them on the whole text.

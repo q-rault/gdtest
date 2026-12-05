@@ -28,3 +28,7 @@ vscode-gdtest/out/
 
 # Local agent notes
 .ai/
+
+# Python
+__pycache__/
+*.pyc

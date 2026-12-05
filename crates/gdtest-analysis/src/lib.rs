@@ -25,6 +25,7 @@ pub const DEFAULT_PATTERNS: &[&str] = &["test/**/*.gd", "**/*.test.gd"];
 
 pub mod coverage;
 pub mod deps;
+pub mod framework_api;
 pub mod gdunit4_migrate;
 pub mod gut_migrate;
 pub mod mutate;

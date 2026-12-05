@@ -66,10 +66,10 @@ func assert_vector(value: Variant) -> Object:
 # Signal asserter, gdUnit4 style: `await assert_signal(obj).wait_until(ms).is_emitted("sig", args...)`.
 # It sees emissions recorded since monitor_signals(obj), then waits for one up
 # to the timeout (2 s by default). This differs from GdTest.assert_signal(node, sig, timeout_ms).
-func assert_signal(instance: Object) -> GdUnitSignalAssert:
+func assert_signal(instance: Object) -> CompatSignalAssert:
 	if not _monitored.has(instance.get_instance_id()):
 		monitor_signals(instance)
-	return GdUnitSignalAssert.new(instance, _monitored[instance.get_instance_id()])
+	return CompatSignalAssert.new(instance, _monitored[instance.get_instance_id()])
 
 # instance id -> {signal name: [args of each emission]}
 var _monitored := {}
@@ -84,7 +84,7 @@ func monitor_signals(source: Object, _auto_free := true) -> Object:
 		source.connect(sig_name, func(...args: Array) -> void: record[sig_name].append(args))
 	return source
 
-class GdUnitSignalAssert:
+class CompatSignalAssert:
 	extends RefCounted
 	var _source: Object
 	var _record: Dictionary
@@ -94,22 +94,22 @@ class GdUnitSignalAssert:
 		_source = source
 		_record = record
 
-	func wait_until(timeout_ms := 2000) -> GdUnitSignalAssert:
+	func wait_until(timeout_ms := 2000) -> CompatSignalAssert:
 		_timeout_ms = timeout_ms
 		return self
 
-	func is_signal_exists(signal_name: String) -> GdUnitSignalAssert:
+	func is_signal_exists(signal_name: String) -> CompatSignalAssert:
 		Gdt.expect(_source.has_signal(signal_name), "expected %s to have signal '%s'" % [_source, signal_name])
 		return self
 
-	func is_emitted(signal_name: String, ...args: Array) -> GdUnitSignalAssert:
+	func is_emitted(signal_name: String, ...args: Array) -> CompatSignalAssert:
 		var deadline := Time.get_ticks_msec() + _timeout_ms
 		while not _seen(signal_name, args) and Time.get_ticks_msec() < deadline:
 			await (Engine.get_main_loop() as SceneTree).process_frame
 		Gdt.expect(_seen(signal_name, args), "expected signal '%s'%s to be emitted within %d ms" % [signal_name, _args_text(args), _timeout_ms])
 		return self
 
-	func is_not_emitted(signal_name: String, ...args: Array) -> GdUnitSignalAssert:
+	func is_not_emitted(signal_name: String, ...args: Array) -> CompatSignalAssert:
 		var deadline := Time.get_ticks_msec() + _timeout_ms
 		while not _seen(signal_name, args) and Time.get_ticks_msec() < deadline:
 			await (Engine.get_main_loop() as SceneTree).process_frame
@@ -213,11 +213,11 @@ func create_temp_file(relative_path: String, file_name: String, mode: int = File
 # gdUnit4's runner: a scene path or a PackedScene, `runner.scene()`, invoke(),
 # get/set_property(), `await runner.simulate_frames(n)`, await_signal(). Input
 # simulation goes to gdtest's SceneRunner under the names the migrator uses.
-func scene_runner(scene: Variant, _verbose := false) -> GdUnitSceneRunner:
+func scene_runner(scene: Variant, _verbose := false) -> CompatSceneRunner:
 	var packed: PackedScene = load(scene) if scene is String else scene
-	return GdUnitSceneRunner.new(SceneRunner.new(instantiate_scene(packed)))
+	return CompatSceneRunner.new(SceneRunner.new(instantiate_scene(packed)))
 
-class GdUnitSceneRunner:
+class CompatSceneRunner:
 	extends RefCounted
 	var _runner: SceneRunner
 
@@ -243,7 +243,7 @@ class GdUnitSceneRunner:
 		return _runner.scene.find_child(name, recursive, owned)
 
 	# Each frame runs a process and a physics step, as frames do in a game.
-	func simulate_frames(frames: int, _delta_milli: int = -1) -> GdUnitSceneRunner:
+	func simulate_frames(frames: int, _delta_milli: int = -1) -> CompatSceneRunner:
 		var tree := Engine.get_main_loop() as SceneTree
 		for _i in frames:
 			await tree.process_frame
@@ -377,10 +377,10 @@ func assert_called_with(mock_obj: Object, method_name: String, args: Array, msg:
 
 # gdUnit4 mocks: `do_return(v).on(mock).method(args)` stubs that call (matchers
 # allowed); `verify(mock, n).method(args)` checks it was made n times.
-func do_return(value: Variant) -> GdUnitStubber:
-	return GdUnitStubber.new(value)
+func do_return(value: Variant) -> CompatStubber:
+	return CompatStubber.new(value)
 
-class GdUnitStubber:
+class CompatStubber:
 	extends RefCounted
 	var _value: Variant
 

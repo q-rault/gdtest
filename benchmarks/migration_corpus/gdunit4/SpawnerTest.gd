@@ -11,6 +11,8 @@ func before_test() -> void:
 
 
 func test_spawns_after_start() -> void:
+	# One at most: at 20 ms a second spawn can land before the await resumes.
+	spawner.max_alive = 1
 	spawner.start()
 	await await_signal_on(spawner, "spawned", [], 1000)
 	assert_int(spawner.alive()).is_equal(1)

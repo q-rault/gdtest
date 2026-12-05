@@ -169,7 +169,11 @@ def gdtest_surfaces() -> dict[str, set[str]]:
     worker = (ADDON / "gdtest_worker.gd").read_text(encoding="utf-8")
     return {
         "GdTest": gd_test,
-        "GdTestCompatGdUnit": names(ADDON / "gdunit4_compat.gd"),
+        # GdTestCompatGdUnit is a Node, like GdUnitTestSuite: add_child() comes from Node.
+        "GdTestCompatGdUnit": names(ADDON / "gdunit4_compat.gd") | {"add_child"},
+        # What assert_signal(obj) and scene_runner(...) return in a migrated gdUnit4 suite.
+        "CompatSignalAssert": names(ADDON / "gdunit4_compat.gd", "CompatSignalAssert"),
+        "CompatSceneRunner": names(ADDON / "gdunit4_compat.gd", "CompatSceneRunner"),
         "Gdunit4Chain": names(ADDON / "gdunit4_chain.gd"),
         "GdtSignalAssert": names(gdt, "GdtSignalAssert"),
         "GdtFileAssert": names(gdt, "GdtFileAssert"),
@@ -194,7 +198,7 @@ class Surface:
 # Which gdtest object answers each gdUnit4 fluent asserter. The compat layer returns
 # the generic chain for every typed asserter except these two (see gdunit4_compat.gd).
 _GDUNIT4_ASSERT_RECEIVER = {
-    "GdUnitSignalAssert": "GdtSignalAssert",
+    "GdUnitSignalAssert": "CompatSignalAssert",
     "GdUnitFileAssert": "GdtFileAssert",
 }
 
@@ -219,7 +223,7 @@ def upstream_surfaces(gut_root: Path | None, gdunit4_root: Path | None) -> list[
             out.append(Surface("gdunit4", f.stem, f, "\tassert_that(null).{call}", receiver))
         runner = src / "GdUnitSceneRunner.gd"
         if runner.is_file():
-            out.append(Surface("gdunit4", "GdUnitSceneRunner", runner, "\trunner.{call}", "SceneRunner"))
+            out.append(Surface("gdunit4", "GdUnitSceneRunner", runner, "\trunner.{call}", "CompatSceneRunner"))
     for s in out:
         s.funcs = parse_funcs(s.source.read_text(encoding="utf-8", errors="replace"))
     return out

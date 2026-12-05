@@ -70,6 +70,12 @@ api-coverage-baseline:
     cargo build --release -q
     python3 benchmarks/api_coverage.py --fetch --json benchmarks/coverage/baseline.json --markdown benchmarks/coverage/baseline.md
 
+# Are the API tables of docs/migrate-from-gut.mdx and migrate-from-gdunit4.mdx in
+# step with GUT, gdUnit4 and gdtest? (latest release tags; --gut-ref/--gdunit4-ref to pin)
+docs-api-sync *ARGS:
+    cargo build --release -q
+    python3 benchmarks/docs_api_sync.py --fetch {{ ARGS }}
+
 # Package the Godot runtime addon + editor plugin as a zip.
 package-editor:
     #!/usr/bin/env bash
