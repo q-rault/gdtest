@@ -1,6 +1,6 @@
 # GUT / gdUnit4 API coverage of gdtest migration
 
-Generated 2026-12-02 21:43 UTC with gdtest 0.2.17.
+Generated 2026-12-04 20:52 UTC with gdtest 0.2.17.
 
 Upstream versions: gut `v9.7.1`, gdunit4 `v6.2.3`
 
@@ -8,10 +8,10 @@ Deprecated upstream functions are listed but left out of the percentages. "Works
 
 | Framework | Surface | Functions | Native | Rewritten | Hooks | Flagged | Gaps | Works | Reported |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| gut | **all** | 121 | 31 | 7 | 4 | 13 | 66 | 34.7% | 45.5% |
-| gut | GutTest | 121 | 31 | 7 | 4 | 13 | 66 | 34.7% | 45.5% |
-| gdunit4 | **all** | 315 | 156 | 2 | 4 | 43 | 110 | 51.4% | 65.1% |
-| gdunit4 | GdUnitTestSuite | 87 | 30 | 0 | 4 | 7 | 46 | 39.1% | 47.1% |
+| gut | **all** | 121 | 39 | 10 | 4 | 67 | 1 | 43.8% | 99.2% |
+| gut | GutTest | 121 | 39 | 10 | 4 | 67 | 1 | 43.8% | 99.2% |
+| gdunit4 | **all** | 315 | 173 | 2 | 4 | 80 | 56 | 56.8% | 82.2% |
+| gdunit4 | GdUnitTestSuite | 87 | 39 | 0 | 4 | 44 | 0 | 49.4% | 100.0% |
 | gdunit4 | GdUnitArrayAssert | 23 | 15 | 0 | 0 | 2 | 6 | 65.2% | 73.9% |
 | gdunit4 | GdUnitBoolAssert | 8 | 6 | 0 | 0 | 2 | 0 | 75.0% | 100.0% |
 | gdunit4 | GdUnitDictionaryAssert | 17 | 12 | 0 | 0 | 2 | 3 | 70.6% | 82.4% |
@@ -23,10 +23,10 @@ Deprecated upstream functions are listed but left out of the percentages. "Works
 | gdunit4 | GdUnitIntAssert | 19 | 17 | 0 | 0 | 2 | 0 | 89.5% | 100.0% |
 | gdunit4 | GdUnitObjectAssert | 13 | 8 | 0 | 0 | 2 | 3 | 61.5% | 76.9% |
 | gdunit4 | GdUnitResultAssert | 12 | 5 | 0 | 0 | 2 | 5 | 41.7% | 58.3% |
-| gdunit4 | GdUnitSignalAssert | 10 | 2 | 0 | 0 | 2 | 6 | 20.0% | 40.0% |
+| gdunit4 | GdUnitSignalAssert | 10 | 4 | 0 | 0 | 2 | 4 | 40.0% | 60.0% |
 | gdunit4 | GdUnitStringAssert | 17 | 15 | 0 | 0 | 2 | 0 | 88.2% | 100.0% |
 | gdunit4 | GdUnitVectorAssert | 13 | 10 | 0 | 0 | 2 | 1 | 76.9% | 92.3% |
-| gdunit4 | GdUnitSceneRunner | 36 | 4 | 2 | 0 | 8 | 22 | 16.7% | 38.9% |
+| gdunit4 | GdUnitSceneRunner | 36 | 10 | 2 | 0 | 8 | 16 | 33.3% | 55.6% |
 
 ## Gaps
 
@@ -67,147 +67,28 @@ Deprecated upstream functions are listed but left out of the percentages. "Works
 | gdunit4 | GdUnitResultAssert | `is_success` | no `is_success` on Gdunit4Chain; migration report does not mention it |
 | gdunit4 | GdUnitResultAssert | `is_value` | no `is_value` on Gdunit4Chain; migration report does not mention it |
 | gdunit4 | GdUnitResultAssert | `is_warning` | no `is_warning` on Gdunit4Chain; migration report does not mention it |
-| gdunit4 | GdUnitSceneRunner | `await_func` | no `await_func` on SceneRunner; migration report does not mention it |
-| gdunit4 | GdUnitSceneRunner | `await_func_on` | no `await_func_on` on SceneRunner; migration report does not mention it |
-| gdunit4 | GdUnitSceneRunner | `await_input_processed` | no `await_input_processed` on SceneRunner; migration report does not mention it |
-| gdunit4 | GdUnitSceneRunner | `await_signal` | no `await_signal` on SceneRunner; migration report does not mention it |
-| gdunit4 | GdUnitSceneRunner | `await_signal_on` | no `await_signal_on` on SceneRunner; migration report does not mention it |
-| gdunit4 | GdUnitSceneRunner | `find_child` | no `find_child` on SceneRunner; migration report does not mention it |
-| gdunit4 | GdUnitSceneRunner | `get_global_mouse_position` | no `get_global_mouse_position` on SceneRunner; migration report does not mention it |
-| gdunit4 | GdUnitSceneRunner | `get_mouse_position` | no `get_mouse_position` on SceneRunner; migration report does not mention it |
-| gdunit4 | GdUnitSceneRunner | `get_property` | no `get_property` on SceneRunner; migration report does not mention it |
-| gdunit4 | GdUnitSceneRunner | `get_screen_touch_drag_position` | no `get_screen_touch_drag_position` on SceneRunner; migration report does not mention it |
-| gdunit4 | GdUnitSceneRunner | `invoke` | no `invoke` on SceneRunner; migration report does not mention it |
-| gdunit4 | GdUnitSceneRunner | `move_window_to_background` | no `move_window_to_background` on SceneRunner; migration report does not mention it |
-| gdunit4 | GdUnitSceneRunner | `move_window_to_foreground` | no `move_window_to_foreground` on SceneRunner; migration report does not mention it |
-| gdunit4 | GdUnitSceneRunner | `scene` | no `scene` on SceneRunner; migration report does not mention it |
-| gdunit4 | GdUnitSceneRunner | `set_mouse_position` | no `set_mouse_position` on SceneRunner; migration report does not mention it |
-| gdunit4 | GdUnitSceneRunner | `set_property` | no `set_property` on SceneRunner; migration report does not mention it |
-| gdunit4 | GdUnitSceneRunner | `set_time_factor` | no `set_time_factor` on SceneRunner; migration report does not mention it |
-| gdunit4 | GdUnitSceneRunner | `simulate_action_press` | no `simulate_action_press` on SceneRunner; migration report does not mention it |
-| gdunit4 | GdUnitSceneRunner | `simulate_mouse_button_press` | no `simulate_mouse_button_press` on SceneRunner; migration report does not mention it |
-| gdunit4 | GdUnitSceneRunner | `simulate_mouse_move_absolute` | no `simulate_mouse_move_absolute` on SceneRunner; migration report does not mention it |
-| gdunit4 | GdUnitSceneRunner | `simulate_until_object_signal` | no `simulate_until_object_signal` on SceneRunner; migration report does not mention it |
-| gdunit4 | GdUnitSceneRunner | `simulate_until_signal` | no `simulate_until_signal` on SceneRunner; migration report does not mention it |
-| gdunit4 | GdUnitSignalAssert | `is_equal` | no `is_equal` on GdtSignalAssert; migration report does not mention it |
-| gdunit4 | GdUnitSignalAssert | `is_not_equal` | no `is_not_equal` on GdtSignalAssert; migration report does not mention it |
-| gdunit4 | GdUnitSignalAssert | `is_not_null` | no `is_not_null` on GdtSignalAssert; migration report does not mention it |
-| gdunit4 | GdUnitSignalAssert | `is_null` | no `is_null` on GdtSignalAssert; migration report does not mention it |
-| gdunit4 | GdUnitSignalAssert | `is_signal_exists` | no `is_signal_exists` on GdtSignalAssert; migration report does not mention it |
-| gdunit4 | GdUnitSignalAssert | `wait_until` | no `wait_until` on GdtSignalAssert; migration report does not mention it |
-| gdunit4 | GdUnitTestSuite | `ResourcePath` | no `ResourcePath` on GdTestCompatGdUnit; migration report does not mention it |
-| gdunit4 | GdUnitTestSuite | `add_child` | no `add_child` on GdTestCompatGdUnit; migration report does not mention it |
-| gdunit4 | GdUnitTestSuite | `any_aabb` | no `any_aabb` on GdTestCompatGdUnit; migration report does not mention it |
-| gdunit4 | GdUnitTestSuite | `any_basis` | no `any_basis` on GdTestCompatGdUnit; migration report does not mention it |
-| gdunit4 | GdUnitTestSuite | `any_node_path` | no `any_node_path` on GdTestCompatGdUnit; migration report does not mention it |
-| gdunit4 | GdUnitTestSuite | `any_packed_byte_array` | no `any_packed_byte_array` on GdTestCompatGdUnit; migration report does not mention it |
-| gdunit4 | GdUnitTestSuite | `any_packed_color_array` | no `any_packed_color_array` on GdTestCompatGdUnit; migration report does not mention it |
-| gdunit4 | GdUnitTestSuite | `any_packed_float32_array` | no `any_packed_float32_array` on GdTestCompatGdUnit; migration report does not mention it |
-| gdunit4 | GdUnitTestSuite | `any_packed_float64_array` | no `any_packed_float64_array` on GdTestCompatGdUnit; migration report does not mention it |
-| gdunit4 | GdUnitTestSuite | `any_packed_int32_array` | no `any_packed_int32_array` on GdTestCompatGdUnit; migration report does not mention it |
-| gdunit4 | GdUnitTestSuite | `any_packed_int64_array` | no `any_packed_int64_array` on GdTestCompatGdUnit; migration report does not mention it |
-| gdunit4 | GdUnitTestSuite | `any_packed_string_array` | no `any_packed_string_array` on GdTestCompatGdUnit; migration report does not mention it |
-| gdunit4 | GdUnitTestSuite | `any_packed_vector2_array` | no `any_packed_vector2_array` on GdTestCompatGdUnit; migration report does not mention it |
-| gdunit4 | GdUnitTestSuite | `any_packed_vector3_array` | no `any_packed_vector3_array` on GdTestCompatGdUnit; migration report does not mention it |
-| gdunit4 | GdUnitTestSuite | `any_plane` | no `any_plane` on GdTestCompatGdUnit; migration report does not mention it |
-| gdunit4 | GdUnitTestSuite | `any_quat` | no `any_quat` on GdTestCompatGdUnit; migration report does not mention it |
-| gdunit4 | GdUnitTestSuite | `any_rect2` | no `any_rect2` on GdTestCompatGdUnit; migration report does not mention it |
-| gdunit4 | GdUnitTestSuite | `any_rid` | no `any_rid` on GdTestCompatGdUnit; migration report does not mention it |
-| gdunit4 | GdUnitTestSuite | `any_transform_2d` | no `any_transform_2d` on GdTestCompatGdUnit; migration report does not mention it |
-| gdunit4 | GdUnitTestSuite | `any_transform_3d` | no `any_transform_3d` on GdTestCompatGdUnit; migration report does not mention it |
-| gdunit4 | GdUnitTestSuite | `any_vector2i` | no `any_vector2i` on GdTestCompatGdUnit; migration report does not mention it |
-| gdunit4 | GdUnitTestSuite | `any_vector3i` | no `any_vector3i` on GdTestCompatGdUnit; migration report does not mention it |
-| gdunit4 | GdUnitTestSuite | `any_vector4` | no `any_vector4` on GdTestCompatGdUnit; migration report does not mention it |
-| gdunit4 | GdUnitTestSuite | `any_vector4i` | no `any_vector4i` on GdTestCompatGdUnit; migration report does not mention it |
-| gdunit4 | GdUnitTestSuite | `assert_error` | no `assert_error` on GdTestCompatGdUnit; migration report does not mention it |
-| gdunit4 | GdUnitTestSuite | `assert_failure` | no `assert_failure` on GdTestCompatGdUnit; migration report does not mention it |
-| gdunit4 | GdUnitTestSuite | `assert_failure_await` | no `assert_failure_await` on GdTestCompatGdUnit; migration report does not mention it |
-| gdunit4 | GdUnitTestSuite | `assert_func` | no `assert_func` on GdTestCompatGdUnit; migration report does not mention it |
-| gdunit4 | GdUnitTestSuite | `assert_not_yet_implemented` | no `assert_not_yet_implemented` on GdTestCompatGdUnit; migration report does not mention it |
-| gdunit4 | GdUnitTestSuite | `assert_result` | no `assert_result` on GdTestCompatGdUnit; migration report does not mention it |
-| gdunit4 | GdUnitTestSuite | `await_idle_frame` | no `await_idle_frame` on GdTestCompatGdUnit; migration report does not mention it |
-| gdunit4 | GdUnitTestSuite | `await_millis` | no `await_millis` on GdTestCompatGdUnit; migration report does not mention it |
-| gdunit4 | GdUnitTestSuite | `await_signal_on` | no `await_signal_on` on GdTestCompatGdUnit; migration report does not mention it |
-| gdunit4 | GdUnitTestSuite | `collect_orphan_node_details` | no `collect_orphan_node_details` on GdTestCompatGdUnit; migration report does not mention it |
-| gdunit4 | GdUnitTestSuite | `discard_error_interupted_by_timeout` | no `discard_error_interupted_by_timeout` on GdTestCompatGdUnit; migration report does not mention it |
-| gdunit4 | GdUnitTestSuite | `do_return` | no `do_return` on GdTestCompatGdUnit; migration report does not mention it |
-| gdunit4 | GdUnitTestSuite | `error_as_string` | no `error_as_string` on GdTestCompatGdUnit; migration report does not mention it |
-| gdunit4 | GdUnitTestSuite | `extr` | no `extr` on GdTestCompatGdUnit; migration report does not mention it |
-| gdunit4 | GdUnitTestSuite | `is_failure` | no `is_failure` on GdTestCompatGdUnit; migration report does not mention it |
-| gdunit4 | GdUnitTestSuite | `resource_as_array` | no `resource_as_array` on GdTestCompatGdUnit; migration report does not mention it |
-| gdunit4 | GdUnitTestSuite | `resource_as_string` | no `resource_as_string` on GdTestCompatGdUnit; migration report does not mention it |
-| gdunit4 | GdUnitTestSuite | `resource_as_var` | no `resource_as_var` on GdTestCompatGdUnit; migration report does not mention it |
-| gdunit4 | GdUnitTestSuite | `restore_project_settings` | no `restore_project_settings` on GdTestCompatGdUnit; migration report does not mention it |
-| gdunit4 | GdUnitTestSuite | `set_active_test_case` | no `set_active_test_case` on GdTestCompatGdUnit; migration report does not mention it |
-| gdunit4 | GdUnitTestSuite | `snapshot_project_settings` | no `snapshot_project_settings` on GdTestCompatGdUnit; migration report does not mention it |
-| gdunit4 | GdUnitTestSuite | `verify_no_interactions` | no `verify_no_interactions` on GdTestCompatGdUnit; migration report does not mention it |
+| gdunit4 | GdUnitSceneRunner | `await_func` | no `await_func` on CompatSceneRunner; migration report does not mention it |
+| gdunit4 | GdUnitSceneRunner | `await_func_on` | no `await_func_on` on CompatSceneRunner; migration report does not mention it |
+| gdunit4 | GdUnitSceneRunner | `await_input_processed` | no `await_input_processed` on CompatSceneRunner; migration report does not mention it |
+| gdunit4 | GdUnitSceneRunner | `await_signal_on` | no `await_signal_on` on CompatSceneRunner; migration report does not mention it |
+| gdunit4 | GdUnitSceneRunner | `get_global_mouse_position` | no `get_global_mouse_position` on CompatSceneRunner; migration report does not mention it |
+| gdunit4 | GdUnitSceneRunner | `get_mouse_position` | no `get_mouse_position` on CompatSceneRunner; migration report does not mention it |
+| gdunit4 | GdUnitSceneRunner | `get_screen_touch_drag_position` | no `get_screen_touch_drag_position` on CompatSceneRunner; migration report does not mention it |
+| gdunit4 | GdUnitSceneRunner | `move_window_to_background` | no `move_window_to_background` on CompatSceneRunner; migration report does not mention it |
+| gdunit4 | GdUnitSceneRunner | `move_window_to_foreground` | no `move_window_to_foreground` on CompatSceneRunner; migration report does not mention it |
+| gdunit4 | GdUnitSceneRunner | `set_mouse_position` | no `set_mouse_position` on CompatSceneRunner; migration report does not mention it |
+| gdunit4 | GdUnitSceneRunner | `set_time_factor` | no `set_time_factor` on CompatSceneRunner; migration report does not mention it |
+| gdunit4 | GdUnitSceneRunner | `simulate_action_press` | no `simulate_action_press` on CompatSceneRunner; migration report does not mention it |
+| gdunit4 | GdUnitSceneRunner | `simulate_mouse_button_press` | no `simulate_mouse_button_press` on CompatSceneRunner; migration report does not mention it |
+| gdunit4 | GdUnitSceneRunner | `simulate_mouse_move_absolute` | no `simulate_mouse_move_absolute` on CompatSceneRunner; migration report does not mention it |
+| gdunit4 | GdUnitSceneRunner | `simulate_until_object_signal` | no `simulate_until_object_signal` on CompatSceneRunner; migration report does not mention it |
+| gdunit4 | GdUnitSceneRunner | `simulate_until_signal` | no `simulate_until_signal` on CompatSceneRunner; migration report does not mention it |
+| gdunit4 | GdUnitSignalAssert | `is_equal` | no `is_equal` on CompatSignalAssert; migration report does not mention it |
+| gdunit4 | GdUnitSignalAssert | `is_not_equal` | no `is_not_equal` on CompatSignalAssert; migration report does not mention it |
+| gdunit4 | GdUnitSignalAssert | `is_not_null` | no `is_not_null` on CompatSignalAssert; migration report does not mention it |
+| gdunit4 | GdUnitSignalAssert | `is_null` | no `is_null` on CompatSignalAssert; migration report does not mention it |
 | gdunit4 | GdUnitVectorAssert | `is_not_between` | no `is_not_between` on Gdunit4Chain; migration report does not mention it |
-| gut | GutTest | `assert_accessors` | no `assert_accessors` on GdTest; migration report does not mention it |
-| gut | GutTest | `assert_almost_ne` | no `assert_almost_ne` on GdTest; migration report does not mention it |
-| gut | GutTest | `assert_called_count` | no `assert_called_count` on GdTest; migration report does not mention it |
-| gut | GutTest | `assert_connected` | no `assert_connected` on GdTest; migration report does not mention it |
-| gut | GutTest | `assert_does_not_have` | no `assert_does_not_have` on GdTest; migration report does not mention it |
-| gut | GutTest | `assert_eq_deep` | no `assert_eq_deep` on GdTest; migration report does not mention it |
-| gut | GutTest | `assert_eq_shallow` | no `assert_eq_shallow` on GdTest; migration report does not mention it |
-| gut | GutTest | `assert_file_does_not_exist` | no `assert_file_does_not_exist` on GdTest; migration report does not mention it |
-| gut | GutTest | `assert_file_empty` | no `assert_file_empty` on GdTest; migration report does not mention it |
-| gut | GutTest | `assert_file_exists` | no `assert_file_exists` on GdTest; migration report does not mention it |
-| gut | GutTest | `assert_file_not_empty` | no `assert_file_not_empty` on GdTest; migration report does not mention it |
-| gut | GutTest | `assert_freed` | no `assert_freed` on GdTest; migration report does not mention it |
-| gut | GutTest | `assert_has_method` | no `assert_has_method` on GdTest; migration report does not mention it |
-| gut | GutTest | `assert_has_signal` | no `assert_has_signal` on GdTest; migration report does not mention it |
-| gut | GutTest | `assert_ne_deep` | no `assert_ne_deep` on GdTest; migration report does not mention it |
-| gut | GutTest | `assert_ne_shallow` | no `assert_ne_shallow` on GdTest; migration report does not mention it |
-| gut | GutTest | `assert_not_between` | no `assert_not_between` on GdTest; migration report does not mention it |
-| gut | GutTest | `assert_not_connected` | no `assert_not_connected` on GdTest; migration report does not mention it |
-| gut | GutTest | `assert_not_freed` | no `assert_not_freed` on GdTest; migration report does not mention it |
-| gut | GutTest | `assert_not_same` | no `assert_not_same` on GdTest; migration report does not mention it |
-| gut | GutTest | `assert_not_typeof` | no `assert_not_typeof` on GdTest; migration report does not mention it |
-| gut | GutTest | `assert_property_with_backing_variable` | no `assert_property_with_backing_variable` on GdTest; migration report does not mention it |
-| gut | GutTest | `assert_push_error_count` | no `assert_push_error_count` on GdTest; migration report does not mention it |
-| gut | GutTest | `assert_push_warning_count` | no `assert_push_warning_count` on GdTest; migration report does not mention it |
-| gut | GutTest | `assert_same` | no `assert_same` on GdTest; migration report does not mention it |
-| gut | GutTest | `assert_set_property` | no `assert_set_property` on GdTest; migration report does not mention it |
-| gut | GutTest | `assert_typeof` | no `assert_typeof` on GdTest; migration report does not mention it |
-| gut | GutTest | `clear_signal_watcher` | no `clear_signal_watcher` on GdTest; migration report does not mention it |
-| gut | GutTest | `compare_deep` | no `compare_deep` on GdTest; migration report does not mention it |
-| gut | GutTest | `compare_shallow` | no `compare_shallow` on GdTest; migration report does not mention it |
-| gut | GutTest | `did_wait_timeout` | no `did_wait_timeout` on GdTest; migration report does not mention it |
-| gut | GutTest | `fail_test` | no `fail_test` on GdTest; migration report does not mention it |
-| gut | GutTest | `get_assert_count` | no `get_assert_count` on GdTest; migration report does not mention it |
-| gut | GutTest | `get_call_count` | no `get_call_count` on GdTest; migration report does not mention it |
-| gut | GutTest | `get_call_parameters` | no `get_call_parameters` on GdTest; migration report does not mention it |
-| gut | GutTest | `get_double_strategy` | no `get_double_strategy` on GdTest; migration report does not mention it |
-| gut | GutTest | `get_elapsed_idle_frames` | no `get_elapsed_idle_frames` on GdTest; migration report does not mention it |
-| gut | GutTest | `get_elapsed_msec` | no `get_elapsed_msec` on GdTest; migration report does not mention it |
-| gut | GutTest | `get_elapsed_physics_frames` | no `get_elapsed_physics_frames` on GdTest; migration report does not mention it |
-| gut | GutTest | `get_elapsed_process_frames` | no `get_elapsed_process_frames` on GdTest; migration report does not mention it |
-| gut | GutTest | `get_elapsed_sec` | no `get_elapsed_sec` on GdTest; migration report does not mention it |
-| gut | GutTest | `get_elapsed_usec` | no `get_elapsed_usec` on GdTest; migration report does not mention it |
-| gut | GutTest | `get_errors` | no `get_errors` on GdTest; migration report does not mention it |
-| gut | GutTest | `get_fail_count` | no `get_fail_count` on GdTest; migration report does not mention it |
-| gut | GutTest | `get_logger` | no `get_logger` on GdTest; migration report does not mention it |
-| gut | GutTest | `get_pass_count` | no `get_pass_count` on GdTest; migration report does not mention it |
-| gut | GutTest | `get_pending_count` | no `get_pending_count` on GdTest; migration report does not mention it |
-| gut | GutTest | `get_signal_emit_count` | no `get_signal_emit_count` on GdTest; migration report does not mention it |
-| gut | GutTest | `get_signal_parameters` | no `get_signal_parameters` on GdTest; migration report does not mention it |
-| gut | GutTest | `get_summary` | no `get_summary` on GdTest; migration report does not mention it |
-| gut | GutTest | `get_summary_text` | no `get_summary_text` on GdTest; migration report does not mention it |
-| gut | GutTest | `ignore_method_when_doubling` | no `ignore_method_when_doubling` on GdTest; migration report does not mention it |
-| gut | GutTest | `is_failing` | no `is_failing` on GdTest; migration report does not mention it |
-| gut | GutTest | `is_passing` | no `is_passing` on GdTest; migration report does not mention it |
-| gut | GutTest | `pause_before_teardown` | no `pause_before_teardown` on GdTest; migration report does not mention it |
-| gut | GutTest | `print_tracked_errors` | no `print_tracked_errors` on GdTest; migration report does not mention it |
-| gut | GutTest | `register_inner_classes` | no `register_inner_classes` on GdTest; migration report does not mention it |
-| gut | GutTest | `replace_node` | no `replace_node` on GdTest; migration report does not mention it |
-| gut | GutTest | `reset_start_times` | no `reset_start_times` on GdTest; migration report does not mention it |
-| gut | GutTest | `run_x_times` | no `run_x_times` on GdTest; migration report does not mention it |
-| gut | GutTest | `set_double_strategy` | no `set_double_strategy` on GdTest; migration report does not mention it |
-| gut | GutTest | `set_logger` | no `set_logger` on GdTest; migration report does not mention it |
 | gut | GutTest | `should_skip_script` | no `should_skip_script` on GdTest; migration report does not mention it |
-| gut | GutTest | `simulate` | no `simulate` on GdTest; migration report does not mention it |
-| gut | GutTest | `skip_if_godot_version_lt` | no `skip_if_godot_version_lt` on GdTest; migration report does not mention it |
-| gut | GutTest | `skip_if_godot_version_ne` | no `skip_if_godot_version_ne` on GdTest; migration report does not mention it |
 
 ## Flagged for manual migration
 
@@ -247,25 +128,116 @@ Deprecated upstream functions are listed but left out of the percentages. "Works
 | gdunit4 | GdUnitSignalAssert | `override_failure_message` | blocked: Fluent failure-message overrides are not supported by the compat layer. |
 | gdunit4 | GdUnitStringAssert | `append_failure_message` | blocked: Fluent failure-message appends are not supported by the compat layer. |
 | gdunit4 | GdUnitStringAssert | `override_failure_message` | blocked: Fluent failure-message overrides are not supported by the compat layer. |
+| gdunit4 | GdUnitTestSuite | `ResourcePath` | manual: `ResourcePath()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run. |
+| gdunit4 | GdUnitTestSuite | `any_aabb` | manual: `any_aabb()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run. |
+| gdunit4 | GdUnitTestSuite | `any_basis` | manual: `any_basis()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run. |
+| gdunit4 | GdUnitTestSuite | `any_node_path` | manual: `any_node_path()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run. |
+| gdunit4 | GdUnitTestSuite | `any_packed_byte_array` | manual: `any_packed_byte_array()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run. |
+| gdunit4 | GdUnitTestSuite | `any_packed_color_array` | manual: `any_packed_color_array()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run. |
+| gdunit4 | GdUnitTestSuite | `any_packed_float32_array` | manual: `any_packed_float32_array()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run. |
+| gdunit4 | GdUnitTestSuite | `any_packed_float64_array` | manual: `any_packed_float64_array()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run. |
+| gdunit4 | GdUnitTestSuite | `any_packed_int32_array` | manual: `any_packed_int32_array()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run. |
+| gdunit4 | GdUnitTestSuite | `any_packed_int64_array` | manual: `any_packed_int64_array()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run. |
+| gdunit4 | GdUnitTestSuite | `any_packed_string_array` | manual: `any_packed_string_array()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run. |
+| gdunit4 | GdUnitTestSuite | `any_packed_vector2_array` | manual: `any_packed_vector2_array()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run. |
+| gdunit4 | GdUnitTestSuite | `any_packed_vector3_array` | manual: `any_packed_vector3_array()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run. |
+| gdunit4 | GdUnitTestSuite | `any_plane` | manual: `any_plane()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run. |
+| gdunit4 | GdUnitTestSuite | `any_quat` | manual: `any_quat()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run. |
+| gdunit4 | GdUnitTestSuite | `any_rect2` | manual: `any_rect2()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run. |
+| gdunit4 | GdUnitTestSuite | `any_rid` | manual: `any_rid()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run. |
+| gdunit4 | GdUnitTestSuite | `any_transform_2d` | manual: `any_transform_2d()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run. |
+| gdunit4 | GdUnitTestSuite | `any_transform_3d` | manual: `any_transform_3d()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run. |
+| gdunit4 | GdUnitTestSuite | `any_vector2i` | manual: `any_vector2i()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run. |
+| gdunit4 | GdUnitTestSuite | `any_vector3i` | manual: `any_vector3i()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run. |
+| gdunit4 | GdUnitTestSuite | `any_vector4` | manual: `any_vector4()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run. |
+| gdunit4 | GdUnitTestSuite | `any_vector4i` | manual: `any_vector4i()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run. |
+| gdunit4 | GdUnitTestSuite | `assert_error` | manual: `assert_error()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run. |
+| gdunit4 | GdUnitTestSuite | `assert_failure` | manual: `assert_failure()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run. |
+| gdunit4 | GdUnitTestSuite | `assert_failure_await` | manual: `assert_failure_await()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run. |
+| gdunit4 | GdUnitTestSuite | `assert_func` | manual: `assert_func()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run. |
+| gdunit4 | GdUnitTestSuite | `assert_not_yet_implemented` | manual: `assert_not_yet_implemented()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run. |
+| gdunit4 | GdUnitTestSuite | `assert_result` | manual: `assert_result()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run. |
 | gdunit4 | GdUnitTestSuite | `clean_temp_dir` | manual: clean_temp_dir() has no safe generic rewrite in v1; convert it manually to delete_temp_dir(name) when the temp dir name is explicit. |
-| gdunit4 | GdUnitTestSuite | `monitor_signals` | manual: monitor_signals() is not auto-migrated; expand it to explicit per-signal gdtest watchers by hand. |
+| gdunit4 | GdUnitTestSuite | `collect_orphan_node_details` | manual: `collect_orphan_node_details()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run. |
+| gdunit4 | GdUnitTestSuite | `discard_error_interupted_by_timeout` | manual: `discard_error_interupted_by_timeout()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run. |
+| gdunit4 | GdUnitTestSuite | `error_as_string` | manual: `error_as_string()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run. |
+| gdunit4 | GdUnitTestSuite | `extr` | manual: `extr()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run. |
+| gdunit4 | GdUnitTestSuite | `is_failure` | manual: `is_failure()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run. |
 | gdunit4 | GdUnitTestSuite | `reset` | blocked: reset(mock) has no gdtest equivalent in v1. |
-| gdunit4 | GdUnitTestSuite | `scene_runner` | manual: scene_runner() only auto-rewrites when the input is a string literal path. |
+| gdunit4 | GdUnitTestSuite | `resource_as_array` | manual: `resource_as_array()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run. |
+| gdunit4 | GdUnitTestSuite | `resource_as_string` | manual: `resource_as_string()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run. |
+| gdunit4 | GdUnitTestSuite | `resource_as_var` | manual: `resource_as_var()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run. |
+| gdunit4 | GdUnitTestSuite | `restore_project_settings` | manual: `restore_project_settings()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run. |
+| gdunit4 | GdUnitTestSuite | `set_active_test_case` | manual: `set_active_test_case()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run. |
+| gdunit4 | GdUnitTestSuite | `snapshot_project_settings` | manual: `snapshot_project_settings()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run. |
 | gdunit4 | GdUnitTestSuite | `tuple` | blocked: GdUnitTuple-based parameterized tests are not auto-migrated in v1. |
-| gdunit4 | GdUnitTestSuite | `verify` | manual: verify() only auto-rewrites for `verify(mock).method()` and `verify(mock, n).method()` with no call arguments. |
 | gdunit4 | GdUnitTestSuite | `verify_no_more_interactions` | blocked: verify_no_more_interactions() has no gdtest equivalent in v1. |
 | gdunit4 | GdUnitVectorAssert | `append_failure_message` | blocked: Fluent failure-message appends are not supported by the compat layer. |
 | gdunit4 | GdUnitVectorAssert | `override_failure_message` | blocked: Fluent failure-message overrides are not supported by the compat layer. |
+| gut | GutTest | `assert_accessors` | manual: `assert_accessors()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run. |
+| gut | GutTest | `assert_almost_ne` | manual: `assert_almost_ne()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run. |
+| gut | GutTest | `assert_called_count` | manual: `assert_called_count()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run. |
+| gut | GutTest | `assert_connected` | manual: `assert_connected()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run. |
 | gut | GutTest | `assert_engine_error` | blocked: Engine error assertions have no safe canonical gdtest rewrite in v1. |
 | gut | GutTest | `assert_engine_error_count` | blocked: Engine error assertions have no safe canonical gdtest rewrite in v1. |
-| gut | GutTest | `assert_signal_emit_count` | manual: assert_signal_emit_count had optional arguments or an unsupported shape; convert it manually. |
-| gut | GutTest | `assert_signal_emitted` | manual: assert_signal_emitted had optional arguments or an unsupported shape; convert it manually. |
-| gut | GutTest | `assert_signal_emitted_with_parameters` | manual: assert_signal_emitted_with_parameters had optional arguments or an unsupported shape; convert it manually. |
-| gut | GutTest | `assert_signal_not_emitted` | manual: assert_signal_not_emitted had optional arguments or an unsupported shape; convert it manually. |
+| gut | GutTest | `assert_eq_deep` | manual: `assert_eq_deep()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run. |
+| gut | GutTest | `assert_eq_shallow` | manual: `assert_eq_shallow()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run. |
+| gut | GutTest | `assert_file_does_not_exist` | manual: `assert_file_does_not_exist()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run. |
+| gut | GutTest | `assert_file_empty` | manual: `assert_file_empty()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run. |
+| gut | GutTest | `assert_file_exists` | manual: `assert_file_exists()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run. |
+| gut | GutTest | `assert_file_not_empty` | manual: `assert_file_not_empty()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run. |
+| gut | GutTest | `assert_freed` | manual: `assert_freed()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run. |
+| gut | GutTest | `assert_has_method` | manual: `assert_has_method()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run. |
+| gut | GutTest | `assert_ne_deep` | manual: `assert_ne_deep()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run. |
+| gut | GutTest | `assert_ne_shallow` | manual: `assert_ne_shallow()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run. |
+| gut | GutTest | `assert_not_between` | manual: `assert_not_between()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run. |
+| gut | GutTest | `assert_not_connected` | manual: `assert_not_connected()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run. |
+| gut | GutTest | `assert_not_freed` | manual: `assert_not_freed()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run. |
+| gut | GutTest | `assert_not_same` | manual: `assert_not_same()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run. |
+| gut | GutTest | `assert_not_typeof` | manual: `assert_not_typeof()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run. |
+| gut | GutTest | `assert_property_with_backing_variable` | manual: `assert_property_with_backing_variable()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run. |
+| gut | GutTest | `assert_push_error_count` | manual: `assert_push_error_count()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run. |
+| gut | GutTest | `assert_push_warning_count` | manual: `assert_push_warning_count()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run. |
+| gut | GutTest | `assert_same` | manual: `assert_same()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run. |
+| gut | GutTest | `assert_set_property` | manual: `assert_set_property()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run. |
+| gut | GutTest | `assert_typeof` | manual: `assert_typeof()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run. |
+| gut | GutTest | `clear_signal_watcher` | manual: `clear_signal_watcher()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run. |
+| gut | GutTest | `compare_deep` | manual: `compare_deep()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run. |
+| gut | GutTest | `compare_shallow` | manual: `compare_shallow()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run. |
+| gut | GutTest | `did_wait_timeout` | manual: `did_wait_timeout()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run. |
 | gut | GutTest | `double` | blocked: Only `double(...).new()` is auto-rewritten in v1. Other double() forms need manual review. |
 | gut | GutTest | `double_singleton` | blocked: Singleton doubles need manual migration; no safe gdtest rewrite is applied. |
+| gut | GutTest | `get_assert_count` | manual: `get_assert_count()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run. |
+| gut | GutTest | `get_call_count` | manual: `get_call_count()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run. |
+| gut | GutTest | `get_call_parameters` | manual: `get_call_parameters()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run. |
+| gut | GutTest | `get_double_strategy` | manual: `get_double_strategy()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run. |
+| gut | GutTest | `get_elapsed_idle_frames` | manual: `get_elapsed_idle_frames()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run. |
+| gut | GutTest | `get_elapsed_msec` | manual: `get_elapsed_msec()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run. |
+| gut | GutTest | `get_elapsed_physics_frames` | manual: `get_elapsed_physics_frames()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run. |
+| gut | GutTest | `get_elapsed_process_frames` | manual: `get_elapsed_process_frames()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run. |
+| gut | GutTest | `get_elapsed_sec` | manual: `get_elapsed_sec()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run. |
+| gut | GutTest | `get_elapsed_usec` | manual: `get_elapsed_usec()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run. |
+| gut | GutTest | `get_errors` | manual: `get_errors()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run. |
+| gut | GutTest | `get_fail_count` | manual: `get_fail_count()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run. |
+| gut | GutTest | `get_logger` | manual: `get_logger()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run. |
+| gut | GutTest | `get_pass_count` | manual: `get_pass_count()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run. |
+| gut | GutTest | `get_pending_count` | manual: `get_pending_count()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run. |
+| gut | GutTest | `get_summary` | manual: `get_summary()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run. |
+| gut | GutTest | `get_summary_text` | manual: `get_summary_text()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run. |
+| gut | GutTest | `ignore_method_when_doubling` | manual: `ignore_method_when_doubling()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run. |
+| gut | GutTest | `is_failing` | manual: `is_failing()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run. |
+| gut | GutTest | `is_passing` | manual: `is_passing()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run. |
 | gut | GutTest | `partial_double` | blocked: Only `partial_double(...).new()` is auto-rewritten in v1. Other partial_double() forms need manual review. |
 | gut | GutTest | `partial_double_singleton` | blocked: Singleton doubles need manual migration; no safe gdtest rewrite is applied. |
-| gut | GutTest | `use_parameters` | blocked: Parameterized GUT tests need manual restructuring; v1 does not rewrite them. |
-| gut | GutTest | `wait_for_signal` | manual: wait_for_signal() is not auto-migrated; use `await wait_until(func(): <flag set by the signal>, timeout_ms)` or await the signal directly. |
-| gut | GutTest | `watch_signals` | manual: watch_signals() is not auto-migrated; expand to explicit gdtest per-signal assertions by hand. |
+| gut | GutTest | `pause_before_teardown` | manual: `pause_before_teardown()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run. |
+| gut | GutTest | `print_tracked_errors` | manual: `print_tracked_errors()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run. |
+| gut | GutTest | `register_inner_classes` | manual: `register_inner_classes()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run. |
+| gut | GutTest | `replace_node` | manual: `replace_node()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run. |
+| gut | GutTest | `reset_start_times` | manual: `reset_start_times()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run. |
+| gut | GutTest | `run_x_times` | manual: `run_x_times()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run. |
+| gut | GutTest | `set_double_strategy` | manual: `set_double_strategy()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run. |
+| gut | GutTest | `set_logger` | manual: `set_logger()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run. |
+| gut | GutTest | `simulate` | manual: `simulate()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run. |
+| gut | GutTest | `skip_if_godot_version_lt` | manual: `skip_if_godot_version_lt()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run. |
+| gut | GutTest | `skip_if_godot_version_ne` | manual: `skip_if_godot_version_ne()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run. |
+| gut | GutTest | `use_parameters` | blocked: use_parameters() is only rewritten as the default of a test's single parameter, `func test_x(p = use_parameters(cases)):`; convert this one by hand. |

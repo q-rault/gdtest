@@ -216,8 +216,16 @@ func is_odd(msg: String = "") -> Object:
 
 # ── Float / Vector (type-dispatched) ─────────────────────────────────────────
 
-func is_equal_approx(expected: Variant, tolerance: float = 1e-5, msg: String = "") -> Object:
-	if _value is Vector2:
+# `tolerance` is a float, or (gdUnit4's vector asserts) a vector holding the
+# tolerance of each component.
+func is_equal_approx(expected: Variant, tolerance: Variant = 1e-5, msg: String = "") -> Object:
+	if (_value is Vector2 or _value is Vector3 or _value is Vector4) and typeof(tolerance) == typeof(_value):
+		var diff: Variant = (_value - expected).abs()
+		for i in (4 if diff is Vector4 else (3 if diff is Vector3 else 2)):
+			if diff[i] > tolerance[i]:
+				_fail(msg if msg != "" else "expected %s ≈ %s (tolerance %s)" % [_value, expected, tolerance])
+				break
+	elif _value is Vector2:
 		var dist: float = (_value as Vector2).distance_to(expected)
 		if dist > tolerance:
 			_fail(msg if msg != "" else "expected %s ≈ %s" % [_value, expected])

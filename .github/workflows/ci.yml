@@ -117,6 +117,13 @@ jobs:
       - name: GDScript self-tests
         shell: bash
         run: ./target/debug/gdtest --reporter tap
+      # Game tests written for GUT and gdUnit4, migrated and run: every test
+      # behaves as expected or is listed in benchmarks/migration_corpus/known_gaps.json.
+      - name: Migration corpus
+        shell: bash
+        run: |
+          py=$(command -v python3 || command -v python)
+          "$py" benchmarks/migration_corpus.py --gdtest-bin target/debug/gdtest --godot-exe "$GODOT_EXE"
       # The packaged contents do not depend on the OS.
       - name: Packaged crates build
         if: runner.os == 'Linux'

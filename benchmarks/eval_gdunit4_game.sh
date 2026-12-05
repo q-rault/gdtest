@@ -168,7 +168,8 @@ validate_paths() {
 }
 
 discover_suites() {
-    local pattern='^[[:space:]]*extends[[:space:]]+GdUnitTestSuite\b'
+    # Also Godot 4's one-line `class_name X extends GdUnitTestSuite`.
+    local pattern='^[[:space:]]*(class_name[[:space:]]+[A-Za-z0-9_]+[[:space:]]+)?extends[[:space:]]+GdUnitTestSuite\b'
     if command -v rg >/dev/null 2>&1; then
         rg -l "$pattern" "$TEST_DIR" -g "*.gd" | sort > "$RESULTS_DIR/gdunit4_suites.txt" || true
     else
@@ -379,7 +380,7 @@ for suite_line in suites_file.read_text(encoding="utf-8").splitlines():
     rel = original.relative_to(test_dir)
     staged = staged_dir / rel
     text = staged.read_text(encoding="utf-8", errors="replace")
-    updated, count = re.subn(r"(?m)^(\s*)extends\s+GdUnitTestSuite\b.*$", r"\1" + compat_extends, text, count=1)
+    updated, count = re.subn(r"(?m)^(\s*)(?:class_name\s+\w+\s+)?extends\s+GdUnitTestSuite\b.*$", r"\1" + compat_extends, text, count=1)
     if count == 0:
         raise SystemExit(f"failed to rewrite extends line in {staged}")
     updated = re.sub(r"(?m)^\s*class_name\s+[A-Za-z0-9_]+\s*$\n?", "", updated, count=1)

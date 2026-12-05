@@ -1,10 +1,12 @@
 # Benchmarks
 
-Four tools live here:
+The tools here:
 
 - `bench.sh` + `report.py`: time gdtest, GUT and gdUnit4 on the same tests.
 - `api_coverage.py`: measure how much of GUT's and gdUnit4's public API the migration (`gdtest migrate`) handles.
+- `docs_api_sync.py`: check the API tables of the migration guides against that measure.
 - `migration_e2e.py`: migrate GUT's and gdUnit4's own test suites and check the migrated tests give the same results.
+- `migration_corpus.py`: migrate game tests written GUT- and gdUnit4-style (`migration_corpus/`) and check each behaves as expected.
 - `eval_gut_game.sh` / `eval_gdunit4_game.sh` + `templates/`: collect evidence before migrating a real project.
 
 ## What the numbers do and don't show
@@ -140,11 +142,29 @@ A weekly run is cheap (about a minute) and catches upstream releases within days
 
 Refresh the baseline after you've reviewed a change: `just api-coverage-baseline`. The baseline's git history then records how coverage has changed over time.
 
+## Migration guides' API tables: `docs_api_sync.py`
+
+`docs/migrate-from-gut.mdx` and `docs/migrate-from-gdunit4.mdx` map upstream calls to gdtest by hand. `docs_api_sync.py` runs `api_coverage.py`'s measure and reads each table row (the upstream call in the first column, status words such as Direct, Partial, Workaround, Gap or none, and the gdtest calls in the gdtest columns). It reports:
+
+- **missing**: an upstream function that does not migrate unchanged (rewritten, flagged or a silent gap) with no row. Functions that work under the same name need none.
+- **stale**: a row for a function the upstream sources no longer have.
+- **says-works** / **says-gap**: a row whose status contradicts the measure.
+- **no-gdtest**: a gdtest function named in a row that `addons/gdtest` does not have.
+
+```sh
+just docs-api-sync                                                    # latest releases
+python3 benchmarks/docs_api_sync.py --fetch --gut-ref v9.7.1 --gdunit4-ref v6.2.3
+```
+
+The `upstream-api-coverage` workflow runs it weekly against the latest releases, so a release that adds API shows up as missing rows, and on PRs that touch the guides, the migrators or the addon against the versions in `coverage/baseline.json`. The check is by name: a row about one form of a call (`double(X).new()`) is marked Partial, and probe limits that make a supported form look flagged are listed in `KNOWN_PROBE_LIMITS`.
+
 ## Migration behaviour: `migration_e2e.py`
 
-`api_coverage.py` checks names. This checks behaviour: *does a migrated suite give the same results as the original?* It uses GUT's and gdUnit4's own test suites as the sample, at their latest release tag:
+`api_coverage.py` checks names. This checks behaviour: *does a migrated suite give the same results as the original?* It uses GUT's and gdUnit4's own test suites at their latest release tag, and the suites of projects that use them, pinned to a commit in the workflow's matrix: Dimensionfall (a game) and Friendslop-Template for GUT, beehave and godot-health-hitbox-hurtbox for gdUnit4. Each has its own entry in the baseline and its own results file, named after it.
 
-1. Run the suite with its own framework and Godot, writing JUnit (the reference). Its results only change with the upstream version, so they are kept in `benchmarks/coverage/upstream/<framework>-<version>.json`; when that file exists, the eval scripts skip this step (`SKIP_ORIGINAL=1`) and `compare` reads it.
+For each:
+
+1. Run the suite with its own framework and Godot, writing JUnit (the reference). Its results only change with the upstream version, so they are kept in `benchmarks/coverage/upstream/<name>-<version>.json`; when that file exists, the eval scripts skip this step (`SKIP_ORIGINAL=1`) and `compare` reads it.
 2. `gdtest migrate gut|gdunit4` it.
 3. Run the migrated copy with gdtest.
 4. Compare outcomes test by test.
@@ -159,9 +179,9 @@ Steps 1-3 are `eval_gut_game.sh` / `eval_gdunit4_game.sh` with `MIGRATE=1`; step
 | not_convertible | The migrator reports a blocked pattern, or did not migrate the file |
 | baseline_not_passing | Failed, skipped or pending upstream: nothing to compare with |
 
-The report also groups regressions by cause, using Godot's parse error when a migrated file does not load.
+The report opens with a verdict: new regressions since the baseline, fixed ones, an upstream version change, and a results file to commit. It then splits regressions into files that do not load after migration (grouped by Godot's parse error, usually a call to something gdtest does not provide that the migrator did not flag) and tests that run and fail, each with a test count and a file count. GUT's and gdUnit4's suites test the frameworks themselves, so the absolute numbers are high; the changes since the baseline are what to read.
 
-`.github/workflows/upstream-migration-e2e.yml` runs it on the 1st of each month (GUT and gdUnit4 release about monthly; the API check above catches a release sooner), on manual dispatch, and on PRs that change the check. It runs on Ubuntu with Godot 4.7 and posts the reports to the job summary. When it meets a new upstream version, it runs the original suite once and puts that version's results file in the `migration-e2e-*` artifact: commit it under `benchmarks/coverage/upstream/`. It fails only on **new** regressions: tests in the regression bucket that are not already in `benchmarks/coverage/migration_e2e.json`. After reviewing a run, refresh the baseline from its `migration-e2e-*` artifacts:
+`.github/workflows/upstream-migration-e2e.yml` runs it on the 1st of each month (GUT and gdUnit4 release about monthly; the API check above catches a release sooner), on manual dispatch, and on PRs that change the migrators, the GDScript addon, the worker pool or the check itself, so a regression blocks the PR instead of showing up next month. It runs on Ubuntu with Godot 4.7 and posts the reports to the job summary. When it meets a new upstream version, it runs the original suite once and puts that version's results file in the `migration-e2e-*` artifact: commit it under `benchmarks/coverage/upstream/`. It fails only on **new** regressions: tests in the regression bucket that are not already in `benchmarks/coverage/migration_e2e.json`. After reviewing a run, refresh the baseline from its `migration-e2e-*` artifacts:
 
 ```sh
 gh run download <run-id> -D /tmp/e2e
@@ -182,6 +202,23 @@ python3 benchmarks/migration_e2e.py compare --framework gut --version "$version"
 ```
 
 For gdUnit4, use `eval_gdunit4_game.sh` with `TEST_DIR=$dir/addons/gdUnit4/test`, after exempting `res://addons/gdtest` from gdUnit4's warnings-as-errors as the workflow does.
+
+## Migration of game tests: `migration_corpus.py`
+
+GUT's and gdUnit4's own suites test the frameworks, not a game. `benchmarks/migration_corpus/` is a small Godot project with game code (a player scene, health with signals, an inventory, a timer-driven spawner, a service to mock, static damage rules) and the tests a game would write for it, once GUT-style (`gut/`) and once gdUnit4-style (`gdunit4/`): hooks, assertions, signals, scenes, awaits, doubles and mocks, parameterised tests, inner classes.
+
+`migration_corpus.py` copies it to a temporary folder, runs `gdtest migrate`, runs the result with gdtest, and checks each test: it must pass, unless its name contains `must_fail`, in which case it must fail. Those catch a migration that turns an assertion into a no-op. A test the migrator flags or blocks is a mismatch too, since the corpus only uses everyday idioms.
+
+What does not work yet is listed, with the reason, in `migration_corpus/known_gaps.json`. The check fails on a test that misbehaves and is not listed, and on a listed test that now behaves as expected (remove it from the list). After fixing gaps, or to see the state from scratch, rewrite the list with `--write-known-gaps` and review its diff.
+
+```sh
+cargo build --release
+python3 benchmarks/migration_corpus.py --godot-exe "$GODOT_EXE"                    # both frameworks, ~10 s
+python3 benchmarks/migration_corpus.py --framework gut --work /tmp/corpus           # keep the migrated files
+python3 benchmarks/migration_corpus.py --write-known-gaps                           # record the current state
+```
+
+`--original gut=<addons/gut>` or `--original gdunit4=<addons/gdUnit4>` runs the corpus with the real framework instead, to check the tests themselves are right. `--installed` (same argument) runs the migrated check with the real framework still in `addons/`, as in a project that migrates step by step: it catches a gdtest class whose name clashes with one of the framework's global classes. CI runs the migrated check on every PR on Linux, Windows and macOS; the e2e job runs `--original` and `--installed` against each framework's latest release.
 
 ## Transpiler
 

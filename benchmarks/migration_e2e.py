@@ -63,6 +63,7 @@ import argparse
 import collections
 import datetime
 import json
+import os
 import re
 import subprocess
 import sys
@@ -332,6 +333,10 @@ def classify(framework: str, project: Path, results: Path, migrated_prefix: str,
             if got == "not_run" and file in parse_errors:
                 message = "parse error " + parse_errors[file]
             row["detail"] = message or {"not_run": "not run by gdtest", "skipped": "skipped"}.get(got, got)
+            # A file that does not load fails all its tests for one reason: the
+            # report counts those apart from tests that run and fail.
+            unloaded = row["detail"].startswith("parse error") or "cannot be instantiated" in row["detail"]
+            row["cause"] = "load" if unloaded or got == "not_run" else "run"
         if issues:
             row["issues"] = sorted({f"{k}: {p}" for k, p in issues})
         row["bucket"] = bucket
@@ -376,7 +381,7 @@ def write_baseline(path: Path, results: list[dict]) -> None:
     data = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
     data.setdefault("frameworks", {})
     for r in results:
-        data["frameworks"][r["framework"]] = baseline_entry(r)
+        data["frameworks"][r.get("name", r["framework"])] = baseline_entry(r)
     data["generated_at"] = max(r["generated_at"] for r in results)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(data, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
@@ -384,15 +389,71 @@ def write_baseline(path: Path, results: list[dict]) -> None:
 
 # ── Report ────────────────────────────────────────────────────────────────────
 
+def verdict(r: dict) -> list[str]:
+    """The lines a reader needs first: did anything get worse, and is there
+    anything to do."""
+    name = {"gut": "GUT", "gdunit4": "gdUnit4"}[r["framework"]]
+    cmp_ = r.get("comparison")
+    lines = []
+    if cmp_ is not None:
+        new = len(cmp_["new_regressions"])
+        if new:
+            lines.append(f"**{new} new regression(s)** since the baseline: tests that passed or were not "
+                         f"compared before, and now pass in {name} but not after migration. "
+                         "They are listed under *Changes since baseline*: fix them, or refresh the baseline "
+                         "if the change is expected.")
+        else:
+            lines.append("**No new regressions** since the baseline.")
+        extra = []
+        if cmp_["fixed"]:
+            extra.append(f"{len(cmp_['fixed'])} regression(s) fixed")
+        if cmp_["now_flagged"]:
+            extra.append(f"{len(cmp_['now_flagged'])} passing test(s) now flagged or blocked by the migrator")
+        if cmp_["baseline_version"] != r["version"]:
+            extra.append(f"{r.get('name', name)} changed from `{cmp_['baseline_version']}` to `{r['version']}` "
+                         f"({cmp_['added_upstream']} tests added, {cmp_['removed_upstream']} removed)")
+        if extra:
+            text = "; ".join(extra)
+            lines.append(text[0].upper() + text[1:] + ": refresh the baseline once reviewed.")
+    if r.get("upstream_cache_written"):
+        lines.append(f"New {r.get('name', name)} version: the results of its original {name} run were saved to "
+                     f"`{r['upstream_cache_written']}` (in this run's artifact). Commit that file so later runs "
+                     "skip the original run.")
+    if not lines:
+        return []
+    quoted = [q for line in lines for q in (">", "> " + line)][1:]
+    return quoted + [""]
+
+
+def _groups(rows: list[tuple[str, dict]], limit: int) -> list[str]:
+    """`| tests | files | reason |` rows, most tests first."""
+    tests = collections.Counter(_reason(row["detail"]) for _, row in rows)
+    files: dict[str, set] = collections.defaultdict(set)
+    for t, row in rows:
+        files[_reason(row["detail"])].add(t.partition("::")[0])
+    return [f"| {n} | {len(files[reason])} | {_md(reason)} |" for reason, n in tests.most_common(limit)]
+
+
 def render_markdown(r: dict, limit: int = 40) -> str:
     c = r["counts"]
     name = {"gut": "GUT", "gdunit4": "gdUnit4"}[r["framework"]]
-    out = [f"## {name} `{r['version']}`: migrated suite vs original", "",
-           f"gdtest {r['gdtest_version']}, generated {r['generated_at']}. "
-           f"Each test {name} ran on its own suite, after `gdtest migrate {r['framework']}` and a run with gdtest.", "",
+    regs = [(t, row) for t, row in r["tests"].items() if row["bucket"] == "regression"]
+    unloaded = [(t, row) for t, row in regs if row.get("cause") == "load"]
+    if r.get("name", r["framework"]) == r["framework"]:
+        title = f"{name} `{r['version']}`: migrated suite vs original"
+        about = (f"Each test {name} ran on its own suite, after `gdtest migrate {r['framework']}` and a run with "
+                 f"gdtest. {name}'s suite tests {name} itself, so it calls parts of its API that game tests rarely "
+                 "use: the absolute numbers say less than the changes since the baseline.")
+    else:
+        title = f"{r['name']} `{r['version']}` ({name} tests): migrated suite vs original"
+        about = (f"Each test {name} ran in the {r['name']} project, after `gdtest migrate {r['framework']}` "
+                 "and a run with gdtest.")
+    out = [f"## {title}", "", *verdict(r),
+           f"gdtest {r['gdtest_version']}, generated {r['generated_at']}. {about}", "",
            "| Bucket | Tests | Meaning |", "| --- | ---: | --- |",
            f"| Migrated and pass | {c['pass']} | no migrator warning, passes in gdtest |",
-           f"| **Behaviour regressions** | {c['regression']} | no migrator warning, passes in {name}, fails or does not run in gdtest |",
+           f"| **Behaviour regressions** | {c['regression']} | no migrator warning, passes in {name}, fails or does not "
+           f"run in gdtest ({len(unloaded)} in files that do not load) |",
            f"| Flagged | {c['flagged']} | migrator asked for a manual follow-up ({c['flagged_but_passes']} pass anyway) |",
            f"| Not convertible | {c['not_convertible']} | blocked pattern, or file not migrated |",
            f"| Not passing in {name} | {c['baseline_not_passing']} | failed, skipped or pending upstream: not compared |",
@@ -416,11 +477,16 @@ def render_markdown(r: dict, limit: int = 40) -> str:
                 out += ["", f"<details><summary>{label} ({len(items)})</summary>", ""]
                 out += [f"- `{t}`: {r['tests'][t].get('detail', r['tests'][t]['bucket'])}" for t in items[:200]]
                 out += ["", "</details>"]
-    regs = [(t, row) for t, row in r["tests"].items() if row["bucket"] == "regression"]
+    if unloaded:
+        out += ["", "### Regressions in files that do not load",
+                "", "The migrated file still calls something gdtest does not have, and the migrator did not "
+                "warn about it. One line usually fails a whole file.", "",
+                "| Tests | Files | Reason |", "| ---: | ---: | --- |", *_groups(unloaded, limit)]
+    ran = [(t, row) for t, row in regs if row.get("cause") != "load"]
+    if ran:
+        out += ["", "### Regressions in tests that run and fail", "",
+                "| Tests | Files | Reason |", "| ---: | ---: | --- |", *_groups(ran, limit)]
     if regs:
-        why = collections.Counter(_reason(row["detail"]) for _, row in regs)
-        out += ["", "### Why regressions fail", "", "| Tests | Reason |", "| ---: | --- |"]
-        out += [f"| {n} | {_md(reason)} |" for reason, n in why.most_common(limit)]
         per_file = collections.Counter(t.partition("::")[0] for t, _ in regs)
         out += ["", "### Regressions by file", "", "| Tests | File |", "| ---: | --- |"]
         out += [f"| {n} | `{f}` |" for f, n in per_file.most_common(limit)]
@@ -439,8 +505,14 @@ def _reason(detail: str) -> str:
     """Group failure messages: drop line numbers, paths and quoted values."""
     d = re.sub(r"res://\S+", "<path>", detail)
     d = re.sub(r"^parse error line \d+: ", "parse error: ", d)
-    d = re.sub(r"\d+(\.\d+)?", "N", d)
+    d = re.sub(r"(?<![\w.])\d+(\.\d+)?\b", "N", d)  # not the 4 in GdUnit4Chain
     return d[:160]
+
+
+def annotate(level: str, message: str) -> None:
+    """A GitHub Actions annotation, shown on the run page; plain stderr elsewhere."""
+    prefix = f"::{level}::" if os.environ.get("GITHUB_ACTIONS") else f"migration_e2e: {level}: "
+    print(prefix + message, file=sys.stderr)
 
 
 def _md(text: str) -> str:
@@ -460,7 +532,9 @@ def main() -> None:
 
     c = sub.add_parser("compare", help="classify a migrated run and compare with the baseline")
     c.add_argument("--framework", choices=["gut", "gdunit4"], required=True)
-    c.add_argument("--version", required=True, help="upstream tag the suite came from")
+    c.add_argument("--name", help="what the suite is, for the baseline and the results cache: the framework "
+                                  "(its own suite, the default) or a project that uses it")
+    c.add_argument("--version", required=True, help="upstream tag or commit the suite came from")
     c.add_argument("--project", type=Path, required=True, help="the upstream checkout")
     c.add_argument("--results", type=Path, required=True, help="eval script RESULTS_DIR")
     c.add_argument("--migrated-dir", default="gdtest_migrated", help="MIGRATED_DIR, relative to --project")
@@ -489,20 +563,26 @@ def main() -> None:
         return
 
     if args.cmd == "baseline":
-        write_baseline(args.out, [json.loads(p.read_text(encoding="utf-8")) for p in args.results])
+        # An artifact also holds a new version's results cache: not a compare result.
+        results = [json.loads(p.read_text(encoding="utf-8")) for p in args.results]
+        write_baseline(args.out, [r for r in results if "tests" in r])
         return
 
     project = args.project.resolve()
+    name = args.name or args.framework
     report = args.results / f"{args.framework}_migration_report.json"
     if not report.is_file():
         sys.exit(f"migration_e2e: missing {report}")
-    cache = upstream_cache(args.upstream_dir, args.framework, args.version)
+    cache = upstream_cache(args.upstream_dir, name, args.version)
+    written = None
     if original_junit(args.framework, args.results).is_file():
         original = read_original(args.framework, project, args.results)
         if original and not cache.is_file():
             write_upstream_cache(cache, args.framework, args.version, original)
-            print(f"migration_e2e: wrote {cache}: commit it so later runs skip the original suite",
-                  file=sys.stderr)
+            written = cache
+            annotate("warning", f"new {name} version {args.version}: commit {cache.name} "
+                                f"(in the run's artifact) to benchmarks/coverage/upstream/ so later runs "
+                                f"skip the original suite")
     elif cache.is_file():
         original = json.loads(cache.read_text(encoding="utf-8"))["outcomes"]
     else:
@@ -516,13 +596,16 @@ def main() -> None:
     except OSError:
         ver = []
     result.update({
+        "name": name,
         "version": args.version,
         "gdtest_version": ver[-1] if ver else "unknown",
         "generated_at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
     })
+    if written:
+        result["upstream_cache_written"] = f"benchmarks/coverage/upstream/{written.name}"
     status = 0
     if args.baseline and args.baseline.is_file():
-        base = json.loads(args.baseline.read_text(encoding="utf-8")).get("frameworks", {}).get(args.framework)
+        base = json.loads(args.baseline.read_text(encoding="utf-8")).get("frameworks", {}).get(name)
         if base:
             result["comparison"] = compare(result, base)
             if args.fail_on_new_regressions and result["comparison"]["new_regressions"]:
@@ -539,8 +622,12 @@ def main() -> None:
     if args.write_baseline:
         write_baseline(args.write_baseline, [result])
     if status:
-        print(f"migration_e2e: {len(result['comparison']['new_regressions'])} new behaviour regression(s) "
-              f"in {args.framework} since the baseline", file=sys.stderr)
+        annotate("error", f"{len(result['comparison']['new_regressions'])} new behaviour regression(s) "
+                          f"in {name} since the baseline: see the run summary")
+    elif result.get("comparison") and (result["comparison"]["fixed"] or result["comparison"]["now_flagged"]):
+        annotate("notice", f"{name}: {len(result['comparison']['fixed'])} regression(s) fixed, "
+                           f"{len(result['comparison']['now_flagged'])} passing test(s) now flagged: "
+                           "refresh the baseline once reviewed")
     sys.exit(status)
 
 

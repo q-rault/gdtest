@@ -478,7 +478,7 @@ func test_attack():
         let generated_text = fs::read_to_string(&generated).unwrap();
         assert!(generated_text.contains("extends GdTest"));
         assert!(generated_text.contains("mock(AttackSystem)"));
-        assert!(generated_text.contains("assert_signal(self, \"done\")"));
+        assert!(generated_text.contains("assert_signal_emitted(self, \"done\")"));
 
         let original_text = fs::read_to_string(&source_path).unwrap();
         assert!(original_text.contains("extends GutTest"));
@@ -505,7 +505,7 @@ func test_attack():
 
 func test_watch():
     watch_signals(self)
-    assert_signal_emitted(self, "done")
+    assert_engine_error("boom")
 "#,
         )
         .unwrap();
@@ -549,8 +549,8 @@ func test_attack() -> void:
         let generated_text = fs::read_to_string(&generated).unwrap();
         assert!(!generated_text.contains("class_name DamageSuite"));
         assert!(generated_text.contains("extends GdTestCompatGdUnit"));
-        assert!(generated_text.contains("assert_call_count(mock_ai, \"fire\", 2)"));
-        assert!(generated_text.contains("scene_runner(load(\"res://ui/panel.tscn\"))"));
+        assert!(generated_text.contains("verify(mock_ai, 2).fire()"));
+        assert!(generated_text.contains("scene_runner(\"res://ui/panel.tscn\")"));
 
         let original_text = fs::read_to_string(&source_path).unwrap();
         assert!(original_text.contains("class_name DamageSuite"));

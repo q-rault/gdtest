@@ -1025,19 +1025,41 @@ static func _double_source(klass: GDScript, passthrough: bool, extra: String = "
 	src += "var __stubs: Dictionary = {}\n"
 	src += "var __stub_patterns: Array = []\n"
 	src += "var __call_log: Array = []\n"
-	src += "var __void_methods: Dictionary = %s\n\n" % var_to_str(void_methods).replace("\n", " ")
+	src += "var __void_methods: Dictionary = %s\n" % var_to_str(void_methods).replace("\n", " ")
+	# gdUnit4-style `do_return(v).on(m).f(args)` / `verify(m, n).f(args)`: the
+	# next call stubs or verifies instead of being recorded (see _double_mode).
+	src += "var __mode: Array = []\n\n"
 	src += extra
+	# Returns [stubbed, value, made in stub or verify mode].
 	src += "func __record(m: String, a: Array) -> Array:\n"
+	src += "\tif not __mode.is_empty():\n"
+	src += "\t\tvar mode: Array = __mode\n"
+	src += "\t\t__mode = []\n"
+	src += "\t\tGdt._double_mode(self, mode, m, a)\n"
+	src += "\t\treturn [false, null, true]\n"
 	src += "\tif not __calls.has(m): __calls[m] = []\n"
 	src += "\t__calls[m].append(a)\n"
 	src += "\t__call_log.append([m, a])\n"
 	src += '\tvar ka: String = str(m) + "|" + str(a)\n'
-	src += "\tif __stubs.has(ka): return [true, __stubs[ka]]\n"
-	src += "\tif __stubs.has(m): return [true, __stubs[m]]\n"
+	src += "\tif __stubs.has(ka): return [true, __stubs[ka], false]\n"
+	src += "\tif __stubs.has(m): return [true, __stubs[m], false]\n"
 	src += "\tfor p in __stub_patterns:\n"
-	src += '\t\tif p[0] == m and Gdt._args_match(a, p[1]): return [true, p[2]]\n'
-	src += "\treturn [false, null]\n\n"
+	src += '\t\tif p[0] == m and Gdt._args_match(a, p[1]): return [true, p[2], false]\n'
+	src += "\treturn [false, null, false]\n\n"
 	return src + methods
+
+# A call made in stub or verify mode: register a stub for those arguments
+# (matchers allowed), or check how many recorded calls had them.
+static func _double_mode(double: Object, mode: Array, method_name: String, args: Array) -> void:
+	if mode[0] == "stub":
+		double.__stub_patterns.push_front([method_name, args, mode[1]])
+	elif mode[0] == "verify":
+		var count := 0
+		for call_args in double.__calls.get(method_name, []):
+			if _args_match(call_args, args):
+				count += 1
+		expect(count == mode[1], "expected %s(%s) to be called %d time(s), got %d"
+				% [method_name, ", ".join(args.map(func(a): return str(a))), mode[1], count])
 
 static func _double_method_source(md: Dictionary, passthrough: bool) -> String:
 	var mname: String = md["name"]
@@ -1062,16 +1084,15 @@ static func _double_method_source(md: Dictionary, passthrough: bool) -> String:
 		recorded += " + __rest"
 	var src := "func %s(%s):\n" % [mname, ", ".join(params)]
 	if _double_is_void(md):
-		src += '\t__record("%s", %s)\n' % [mname, recorded]
+		src += '\tvar __s: Array = __record("%s", %s)\n' % [mname, recorded]
 		if passthrough:
-			src += "\tsuper.%s(%s)\n" % [mname, arg_str]
+			src += "\tif not __s[2]: super.%s(%s)\n" % [mname, arg_str]
 		return src + "\n"
 	src += '\tvar __s: Array = __record("%s", %s)\n' % [mname, recorded]
 	src += "\tif __s[0]: return __s[1]\n"
 	if passthrough:
-		src += "\treturn super.%s(%s)\n" % [mname, arg_str]
-	else:
-		src += _double_default_return(md.get("return", {}))
+		src += "\tif not __s[2]: return super.%s(%s)\n" % [mname, arg_str]
+	src += _double_default_return(md.get("return", {}))
 	return src + "\n"
 
 # Void methods report TYPE_NIL without the "nil is variant" usage flag. Before

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-02 21:43 UTC",
+  "generated_at": "2026-12-04 20:52 UTC",
   "gdtest_version": "0.2.17",
   "versions": {
     "gut": "v9.7.1",
@@ -9,46 +9,46 @@
     "gut": {
       "total": 121,
       "deprecated_excluded": 9,
-      "native": 31,
-      "rewritten": 7,
+      "native": 39,
+      "rewritten": 10,
       "hook": 4,
-      "flagged": 13,
-      "gap": 66,
-      "works_pct": 34.7,
-      "reported_pct": 45.5
+      "flagged": 67,
+      "gap": 1,
+      "works_pct": 43.8,
+      "reported_pct": 99.2
     },
     "gut/GutTest": {
       "total": 121,
       "deprecated_excluded": 9,
-      "native": 31,
-      "rewritten": 7,
+      "native": 39,
+      "rewritten": 10,
       "hook": 4,
-      "flagged": 13,
-      "gap": 66,
-      "works_pct": 34.7,
-      "reported_pct": 45.5
+      "flagged": 67,
+      "gap": 1,
+      "works_pct": 43.8,
+      "reported_pct": 99.2
     },
     "gdunit4": {
       "total": 315,
       "deprecated_excluded": 4,
-      "native": 156,
+      "native": 173,
       "rewritten": 2,
       "hook": 4,
-      "flagged": 43,
-      "gap": 110,
-      "works_pct": 51.4,
-      "reported_pct": 65.1
+      "flagged": 80,
+      "gap": 56,
+      "works_pct": 56.8,
+      "reported_pct": 82.2
     },
     "gdunit4/GdUnitTestSuite": {
       "total": 87,
       "deprecated_excluded": 1,
-      "native": 30,
+      "native": 39,
       "rewritten": 0,
       "hook": 4,
-      "flagged": 7,
-      "gap": 46,
-      "works_pct": 39.1,
-      "reported_pct": 47.1
+      "flagged": 44,
+      "gap": 0,
+      "works_pct": 49.4,
+      "reported_pct": 100.0
     },
     "gdunit4/GdUnitArrayAssert": {
       "total": 23,
@@ -174,13 +174,13 @@
     "gdunit4/GdUnitSignalAssert": {
       "total": 10,
       "deprecated_excluded": 0,
-      "native": 2,
+      "native": 4,
       "rewritten": 0,
       "hook": 0,
       "flagged": 2,
-      "gap": 6,
-      "works_pct": 20.0,
-      "reported_pct": 40.0
+      "gap": 4,
+      "works_pct": 40.0,
+      "reported_pct": 60.0
     },
     "gdunit4/GdUnitStringAssert": {
       "total": 17,
@@ -207,13 +207,13 @@
     "gdunit4/GdUnitSceneRunner": {
       "total": 36,
       "deprecated_excluded": 3,
-      "native": 4,
+      "native": 10,
       "rewritten": 2,
       "hook": 0,
       "flagged": 8,
-      "gap": 22,
-      "works_pct": 16.7,
-      "reported_pct": 38.9
+      "gap": 16,
+      "works_pct": 33.3,
+      "reported_pct": 55.6
     }
   },
   "rows": [
@@ -1439,7 +1439,7 @@
       "name": "await_func",
       "deprecated": false,
       "status": "gap",
-      "detail": "no `await_func` on SceneRunner; migration report does not mention it"
+      "detail": "no `await_func` on CompatSceneRunner; migration report does not mention it"
     },
     {
       "framework": "gdunit4",
@@ -1447,7 +1447,7 @@
       "name": "await_func_on",
       "deprecated": false,
       "status": "gap",
-      "detail": "no `await_func_on` on SceneRunner; migration report does not mention it"
+      "detail": "no `await_func_on` on CompatSceneRunner; migration report does not mention it"
     },
     {
       "framework": "gdunit4",
@@ -1455,15 +1455,15 @@
       "name": "await_input_processed",
       "deprecated": false,
       "status": "gap",
-      "detail": "no `await_input_processed` on SceneRunner; migration report does not mention it"
+      "detail": "no `await_input_processed` on CompatSceneRunner; migration report does not mention it"
     },
     {
       "framework": "gdunit4",
       "surface": "GdUnitSceneRunner",
       "name": "await_signal",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `await_signal` on SceneRunner; migration report does not mention it"
+      "status": "native",
+      "detail": ""
     },
     {
       "framework": "gdunit4",
@@ -1471,15 +1471,15 @@
       "name": "await_signal_on",
       "deprecated": false,
       "status": "gap",
-      "detail": "no `await_signal_on` on SceneRunner; migration report does not mention it"
+      "detail": "no `await_signal_on` on CompatSceneRunner; migration report does not mention it"
     },
     {
       "framework": "gdunit4",
       "surface": "GdUnitSceneRunner",
       "name": "find_child",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `find_child` on SceneRunner; migration report does not mention it"
+      "status": "native",
+      "detail": ""
     },
     {
       "framework": "gdunit4",
@@ -1487,7 +1487,7 @@
       "name": "get_global_mouse_position",
       "deprecated": false,
       "status": "gap",
-      "detail": "no `get_global_mouse_position` on SceneRunner; migration report does not mention it"
+      "detail": "no `get_global_mouse_position` on CompatSceneRunner; migration report does not mention it"
     },
     {
       "framework": "gdunit4",
@@ -1495,15 +1495,15 @@
       "name": "get_mouse_position",
       "deprecated": false,
       "status": "gap",
-      "detail": "no `get_mouse_position` on SceneRunner; migration report does not mention it"
+      "detail": "no `get_mouse_position` on CompatSceneRunner; migration report does not mention it"
     },
     {
       "framework": "gdunit4",
       "surface": "GdUnitSceneRunner",
       "name": "get_property",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `get_property` on SceneRunner; migration report does not mention it"
+      "status": "native",
+      "detail": ""
     },
     {
       "framework": "gdunit4",
@@ -1511,15 +1511,15 @@
       "name": "get_screen_touch_drag_position",
       "deprecated": false,
       "status": "gap",
-      "detail": "no `get_screen_touch_drag_position` on SceneRunner; migration report does not mention it"
+      "detail": "no `get_screen_touch_drag_position` on CompatSceneRunner; migration report does not mention it"
     },
     {
       "framework": "gdunit4",
       "surface": "GdUnitSceneRunner",
       "name": "invoke",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `invoke` on SceneRunner; migration report does not mention it"
+      "status": "native",
+      "detail": ""
     },
     {
       "framework": "gdunit4",
@@ -1527,7 +1527,7 @@
       "name": "move_window_to_background",
       "deprecated": false,
       "status": "gap",
-      "detail": "no `move_window_to_background` on SceneRunner; migration report does not mention it"
+      "detail": "no `move_window_to_background` on CompatSceneRunner; migration report does not mention it"
     },
     {
       "framework": "gdunit4",
@@ -1535,15 +1535,15 @@
       "name": "move_window_to_foreground",
       "deprecated": false,
       "status": "gap",
-      "detail": "no `move_window_to_foreground` on SceneRunner; migration report does not mention it"
+      "detail": "no `move_window_to_foreground` on CompatSceneRunner; migration report does not mention it"
     },
     {
       "framework": "gdunit4",
       "surface": "GdUnitSceneRunner",
       "name": "scene",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `scene` on SceneRunner; migration report does not mention it"
+      "status": "native",
+      "detail": ""
     },
     {
       "framework": "gdunit4",
@@ -1551,15 +1551,15 @@
       "name": "set_mouse_position",
       "deprecated": false,
       "status": "gap",
-      "detail": "no `set_mouse_position` on SceneRunner; migration report does not mention it"
+      "detail": "no `set_mouse_position` on CompatSceneRunner; migration report does not mention it"
     },
     {
       "framework": "gdunit4",
       "surface": "GdUnitSceneRunner",
       "name": "set_property",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `set_property` on SceneRunner; migration report does not mention it"
+      "status": "native",
+      "detail": ""
     },
     {
       "framework": "gdunit4",
@@ -1567,7 +1567,7 @@
       "name": "set_time_factor",
       "deprecated": false,
       "status": "gap",
-      "detail": "no `set_time_factor` on SceneRunner; migration report does not mention it"
+      "detail": "no `set_time_factor` on CompatSceneRunner; migration report does not mention it"
     },
     {
       "framework": "gdunit4",
@@ -1575,7 +1575,7 @@
       "name": "simulate_action_press",
       "deprecated": false,
       "status": "gap",
-      "detail": "no `simulate_action_press` on SceneRunner; migration report does not mention it"
+      "detail": "no `simulate_action_press` on CompatSceneRunner; migration report does not mention it"
     },
     {
       "framework": "gdunit4",
@@ -1607,7 +1607,7 @@
       "name": "simulate_key_press",
       "deprecated": true,
       "status": "gap",
-      "detail": "no `simulate_key_press` on SceneRunner; migration report does not mention it"
+      "detail": "no `simulate_key_press` on CompatSceneRunner; migration report does not mention it"
     },
     {
       "framework": "gdunit4",
@@ -1631,7 +1631,7 @@
       "name": "simulate_mouse_button_press",
       "deprecated": false,
       "status": "gap",
-      "detail": "no `simulate_mouse_button_press` on SceneRunner; migration report does not mention it"
+      "detail": "no `simulate_mouse_button_press` on CompatSceneRunner; migration report does not mention it"
     },
     {
       "framework": "gdunit4",
@@ -1663,7 +1663,7 @@
       "name": "simulate_mouse_move_absolute",
       "deprecated": false,
       "status": "gap",
-      "detail": "no `simulate_mouse_move_absolute` on SceneRunner; migration report does not mention it"
+      "detail": "no `simulate_mouse_move_absolute` on CompatSceneRunner; migration report does not mention it"
     },
     {
       "framework": "gdunit4",
@@ -1735,7 +1735,7 @@
       "name": "simulate_until_object_signal",
       "deprecated": false,
       "status": "gap",
-      "detail": "no `simulate_until_object_signal` on SceneRunner; migration report does not mention it"
+      "detail": "no `simulate_until_object_signal` on CompatSceneRunner; migration report does not mention it"
     },
     {
       "framework": "gdunit4",
@@ -1743,7 +1743,7 @@
       "name": "simulate_until_signal",
       "deprecated": false,
       "status": "gap",
-      "detail": "no `simulate_until_signal` on SceneRunner; migration report does not mention it"
+      "detail": "no `simulate_until_signal` on CompatSceneRunner; migration report does not mention it"
     },
     {
       "framework": "gdunit4",
@@ -1767,7 +1767,7 @@
       "name": "is_equal",
       "deprecated": false,
       "status": "gap",
-      "detail": "no `is_equal` on GdtSignalAssert; migration report does not mention it"
+      "detail": "no `is_equal` on CompatSignalAssert; migration report does not mention it"
     },
     {
       "framework": "gdunit4",
@@ -1783,7 +1783,7 @@
       "name": "is_not_equal",
       "deprecated": false,
       "status": "gap",
-      "detail": "no `is_not_equal` on GdtSignalAssert; migration report does not mention it"
+      "detail": "no `is_not_equal` on CompatSignalAssert; migration report does not mention it"
     },
     {
       "framework": "gdunit4",
@@ -1791,7 +1791,7 @@
       "name": "is_not_null",
       "deprecated": false,
       "status": "gap",
-      "detail": "no `is_not_null` on GdtSignalAssert; migration report does not mention it"
+      "detail": "no `is_not_null` on CompatSignalAssert; migration report does not mention it"
     },
     {
       "framework": "gdunit4",
@@ -1799,15 +1799,15 @@
       "name": "is_null",
       "deprecated": false,
       "status": "gap",
-      "detail": "no `is_null` on GdtSignalAssert; migration report does not mention it"
+      "detail": "no `is_null` on CompatSignalAssert; migration report does not mention it"
     },
     {
       "framework": "gdunit4",
       "surface": "GdUnitSignalAssert",
       "name": "is_signal_exists",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `is_signal_exists` on GdtSignalAssert; migration report does not mention it"
+      "status": "native",
+      "detail": ""
     },
     {
       "framework": "gdunit4",
@@ -1822,8 +1822,8 @@
       "surface": "GdUnitSignalAssert",
       "name": "wait_until",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `wait_until` on GdtSignalAssert; migration report does not mention it"
+      "status": "native",
+      "detail": ""
     },
     {
       "framework": "gdunit4",
@@ -1966,16 +1966,16 @@
       "surface": "GdUnitTestSuite",
       "name": "ResourcePath",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `ResourcePath` on GdTestCompatGdUnit; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `ResourcePath()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gdunit4",
       "surface": "GdUnitTestSuite",
       "name": "add_child",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `add_child` on GdTestCompatGdUnit; migration report does not mention it"
+      "status": "native",
+      "detail": ""
     },
     {
       "framework": "gdunit4",
@@ -2006,8 +2006,8 @@
       "surface": "GdUnitTestSuite",
       "name": "any_aabb",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `any_aabb` on GdTestCompatGdUnit; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `any_aabb()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gdunit4",
@@ -2022,8 +2022,8 @@
       "surface": "GdUnitTestSuite",
       "name": "any_basis",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `any_basis` on GdTestCompatGdUnit; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `any_basis()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gdunit4",
@@ -2078,8 +2078,8 @@
       "surface": "GdUnitTestSuite",
       "name": "any_node_path",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `any_node_path` on GdTestCompatGdUnit; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `any_node_path()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gdunit4",
@@ -2094,104 +2094,104 @@
       "surface": "GdUnitTestSuite",
       "name": "any_packed_byte_array",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `any_packed_byte_array` on GdTestCompatGdUnit; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `any_packed_byte_array()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gdunit4",
       "surface": "GdUnitTestSuite",
       "name": "any_packed_color_array",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `any_packed_color_array` on GdTestCompatGdUnit; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `any_packed_color_array()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gdunit4",
       "surface": "GdUnitTestSuite",
       "name": "any_packed_float32_array",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `any_packed_float32_array` on GdTestCompatGdUnit; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `any_packed_float32_array()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gdunit4",
       "surface": "GdUnitTestSuite",
       "name": "any_packed_float64_array",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `any_packed_float64_array` on GdTestCompatGdUnit; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `any_packed_float64_array()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gdunit4",
       "surface": "GdUnitTestSuite",
       "name": "any_packed_int32_array",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `any_packed_int32_array` on GdTestCompatGdUnit; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `any_packed_int32_array()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gdunit4",
       "surface": "GdUnitTestSuite",
       "name": "any_packed_int64_array",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `any_packed_int64_array` on GdTestCompatGdUnit; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `any_packed_int64_array()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gdunit4",
       "surface": "GdUnitTestSuite",
       "name": "any_packed_string_array",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `any_packed_string_array` on GdTestCompatGdUnit; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `any_packed_string_array()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gdunit4",
       "surface": "GdUnitTestSuite",
       "name": "any_packed_vector2_array",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `any_packed_vector2_array` on GdTestCompatGdUnit; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `any_packed_vector2_array()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gdunit4",
       "surface": "GdUnitTestSuite",
       "name": "any_packed_vector3_array",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `any_packed_vector3_array` on GdTestCompatGdUnit; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `any_packed_vector3_array()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gdunit4",
       "surface": "GdUnitTestSuite",
       "name": "any_plane",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `any_plane` on GdTestCompatGdUnit; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `any_plane()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gdunit4",
       "surface": "GdUnitTestSuite",
       "name": "any_quat",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `any_quat` on GdTestCompatGdUnit; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `any_quat()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gdunit4",
       "surface": "GdUnitTestSuite",
       "name": "any_rect2",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `any_rect2` on GdTestCompatGdUnit; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `any_rect2()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gdunit4",
       "surface": "GdUnitTestSuite",
       "name": "any_rid",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `any_rid` on GdTestCompatGdUnit; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `any_rid()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gdunit4",
@@ -2206,16 +2206,16 @@
       "surface": "GdUnitTestSuite",
       "name": "any_transform_2d",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `any_transform_2d` on GdTestCompatGdUnit; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `any_transform_2d()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gdunit4",
       "surface": "GdUnitTestSuite",
       "name": "any_transform_3d",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `any_transform_3d` on GdTestCompatGdUnit; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `any_transform_3d()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gdunit4",
@@ -2238,8 +2238,8 @@
       "surface": "GdUnitTestSuite",
       "name": "any_vector2i",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `any_vector2i` on GdTestCompatGdUnit; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `any_vector2i()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gdunit4",
@@ -2254,24 +2254,24 @@
       "surface": "GdUnitTestSuite",
       "name": "any_vector3i",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `any_vector3i` on GdTestCompatGdUnit; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `any_vector3i()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gdunit4",
       "surface": "GdUnitTestSuite",
       "name": "any_vector4",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `any_vector4` on GdTestCompatGdUnit; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `any_vector4()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gdunit4",
       "surface": "GdUnitTestSuite",
       "name": "any_vector4i",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `any_vector4i` on GdTestCompatGdUnit; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `any_vector4i()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gdunit4",
@@ -2302,24 +2302,24 @@
       "surface": "GdUnitTestSuite",
       "name": "assert_error",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `assert_error` on GdTestCompatGdUnit; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `assert_error()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gdunit4",
       "surface": "GdUnitTestSuite",
       "name": "assert_failure",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `assert_failure` on GdTestCompatGdUnit; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `assert_failure()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gdunit4",
       "surface": "GdUnitTestSuite",
       "name": "assert_failure_await",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `assert_failure_await` on GdTestCompatGdUnit; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `assert_failure_await()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gdunit4",
@@ -2342,8 +2342,8 @@
       "surface": "GdUnitTestSuite",
       "name": "assert_func",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `assert_func` on GdTestCompatGdUnit; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `assert_func()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gdunit4",
@@ -2358,8 +2358,8 @@
       "surface": "GdUnitTestSuite",
       "name": "assert_not_yet_implemented",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `assert_not_yet_implemented` on GdTestCompatGdUnit; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `assert_not_yet_implemented()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gdunit4",
@@ -2374,8 +2374,8 @@
       "surface": "GdUnitTestSuite",
       "name": "assert_result",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `assert_result` on GdTestCompatGdUnit; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `assert_result()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gdunit4",
@@ -2422,24 +2422,24 @@
       "surface": "GdUnitTestSuite",
       "name": "await_idle_frame",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `await_idle_frame` on GdTestCompatGdUnit; migration report does not mention it"
+      "status": "native",
+      "detail": ""
     },
     {
       "framework": "gdunit4",
       "surface": "GdUnitTestSuite",
       "name": "await_millis",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `await_millis` on GdTestCompatGdUnit; migration report does not mention it"
+      "status": "native",
+      "detail": ""
     },
     {
       "framework": "gdunit4",
       "surface": "GdUnitTestSuite",
       "name": "await_signal_on",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `await_signal_on` on GdTestCompatGdUnit; migration report does not mention it"
+      "status": "native",
+      "detail": ""
     },
     {
       "framework": "gdunit4",
@@ -2470,8 +2470,8 @@
       "surface": "GdUnitTestSuite",
       "name": "collect_orphan_node_details",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `collect_orphan_node_details` on GdTestCompatGdUnit; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `collect_orphan_node_details()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gdunit4",
@@ -2494,32 +2494,32 @@
       "surface": "GdUnitTestSuite",
       "name": "discard_error_interupted_by_timeout",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `discard_error_interupted_by_timeout` on GdTestCompatGdUnit; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `discard_error_interupted_by_timeout()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gdunit4",
       "surface": "GdUnitTestSuite",
       "name": "do_return",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `do_return` on GdTestCompatGdUnit; migration report does not mention it"
+      "status": "native",
+      "detail": ""
     },
     {
       "framework": "gdunit4",
       "surface": "GdUnitTestSuite",
       "name": "error_as_string",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `error_as_string` on GdTestCompatGdUnit; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `error_as_string()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gdunit4",
       "surface": "GdUnitTestSuite",
       "name": "extr",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `extr` on GdTestCompatGdUnit; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `extr()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gdunit4",
@@ -2534,8 +2534,8 @@
       "surface": "GdUnitTestSuite",
       "name": "is_failure",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `is_failure` on GdTestCompatGdUnit; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `is_failure()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gdunit4",
@@ -2550,8 +2550,8 @@
       "surface": "GdUnitTestSuite",
       "name": "monitor_signals",
       "deprecated": false,
-      "status": "flagged",
-      "detail": "manual: monitor_signals() is not auto-migrated; expand it to explicit per-signal gdtest watchers by hand."
+      "status": "native",
+      "detail": ""
     },
     {
       "framework": "gdunit4",
@@ -2566,64 +2566,64 @@
       "surface": "GdUnitTestSuite",
       "name": "resource_as_array",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `resource_as_array` on GdTestCompatGdUnit; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `resource_as_array()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gdunit4",
       "surface": "GdUnitTestSuite",
       "name": "resource_as_string",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `resource_as_string` on GdTestCompatGdUnit; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `resource_as_string()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gdunit4",
       "surface": "GdUnitTestSuite",
       "name": "resource_as_var",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `resource_as_var` on GdTestCompatGdUnit; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `resource_as_var()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gdunit4",
       "surface": "GdUnitTestSuite",
       "name": "restore_project_settings",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `restore_project_settings` on GdTestCompatGdUnit; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `restore_project_settings()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gdunit4",
       "surface": "GdUnitTestSuite",
       "name": "save_project_settings",
       "deprecated": true,
-      "status": "gap",
-      "detail": "no `save_project_settings` on GdTestCompatGdUnit; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `save_project_settings()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gdunit4",
       "surface": "GdUnitTestSuite",
       "name": "scene_runner",
       "deprecated": false,
-      "status": "flagged",
-      "detail": "manual: scene_runner() only auto-rewrites when the input is a string literal path."
+      "status": "native",
+      "detail": ""
     },
     {
       "framework": "gdunit4",
       "surface": "GdUnitTestSuite",
       "name": "set_active_test_case",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `set_active_test_case` on GdTestCompatGdUnit; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `set_active_test_case()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gdunit4",
       "surface": "GdUnitTestSuite",
       "name": "snapshot_project_settings",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `snapshot_project_settings` on GdTestCompatGdUnit; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `snapshot_project_settings()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gdunit4",
@@ -2646,16 +2646,16 @@
       "surface": "GdUnitTestSuite",
       "name": "verify",
       "deprecated": false,
-      "status": "flagged",
-      "detail": "manual: verify() only auto-rewrites for `verify(mock).method()` and `verify(mock, n).method()` with no call arguments."
+      "status": "native",
+      "detail": ""
     },
     {
       "framework": "gdunit4",
       "surface": "GdUnitTestSuite",
       "name": "verify_no_interactions",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `verify_no_interactions` on GdTestCompatGdUnit; migration report does not mention it"
+      "status": "native",
+      "detail": ""
     },
     {
       "framework": "gdunit4",
@@ -2806,8 +2806,8 @@
       "surface": "GutTest",
       "name": "assert_accessors",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `assert_accessors` on GdTest; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `assert_accessors()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gut",
@@ -2822,8 +2822,8 @@
       "surface": "GutTest",
       "name": "assert_almost_ne",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `assert_almost_ne` on GdTest; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `assert_almost_ne()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gut",
@@ -2854,24 +2854,24 @@
       "surface": "GutTest",
       "name": "assert_called_count",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `assert_called_count` on GdTest; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `assert_called_count()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gut",
       "surface": "GutTest",
       "name": "assert_connected",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `assert_connected` on GdTest; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `assert_connected()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gut",
       "surface": "GutTest",
       "name": "assert_does_not_have",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `assert_does_not_have` on GdTest; migration report does not mention it"
+      "status": "native",
+      "detail": ""
     },
     {
       "framework": "gut",
@@ -2902,16 +2902,16 @@
       "surface": "GutTest",
       "name": "assert_eq_deep",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `assert_eq_deep` on GdTest; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `assert_eq_deep()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gut",
       "surface": "GutTest",
       "name": "assert_eq_shallow",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `assert_eq_shallow` on GdTest; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `assert_eq_shallow()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gut",
@@ -2934,40 +2934,40 @@
       "surface": "GutTest",
       "name": "assert_file_does_not_exist",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `assert_file_does_not_exist` on GdTest; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `assert_file_does_not_exist()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gut",
       "surface": "GutTest",
       "name": "assert_file_empty",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `assert_file_empty` on GdTest; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `assert_file_empty()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gut",
       "surface": "GutTest",
       "name": "assert_file_exists",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `assert_file_exists` on GdTest; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `assert_file_exists()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gut",
       "surface": "GutTest",
       "name": "assert_file_not_empty",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `assert_file_not_empty` on GdTest; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `assert_file_not_empty()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gut",
       "surface": "GutTest",
       "name": "assert_freed",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `assert_freed` on GdTest; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `assert_freed()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gut",
@@ -2998,16 +2998,16 @@
       "surface": "GutTest",
       "name": "assert_has_method",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `assert_has_method` on GdTest; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `assert_has_method()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gut",
       "surface": "GutTest",
       "name": "assert_has_signal",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `assert_has_signal` on GdTest; migration report does not mention it"
+      "status": "native",
+      "detail": ""
     },
     {
       "framework": "gut",
@@ -3046,16 +3046,16 @@
       "surface": "GutTest",
       "name": "assert_ne_deep",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `assert_ne_deep` on GdTest; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `assert_ne_deep()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gut",
       "surface": "GutTest",
       "name": "assert_ne_shallow",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `assert_ne_shallow` on GdTest; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `assert_ne_shallow()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gut",
@@ -3070,8 +3070,8 @@
       "surface": "GutTest",
       "name": "assert_not_between",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `assert_not_between` on GdTest; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `assert_not_between()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gut",
@@ -3086,16 +3086,16 @@
       "surface": "GutTest",
       "name": "assert_not_connected",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `assert_not_connected` on GdTest; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `assert_not_connected()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gut",
       "surface": "GutTest",
       "name": "assert_not_freed",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `assert_not_freed` on GdTest; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `assert_not_freed()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gut",
@@ -3110,16 +3110,16 @@
       "surface": "GutTest",
       "name": "assert_not_same",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `assert_not_same` on GdTest; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `assert_not_same()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gut",
       "surface": "GutTest",
       "name": "assert_not_typeof",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `assert_not_typeof` on GdTest; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `assert_not_typeof()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gut",
@@ -3142,8 +3142,8 @@
       "surface": "GutTest",
       "name": "assert_property_with_backing_variable",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `assert_property_with_backing_variable` on GdTest; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `assert_property_with_backing_variable()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gut",
@@ -3158,8 +3158,8 @@
       "surface": "GutTest",
       "name": "assert_push_error_count",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `assert_push_error_count` on GdTest; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `assert_push_error_count()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gut",
@@ -3174,8 +3174,8 @@
       "surface": "GutTest",
       "name": "assert_push_warning_count",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `assert_push_warning_count` on GdTest; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `assert_push_warning_count()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gut",
@@ -3190,56 +3190,56 @@
       "surface": "GutTest",
       "name": "assert_same",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `assert_same` on GdTest; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `assert_same()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gut",
       "surface": "GutTest",
       "name": "assert_set_property",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `assert_set_property` on GdTest; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `assert_set_property()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gut",
       "surface": "GutTest",
       "name": "assert_setget",
       "deprecated": true,
-      "status": "gap",
-      "detail": "no `assert_setget` on GdTest; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `assert_setget()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gut",
       "surface": "GutTest",
       "name": "assert_signal_emit_count",
       "deprecated": false,
-      "status": "flagged",
-      "detail": "manual: assert_signal_emit_count had optional arguments or an unsupported shape; convert it manually."
+      "status": "native",
+      "detail": ""
     },
     {
       "framework": "gut",
       "surface": "GutTest",
       "name": "assert_signal_emitted",
       "deprecated": false,
-      "status": "flagged",
-      "detail": "manual: assert_signal_emitted had optional arguments or an unsupported shape; convert it manually."
+      "status": "native",
+      "detail": ""
     },
     {
       "framework": "gut",
       "surface": "GutTest",
       "name": "assert_signal_emitted_with_parameters",
       "deprecated": false,
-      "status": "flagged",
-      "detail": "manual: assert_signal_emitted_with_parameters had optional arguments or an unsupported shape; convert it manually."
+      "status": "native",
+      "detail": ""
     },
     {
       "framework": "gut",
       "surface": "GutTest",
       "name": "assert_signal_not_emitted",
       "deprecated": false,
-      "status": "flagged",
-      "detail": "manual: assert_signal_not_emitted had optional arguments or an unsupported shape; convert it manually."
+      "status": "native",
+      "detail": ""
     },
     {
       "framework": "gut",
@@ -3278,8 +3278,8 @@
       "surface": "GutTest",
       "name": "assert_typeof",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `assert_typeof` on GdTest; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `assert_typeof()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gut",
@@ -3318,32 +3318,32 @@
       "surface": "GutTest",
       "name": "clear_signal_watcher",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `clear_signal_watcher` on GdTest; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `clear_signal_watcher()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gut",
       "surface": "GutTest",
       "name": "compare_deep",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `compare_deep` on GdTest; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `compare_deep()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gut",
       "surface": "GutTest",
       "name": "compare_shallow",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `compare_shallow` on GdTest; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `compare_shallow()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gut",
       "surface": "GutTest",
       "name": "did_wait_timeout",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `did_wait_timeout` on GdTest; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `did_wait_timeout()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gut",
@@ -3358,24 +3358,24 @@
       "surface": "GutTest",
       "name": "double_inner",
       "deprecated": true,
-      "status": "gap",
-      "detail": "no `double_inner` on GdTest; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `double_inner()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gut",
       "surface": "GutTest",
       "name": "double_scene",
       "deprecated": true,
-      "status": "gap",
-      "detail": "no `double_scene` on GdTest; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `double_scene()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gut",
       "surface": "GutTest",
       "name": "double_script",
       "deprecated": true,
-      "status": "gap",
-      "detail": "no `double_script` on GdTest; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `double_script()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gut",
@@ -3390,184 +3390,184 @@
       "surface": "GutTest",
       "name": "fail_test",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `fail_test` on GdTest; migration report does not mention it"
+      "status": "rewritten",
+      "detail": "-> fail"
     },
     {
       "framework": "gut",
       "surface": "GutTest",
       "name": "get_assert_count",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `get_assert_count` on GdTest; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `get_assert_count()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gut",
       "surface": "GutTest",
       "name": "get_call_count",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `get_call_count` on GdTest; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `get_call_count()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gut",
       "surface": "GutTest",
       "name": "get_call_parameters",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `get_call_parameters` on GdTest; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `get_call_parameters()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gut",
       "surface": "GutTest",
       "name": "get_double_strategy",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `get_double_strategy` on GdTest; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `get_double_strategy()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gut",
       "surface": "GutTest",
       "name": "get_elapsed_idle_frames",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `get_elapsed_idle_frames` on GdTest; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `get_elapsed_idle_frames()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gut",
       "surface": "GutTest",
       "name": "get_elapsed_msec",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `get_elapsed_msec` on GdTest; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `get_elapsed_msec()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gut",
       "surface": "GutTest",
       "name": "get_elapsed_physics_frames",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `get_elapsed_physics_frames` on GdTest; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `get_elapsed_physics_frames()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gut",
       "surface": "GutTest",
       "name": "get_elapsed_process_frames",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `get_elapsed_process_frames` on GdTest; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `get_elapsed_process_frames()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gut",
       "surface": "GutTest",
       "name": "get_elapsed_sec",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `get_elapsed_sec` on GdTest; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `get_elapsed_sec()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gut",
       "surface": "GutTest",
       "name": "get_elapsed_usec",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `get_elapsed_usec` on GdTest; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `get_elapsed_usec()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gut",
       "surface": "GutTest",
       "name": "get_errors",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `get_errors` on GdTest; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `get_errors()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gut",
       "surface": "GutTest",
       "name": "get_fail_count",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `get_fail_count` on GdTest; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `get_fail_count()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gut",
       "surface": "GutTest",
       "name": "get_logger",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `get_logger` on GdTest; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `get_logger()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gut",
       "surface": "GutTest",
       "name": "get_pass_count",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `get_pass_count` on GdTest; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `get_pass_count()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gut",
       "surface": "GutTest",
       "name": "get_pending_count",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `get_pending_count` on GdTest; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `get_pending_count()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gut",
       "surface": "GutTest",
       "name": "get_signal_emit_count",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `get_signal_emit_count` on GdTest; migration report does not mention it"
+      "status": "native",
+      "detail": ""
     },
     {
       "framework": "gut",
       "surface": "GutTest",
       "name": "get_signal_parameters",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `get_signal_parameters` on GdTest; migration report does not mention it"
+      "status": "native",
+      "detail": ""
     },
     {
       "framework": "gut",
       "surface": "GutTest",
       "name": "get_summary",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `get_summary` on GdTest; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `get_summary()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gut",
       "surface": "GutTest",
       "name": "get_summary_text",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `get_summary_text` on GdTest; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `get_summary_text()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gut",
       "surface": "GutTest",
       "name": "ignore_method_when_doubling",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `ignore_method_when_doubling` on GdTest; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `ignore_method_when_doubling()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gut",
       "surface": "GutTest",
       "name": "is_failing",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `is_failing` on GdTest; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `is_failing()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gut",
       "surface": "GutTest",
       "name": "is_passing",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `is_passing` on GdTest; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `is_passing()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gut",
@@ -3598,8 +3598,8 @@
       "surface": "GutTest",
       "name": "pause_before_teardown",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `pause_before_teardown` on GdTest; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `pause_before_teardown()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gut",
@@ -3614,56 +3614,56 @@
       "surface": "GutTest",
       "name": "print_tracked_errors",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `print_tracked_errors` on GdTest; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `print_tracked_errors()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gut",
       "surface": "GutTest",
       "name": "register_inner_classes",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `register_inner_classes` on GdTest; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `register_inner_classes()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gut",
       "surface": "GutTest",
       "name": "replace_node",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `replace_node` on GdTest; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `replace_node()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gut",
       "surface": "GutTest",
       "name": "reset_start_times",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `reset_start_times` on GdTest; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `reset_start_times()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gut",
       "surface": "GutTest",
       "name": "run_x_times",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `run_x_times` on GdTest; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `run_x_times()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gut",
       "surface": "GutTest",
       "name": "set_double_strategy",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `set_double_strategy` on GdTest; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `set_double_strategy()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gut",
       "surface": "GutTest",
       "name": "set_logger",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `set_logger` on GdTest; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `set_logger()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gut",
@@ -3678,24 +3678,24 @@
       "surface": "GutTest",
       "name": "simulate",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `simulate` on GdTest; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `simulate()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gut",
       "surface": "GutTest",
       "name": "skip_if_godot_version_lt",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `skip_if_godot_version_lt` on GdTest; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `skip_if_godot_version_lt()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gut",
       "surface": "GutTest",
       "name": "skip_if_godot_version_ne",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `skip_if_godot_version_ne` on GdTest; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: `skip_if_godot_version_ne()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run."
     },
     {
       "framework": "gut",
@@ -3711,15 +3711,15 @@
       "name": "use_parameters",
       "deprecated": false,
       "status": "flagged",
-      "detail": "blocked: Parameterized GUT tests need manual restructuring; v1 does not rewrite them."
+      "detail": "blocked: use_parameters() is only rewritten as the default of a test's single parameter, `func test_x(p = use_parameters(cases)):`; convert this one by hand."
     },
     {
       "framework": "gut",
       "surface": "GutTest",
       "name": "wait_for_signal",
       "deprecated": false,
-      "status": "flagged",
-      "detail": "manual: wait_for_signal() is not auto-migrated; use `await wait_until(func(): <flag set by the signal>, timeout_ms)` or await the signal directly."
+      "status": "native",
+      "detail": ""
     },
     {
       "framework": "gut",
@@ -3766,24 +3766,24 @@
       "surface": "GutTest",
       "name": "wait_until",
       "deprecated": false,
-      "status": "native",
-      "detail": ""
+      "status": "rewritten",
+      "detail": "-> wait_until"
     },
     {
       "framework": "gut",
       "surface": "GutTest",
       "name": "wait_while",
       "deprecated": false,
-      "status": "native",
-      "detail": ""
+      "status": "rewritten",
+      "detail": "-> wait_while"
     },
     {
       "framework": "gut",
       "surface": "GutTest",
       "name": "watch_signals",
       "deprecated": false,
-      "status": "flagged",
-      "detail": "manual: watch_signals() is not auto-migrated; expand to explicit gdtest per-signal assertions by hand."
+      "status": "native",
+      "detail": ""
     },
     {
       "framework": "gut",

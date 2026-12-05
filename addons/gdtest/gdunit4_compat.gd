@@ -63,10 +63,68 @@ func assert_vector3(value: Variant) -> Object:
 func assert_vector(value: Variant) -> Object:
 	return GDUNIT4_CHAIN.new(value, _h())
 
-# Signal asserter — fluent GDUnit4 style (1 arg, returns GdtSignalAssert).
-# This differs from GdTest.assert_signal which takes (node, sig, timeout_ms).
-func assert_signal(node: Object) -> Object:
-	return Gdt.assert_signal_of(node)
+# Signal asserter, gdUnit4 style: `await assert_signal(obj).wait_until(ms).is_emitted("sig", args...)`.
+# It sees emissions recorded since monitor_signals(obj), then waits for one up
+# to the timeout (2 s by default). This differs from GdTest.assert_signal(node, sig, timeout_ms).
+func assert_signal(instance: Object) -> CompatSignalAssert:
+	if not _monitored.has(instance.get_instance_id()):
+		monitor_signals(instance)
+	return CompatSignalAssert.new(instance, _monitored[instance.get_instance_id()])
+
+# instance id -> {signal name: [args of each emission]}
+var _monitored := {}
+
+# Records every signal `source` emits from now on, for assert_signal().
+func monitor_signals(source: Object, _auto_free := true) -> Object:
+	var record := {}
+	_monitored[source.get_instance_id()] = record
+	for info in source.get_signal_list():
+		var sig_name: String = info.name
+		record[sig_name] = []
+		source.connect(sig_name, func(...args: Array) -> void: record[sig_name].append(args))
+	return source
+
+class CompatSignalAssert:
+	extends RefCounted
+	var _source: Object
+	var _record: Dictionary
+	var _timeout_ms := 2000
+
+	func _init(source: Object, record: Dictionary) -> void:
+		_source = source
+		_record = record
+
+	func wait_until(timeout_ms := 2000) -> CompatSignalAssert:
+		_timeout_ms = timeout_ms
+		return self
+
+	func is_signal_exists(signal_name: String) -> CompatSignalAssert:
+		Gdt.expect(_source.has_signal(signal_name), "expected %s to have signal '%s'" % [_source, signal_name])
+		return self
+
+	func is_emitted(signal_name: String, ...args: Array) -> CompatSignalAssert:
+		var deadline := Time.get_ticks_msec() + _timeout_ms
+		while not _seen(signal_name, args) and Time.get_ticks_msec() < deadline:
+			await (Engine.get_main_loop() as SceneTree).process_frame
+		Gdt.expect(_seen(signal_name, args), "expected signal '%s'%s to be emitted within %d ms" % [signal_name, _args_text(args), _timeout_ms])
+		return self
+
+	func is_not_emitted(signal_name: String, ...args: Array) -> CompatSignalAssert:
+		var deadline := Time.get_ticks_msec() + _timeout_ms
+		while not _seen(signal_name, args) and Time.get_ticks_msec() < deadline:
+			await (Engine.get_main_loop() as SceneTree).process_frame
+		Gdt.expect(not _seen(signal_name, args), "expected signal '%s'%s not to be emitted" % [signal_name, _args_text(args)])
+		return self
+
+	# No arguments match any emission; otherwise they must match one (matchers allowed).
+	func _seen(signal_name: String, args: Array) -> bool:
+		for emitted in _record.get(signal_name, []):
+			if args.is_empty() or Gdt._args_match(emitted, args):
+				return true
+		return false
+
+	func _args_text(args: Array) -> String:
+		return "" if args.is_empty() else " with %s" % str(args)
 
 # ── Flat assertions (GUT-compatible names, also available in GDUnit4) ─────────
 
@@ -152,8 +210,105 @@ func create_temp_file(relative_path: String, file_name: String, mode: int = File
 	DirAccess.make_dir_recursive_absolute(dir)
 	return FileAccess.open(dir.path_join(file_name), mode)
 
-func scene_runner(packed: PackedScene) -> SceneRunner:
-	return SceneRunner.new(instantiate_scene(packed))
+# gdUnit4's runner: a scene path or a PackedScene, `runner.scene()`, invoke(),
+# get/set_property(), `await runner.simulate_frames(n)`, await_signal(). Input
+# simulation goes to gdtest's SceneRunner under the names the migrator uses.
+func scene_runner(scene: Variant, _verbose := false) -> CompatSceneRunner:
+	var packed: PackedScene = load(scene) if scene is String else scene
+	return CompatSceneRunner.new(SceneRunner.new(instantiate_scene(packed)))
+
+class CompatSceneRunner:
+	extends RefCounted
+	var _runner: SceneRunner
+
+	func _init(runner: SceneRunner) -> void:
+		_runner = runner
+
+	func scene() -> Node:
+		return _runner.scene
+
+	func invoke(name: String, ...args: Array) -> Variant:
+		return _runner.scene.callv(name, args)
+
+	func get_property(name: String) -> Variant:
+		return _runner.scene.get(name)
+
+	func set_property(name: String, value: Variant) -> bool:
+		if not name in _runner.scene:
+			return false
+		_runner.scene.set(name, value)
+		return true
+
+	func find_child(name: String, recursive := true, owned := false) -> Node:
+		return _runner.scene.find_child(name, recursive, owned)
+
+	# Each frame runs a process and a physics step, as frames do in a game.
+	func simulate_frames(frames: int, _delta_milli: int = -1) -> CompatSceneRunner:
+		var tree := Engine.get_main_loop() as SceneTree
+		for _i in frames:
+			await tree.process_frame
+			await tree.physics_frame
+		return self
+
+	func await_signal(signal_name: String, args := [], timeout := 2000) -> void:
+		var emitted := []
+		var on_emit := func(...got: Array) -> void: emitted.append(got)
+		_runner.scene.connect(signal_name, on_emit)
+		var deadline := Time.get_ticks_msec() + timeout
+		var seen := func() -> bool: return emitted.any(func(e): return args.is_empty() or Gdt._args_match(e, args))
+		while not seen.call() and Time.get_ticks_msec() < deadline:
+			await (Engine.get_main_loop() as SceneTree).process_frame
+		_runner.scene.disconnect(signal_name, on_emit)
+		Gdt.expect(seen.call(), "expected signal '%s' within %d ms" % [signal_name, timeout])
+
+	func simulate_key_pressed(key: Key, modifiers: int = 0) -> void:
+		_runner.simulate_key_pressed(key, modifiers)
+
+	func simulate_key_released(key: Key) -> void:
+		_runner.simulate_key_released(key)
+
+	func simulate_action_pressed(action: String) -> void:
+		_runner.simulate_action_pressed(action)
+
+	func simulate_action_released(action: String) -> void:
+		_runner.simulate_action_released(action)
+
+	func simulate_mouse_move(position: Vector2) -> void:
+		_runner.simulate_mouse_move(position)
+
+	func simulate_mouse_button_pressed(button: MouseButton, position: Vector2 = Vector2.ZERO) -> void:
+		_runner.simulate_mouse_button_pressed(button, position)
+
+	func simulate_mouse_button_released(button: MouseButton, position: Vector2 = Vector2.ZERO) -> void:
+		_runner.simulate_mouse_button_released(button, position)
+
+# ── gdUnit4 awaits ────────────────────────────────────────────────────────────
+
+func await_millis(timeout: int) -> void:
+	await get_tree().create_timer(timeout / 1000.0).timeout
+
+func await_idle_frame() -> void:
+	await get_tree().process_frame
+
+# Waits until `source` emits `signal_name` (with `args`, if given) and returns
+# the emission's arguments; fails after `timeout` ms.
+func await_signal_on(source: Object, signal_name: String, args: Array = [], timeout: int = 2000) -> Variant:
+	var emitted := []
+	var on_emit := func(...got: Array) -> void: emitted.append(got)
+	source.connect(signal_name, on_emit)
+	var deadline := Time.get_ticks_msec() + timeout
+	var find_match := func() -> Variant:
+		for e in emitted:
+			if args.is_empty() or Gdt._args_match(e, args):
+				return e
+		return null
+	while find_match.call() == null and Time.get_ticks_msec() < deadline:
+		await get_tree().process_frame
+	if source.is_connected(signal_name, on_emit):
+		source.disconnect(signal_name, on_emit)
+	var got: Variant = find_match.call()
+	Gdt.expect(got != null, "expected signal '%s' within %d ms" % [signal_name, timeout])
+	return null if got == null else (got[0] if got.size() == 1 else got)
 
 # ── Async helpers ─────────────────────────────────────────────────────────────
 
@@ -219,6 +374,30 @@ func assert_called_with(mock_obj: Object, method_name: String, args: Array, msg:
 	return Gdt.assert_called_with(mock_obj, method_name, args, msg)
 
 # ── Argument matchers (gdUnit4 names) ────────────────────────────────────────
+
+# gdUnit4 mocks: `do_return(v).on(mock).method(args)` stubs that call (matchers
+# allowed); `verify(mock, n).method(args)` checks it was made n times.
+func do_return(value: Variant) -> CompatStubber:
+	return CompatStubber.new(value)
+
+class CompatStubber:
+	extends RefCounted
+	var _value: Variant
+
+	func _init(value: Variant) -> void:
+		_value = value
+
+	func on(double: Object) -> Object:
+		double.__mode = ["stub", _value]
+		return double
+
+func verify(double: Object, times := 1) -> Object:
+	double.__mode = ["verify", times]
+	return double
+
+func verify_no_interactions(double: Object) -> bool:
+	var log: Array = double.__call_log
+	return Gdt.expect(log.is_empty(), "expected no interactions with the mock, got %s" % str(log.map(func(c): return c[0])))
 
 func any() -> Object:
 	return Gdt.any()
