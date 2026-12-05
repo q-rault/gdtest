@@ -9,7 +9,7 @@
 //!
 //!   CLI flag > environment variable > config file > built-in default
 
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 
@@ -52,6 +52,12 @@ pub struct GdtestConfig {
     /// Example: `["test/helpers/**", "test/mocks/**"]`
     #[serde(default)]
     pub exclude: Vec<String>,
+
+    /// Groups of test files that never run at the same time, such as tests
+    /// that write the same file: group name to globs (relative to the project
+    /// root). `## @group <name>` in a file's header adds it to a group too.
+    #[serde(default)]
+    pub groups: BTreeMap<String, Vec<String>>,
 
     #[serde(default)]
     pub profile: HashMap<String, ProfileConfig>,
@@ -251,6 +257,15 @@ pub fn load_include(project_path: &str) -> Vec<String> {
     }
 }
 
+/// Return the `groups` table, or an empty map. Unlike the other loaders, a
+/// config that does not parse is reported: running grouped tests side by
+/// side would bring back the flakiness the groups are there to stop.
+pub fn load_groups(project_path: &str) -> anyhow::Result<BTreeMap<String, Vec<String>>> {
+    Ok(load(Path::new(project_path))?
+        .map(|c| c.groups)
+        .unwrap_or_default())
+}
+
 /// Return the `exclude` discovery list from `gdtest.toml`, or an empty Vec.
 pub fn load_exclude(project_path: &str) -> Vec<String> {
     let Ok(Some(cfg)) = load(Path::new(project_path)) else {
@@ -263,7 +278,7 @@ pub fn load_exclude(project_path: &str) -> Vec<String> {
 mod tests {
     use std::collections::HashMap;
 
-    use super::{ConfigSource, GdtestConfig, ProfileConfig, find_config_file, load};
+    use super::{ConfigSource, GdtestConfig, ProfileConfig, find_config_file, load, load_groups};
 
     #[test]
     fn config_search_stops_at_the_project_root() {
@@ -311,6 +326,37 @@ mod tests {
         assert_eq!(cfg.exclude, vec!["test/manual/**"]);
         cfg.apply_profile("ci").unwrap();
         assert_eq!(cfg.fail_fast, Some(true));
+
+        std::fs::remove_dir_all(project).unwrap();
+    }
+
+    #[test]
+    fn groups_read_from_gdsuite_toml_and_gdtest_toml() {
+        let project = std::env::temp_dir().join(format!("gdtest-groups-{}", std::process::id()));
+        std::fs::create_dir_all(&project).unwrap();
+        std::fs::write(project.join("project.godot"), "").unwrap();
+        let path = project.to_string_lossy().to_string();
+
+        std::fs::write(
+            project.join("gdtest.toml"),
+            "[groups]\nnpc_data = [\"test/unit/test_npc_*.gd\"]\n",
+        )
+        .unwrap();
+        assert_eq!(
+            load_groups(&path).unwrap()["npc_data"],
+            ["test/unit/test_npc_*.gd"]
+        );
+
+        std::fs::remove_file(project.join("gdtest.toml")).unwrap();
+        std::fs::write(
+            project.join("gdsuite.toml"),
+            "[test.groups]\nsaves = [\"test/save_*.gd\", \"test/slots.gd\"]\n",
+        )
+        .unwrap();
+        assert_eq!(
+            load_groups(&path).unwrap()["saves"],
+            ["test/save_*.gd", "test/slots.gd"]
+        );
 
         std::fs::remove_dir_all(project).unwrap();
     }

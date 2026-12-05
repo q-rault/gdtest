@@ -29,7 +29,7 @@ plugins    = ["res://test/support/slack_reporter.gd"]  # see below
 
 GDSuite sets where Godot and the test harness are: `gdsuite init --godot-exe`
 records Godot's path for your machine (see [Configure](/configure)).
-A profile accepts the same keys except `godot_exe`, `include` and `plugins`.
+A profile accepts the same keys except `godot_exe`, `include`, `plugins` and `groups`.
 
 `exclude` is for your own folders. Hidden folders (`.godot`, `.git`…),
 `addons`, folders with a `.gdignore`, and nested Godot projects are always
@@ -53,6 +53,44 @@ Activate with `--profile`:
 ```sh
 gdtest test/ --profile ci
 ```
+
+## Groups
+
+gdtest runs the tests of several files at the same time. Tests that share
+something outside Godot, such as a file they write under `res://` or
+`user://`, can then break each other at random. Put their files in a group:
+no two tests of a group run at the same time, while the other tests keep
+running beside them.
+
+The `groups` setting lists each group's files. In `gdsuite.toml`, it is `[test.groups]`:
+
+```toml
+# gdsuite.toml
+[test.groups]
+npc_data = ["test/unit/test_npc_*.gd"]   # globs, relative to the project
+saves    = ["test/test_save.gd", "test/test_slots.gd"]
+```
+
+In `gdtest.toml`, the same table is `[groups]`:
+
+```toml
+# gdtest.toml
+[groups]
+npc_data = ["test/unit/test_npc_*.gd"]
+```
+
+A file can also join a group itself, with a `## @group` line in its header,
+before its first function:
+
+```gdscript
+extends GdTest
+## Saves NPCs to Mods/Test/Npcs/Npcs.json.
+## @group npc_data
+```
+
+A file can be in several groups; its tests then wait until all of them are
+free. The tests of one file are in its groups too, so they no longer run
+beside each other either.
 
 ## Environment variables
 

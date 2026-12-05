@@ -70,7 +70,14 @@ Under `--isolation=file` (default), one Godot process serves all tests in a
 file. Tests that mutate global singletons (`GameClock`, etc.) need
 `--isolation=test` to get a fresh process per test.
 
-**2. Signal lambda parameter count**
+**2. Files that share data on disk**
+
+GUT runs test files one after another; gdtest runs them in parallel. Tests
+that write the same file, such as a save or a mod's JSON under `res://` or
+`user://`, can then fail at random. Put those files in a
+[group](/docs/configuration#groups) so that they never run at the same time.
+
+**3. Signal lambda parameter count**
 
 GDScript 4 does not silently drop extra signal arguments. A signal with 3
 parameters must be connected with a lambda that accepts all 3:

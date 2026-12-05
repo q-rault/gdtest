@@ -13,14 +13,19 @@
 //!   which adds context to the failures and to worker crashes.
 //! - A mid-test worker crash (stdout close) is attributed to the
 //!   in-flight test and the queue item is retried on a fresh worker.
+//!
+//! Groups: a file can belong to groups, from `## @group <name>` in its header
+//! or the `groups` setting. While a test of a group runs, no other test of
+//! that group starts: a worker takes the first queued test whose groups are
+//! all free, and waits when none is.
 
-use std::collections::VecDeque;
+use std::collections::{HashMap, HashSet, VecDeque};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
 use anyhow::Result;
-use tokio::sync::{Mutex, mpsc};
+use tokio::sync::{Mutex, Notify, mpsc};
 
 use crate::protocol::{Command, Event};
 use crate::reporter::{Reporter, Summary};
@@ -38,6 +43,8 @@ pub struct TestItem {
     pub display_script: String,
     /// Effective isolation for this specific test item.
     pub isolation: IsolationMode,
+    /// Groups of the test's file. [`run`] fills them in.
+    pub groups: Vec<Arc<str>>,
 }
 
 impl TestItem {
@@ -48,8 +55,101 @@ impl TestItem {
             func,
             display_script,
             isolation,
+            groups: Vec::new(),
         }
     }
+}
+
+/// The tests left to run, and the groups the running tests hold.
+#[derive(Default)]
+struct Queue {
+    items: VecDeque<(TestItem, u32)>,
+    busy: HashSet<Arc<str>>,
+}
+
+enum Next {
+    Item(TestItem, u32),
+    /// Tests are left, but each shares a group with a running test.
+    Blocked,
+    Empty,
+}
+
+impl Queue {
+    fn take(&mut self) -> Next {
+        if self.items.is_empty() {
+            return Next::Empty;
+        }
+        let free = self
+            .items
+            .iter()
+            .position(|(it, _)| it.groups.iter().all(|g| !self.busy.contains(g)));
+        let Some(index) = free else {
+            return Next::Blocked;
+        };
+        let (item, retries) = self.items.remove(index).expect("index in range");
+        self.busy.extend(item.groups.iter().cloned());
+        Next::Item(item, retries)
+    }
+
+    fn release(&mut self, item: &TestItem) {
+        for g in &item.groups {
+            self.busy.remove(g);
+        }
+    }
+}
+
+/// Free the groups of `item`, which has stopped running, and wake the
+/// workers waiting for one.
+async fn release(queue: &Mutex<Queue>, freed: &Notify, item: &TestItem) {
+    if item.groups.is_empty() {
+        return;
+    }
+    queue.lock().await.release(item);
+    freed.notify_waiters();
+}
+
+/// Fill in each item's groups: those its file's header names, and those
+/// whose globs in the `groups` setting match its path.
+fn assign_groups(items: &mut [TestItem], project_path: &str) -> Result<()> {
+    let configured = crate::config::load_groups(project_path)?;
+    let project = std::path::Path::new(project_path);
+    let project = project
+        .canonicalize()
+        .unwrap_or_else(|_| project.to_path_buf());
+    let mut interned: HashMap<String, Arc<str>> = HashMap::new();
+    let mut by_file: HashMap<String, Vec<Arc<str>>> = HashMap::new();
+    for item in items.iter_mut() {
+        let groups = by_file
+            .entry(item.display_script.clone())
+            .or_insert_with(|| {
+                let mut names = Vec::new();
+                if let Ok(path) = gdtest_analysis::res_to_abs(&item.display_script, &project)
+                    && let Ok(source) = std::fs::read(&path)
+                {
+                    names = gdtest_analysis::file_groups(&source);
+                }
+                let rel = item.display_script.trim_start_matches("res://");
+                for (name, globs) in &configured {
+                    if !names.contains(name)
+                        && globs.iter().any(|g| gdtest_analysis::glob_match(g, rel))
+                    {
+                        names.push(name.clone());
+                    }
+                }
+                names
+                    .into_iter()
+                    .map(|n| {
+                        interned
+                            .entry(n.clone())
+                            .or_insert_with(|| n.into())
+                            .clone()
+                    })
+                    .collect()
+            })
+            .clone();
+        item.groups = groups;
+    }
+    Ok(())
 }
 
 #[derive(Debug, Clone)]
@@ -147,7 +247,7 @@ pub struct PoolOptions {
     pub retries: u32,
 }
 
-pub async fn run(items: Vec<TestItem>, opts: PoolOptions) -> Result<(Summary, Vec<PoolEvent>)> {
+pub async fn run(mut items: Vec<TestItem>, opts: PoolOptions) -> Result<(Summary, Vec<PoolEvent>)> {
     let PoolOptions {
         jobs,
         cfg,
@@ -168,9 +268,12 @@ pub async fn run(items: Vec<TestItem>, opts: PoolOptions) -> Result<(Summary, Ve
     // retry budget without a shared map.
     let total = items.len() as u32;
     reporter.set_total(total);
-    let queue: Arc<Mutex<VecDeque<(TestItem, u32)>>> = Arc::new(Mutex::new(
-        items.into_iter().map(|it| (it, retries)).collect(),
-    ));
+    assign_groups(&mut items, &cfg.project_path)?;
+    let queue = Arc::new(Mutex::new(Queue {
+        items: items.into_iter().map(|it| (it, retries)).collect(),
+        busy: HashSet::new(),
+    }));
+    let freed = Arc::new(Notify::new());
     let cancel = Arc::new(AtomicBool::new(false));
     let (ev_tx, mut ev_rx) = mpsc::unbounded_channel::<PoolEvent>();
 
@@ -189,6 +292,7 @@ pub async fn run(items: Vec<TestItem>, opts: PoolOptions) -> Result<(Summary, Ve
     let mut worker_tasks = Vec::with_capacity(jobs);
     for id in 0..jobs {
         let queue = queue.clone();
+        let freed = freed.clone();
         let cfg = cfg.clone();
         let cancel = cancel.clone();
         let ev_tx = ev_tx.clone();
@@ -197,6 +301,7 @@ pub async fn run(items: Vec<TestItem>, opts: PoolOptions) -> Result<(Summary, Ve
                 id,
                 cfg,
                 queue,
+                freed,
                 cancel,
                 ev_tx,
                 isolation,
@@ -267,7 +372,8 @@ pub async fn run(items: Vec<TestItem>, opts: PoolOptions) -> Result<(Summary, Ve
 async fn worker_loop(
     id: usize,
     cfg: Config,
-    queue: Arc<Mutex<VecDeque<(TestItem, u32)>>>,
+    queue: Arc<Mutex<Queue>>,
+    freed: Arc<Notify>,
     cancel: Arc<AtomicBool>,
     ev_tx: mpsc::UnboundedSender<PoolEvent>,
     _default_isolation: IsolationMode,
@@ -291,9 +397,18 @@ async fn worker_loop(
         if cancel.load(Ordering::SeqCst) {
             break;
         }
-        let entry = {
-            let mut q = queue.lock().await;
-            q.pop_front()
+        let entry = loop {
+            // Created before looking, so a release in between still wakes it.
+            let notified = freed.notified();
+            match queue.lock().await.take() {
+                Next::Item(item, retries) => break Some((item, retries)),
+                Next::Empty => break None,
+                Next::Blocked => {}
+            }
+            if cancel.load(Ordering::SeqCst) {
+                break None;
+            }
+            notified.await;
         };
         let Some((item, retries_left)) = entry else {
             break;
@@ -311,7 +426,8 @@ async fn worker_loop(
                 current_file: Some(item.display_script.clone()),
                 message: format!("send RunTest: {e}"),
             });
-            queue.lock().await.push_front((item, retries_left));
+            release(&queue, &freed, &item).await;
+            queue.lock().await.items.push_front((item, retries_left));
             if !try_respawn(&mut worker, &cfg, id, &ev_tx).await {
                 return;
             }
@@ -331,6 +447,7 @@ async fn worker_loop(
         .await;
         stderr_rx = new_rx;
         let had_result = maybe_result.is_some();
+        release(&queue, &freed, &item).await;
 
         if let Some(result) = maybe_result {
             // Test completed normally. Check retry eligibility:
@@ -348,7 +465,11 @@ async fn worker_loop(
                     item.func,
                     retries_left - 1,
                 );
-                queue.lock().await.push_front((item, retries_left - 1));
+                queue
+                    .lock()
+                    .await
+                    .items
+                    .push_front((item, retries_left - 1));
                 if item_isolation == IsolationMode::Test {
                     if !try_respawn(&mut worker, &cfg, id, &ev_tx).await {
                         return;
@@ -364,7 +485,7 @@ async fn worker_loop(
             // Only re-enqueue on a true infrastructure crash (stdout closed mid-test, not a timeout).
             // Timeouts return had_result=true so they use the normal retries budget above.
             if !had_result {
-                queue.lock().await.push_front((item, retries_left));
+                queue.lock().await.items.push_front((item, retries_left));
             }
             if !try_respawn(&mut worker, &cfg, id, &ev_tx).await {
                 return;
@@ -767,6 +888,51 @@ fn format_ready_failure(
 mod tests {
     use super::*;
     use crate::worker::DisplayMode;
+
+    fn grouped(func: &str, groups: &[&str]) -> (TestItem, u32) {
+        let mut item = TestItem::new("res://t.gd".into(), func.into(), IsolationMode::File);
+        item.groups = groups.iter().map(|g| Arc::from(*g)).collect();
+        (item, 0)
+    }
+
+    fn taken(q: &mut Queue) -> Option<String> {
+        match q.take() {
+            Next::Item(item, _) => Some(item.func),
+            Next::Blocked => None,
+            Next::Empty => Some("<empty>".into()),
+        }
+    }
+
+    #[test]
+    fn a_test_waits_while_its_group_is_held() {
+        let mut q = Queue {
+            items: [
+                grouped("a1", &["npc"]),
+                grouped("a2", &["npc"]),
+                grouped("free", &[]),
+                grouped("both", &["npc", "save"]),
+                grouped("s1", &["save"]),
+            ]
+            .into(),
+            busy: HashSet::new(),
+        };
+        assert_eq!(taken(&mut q).as_deref(), Some("a1"));
+        // a2 and both wait for npc; the others go past them.
+        assert_eq!(taken(&mut q).as_deref(), Some("free"));
+        assert_eq!(taken(&mut q).as_deref(), Some("s1"));
+        assert_eq!(taken(&mut q), None);
+
+        let (a1, _) = grouped("a1", &["npc"]);
+        q.release(&a1);
+        assert_eq!(taken(&mut q).as_deref(), Some("a2"));
+        q.release(&a1);
+        // both needs save too, which s1 still holds.
+        assert_eq!(taken(&mut q), None);
+        let (s1, _) = grouped("s1", &["save"]);
+        q.release(&s1);
+        assert_eq!(taken(&mut q).as_deref(), Some("both"));
+        assert_eq!(taken(&mut q).as_deref(), Some("<empty>"));
+    }
 
     /// A stand-in for Godot whose first `deaths` starts end before it's ready,
     /// after a banner when `banner`. Each start adds a line to `starts`.
