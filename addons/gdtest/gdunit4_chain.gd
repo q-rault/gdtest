@@ -18,6 +18,26 @@ func _fail(msg: String) -> void:
 	if _h != null and _h.has_method("expect"):
 		_h.expect(false, msg)
 
+# gdUnit4 6.x array and dictionary asserts take their expected values as
+# separate arguments (`contains_exactly(1, 2, 3)`) or as one array
+# (`contains_exactly([1, 2, 3])`): one array-type argument is the expected
+# array, anything else is the list of values, as gdUnit4's
+# _extract_variadic_value. gdtest's trailing `msg` argument is kept for other
+# values (strings, numbers, objects), where gdUnit4 takes a single argument.
+
+static func _is_array_type(v: Variant) -> bool:
+	var t := typeof(v)
+	return t == TYPE_ARRAY or (t >= TYPE_PACKED_BYTE_ARRAY and t < TYPE_MAX)
+
+static func _values(args: Array) -> Array:
+	if args.size() == 1 and _is_array_type(args[0]):
+		return Array(args[0])
+	return args
+
+# [expected, msg] for a call on a value that is not an array.
+static func _single(args: Array) -> Array:
+	return [args[0] if args.size() > 0 else null, String(args[1]) if args.size() > 1 else ""]
+
 # ── Base GdtAssertionChain methods ────────────────────────────────────────────
 
 func is_null(msg: String = "") -> Object:
@@ -100,35 +120,45 @@ func is_instance_of(klass: Variant, msg: String = "") -> Object:
 		_fail(msg if msg != "" else "expected instance of %s, got %s" % [str(klass), _value.get_class() if _value != null else "null"])
 	return self
 
-# contains/not_contains: arrays check all elements, strings/others use `in`.
-func contains(expected: Variant, msg: String = "") -> Object:
-	if expected is Array and _value is Array:
-		for item in (expected as Array):
+# contains/not_contains: arrays check every expected value, strings and others use `in`.
+func contains(...args: Array) -> Object:
+	if _value is Array:
+		for item in _values(args):
 			if not (item in (_value as Array)):
-				_fail(msg if msg != "" else "expected array to contain %s" % var_to_str(item))
-	elif not (_value != null and expected in _value):
-		_fail(msg if msg != "" else "expected %s to contain %s" % [var_to_str(_value), var_to_str(expected)])
+				_fail("expected array to contain %s" % var_to_str(item))
+		return self
+	var a := _single(args)
+	if not (_value != null and a[0] in _value):
+		_fail(a[1] if a[1] != "" else "expected %s to contain %s" % [var_to_str(_value), var_to_str(a[0])])
 	return self
 
-func not_contains(expected: Variant, msg: String = "") -> Object:
-	if expected is Array and _value is Array:
-		for item in (expected as Array):
+func not_contains(...args: Array) -> Object:
+	if _value is Array:
+		for item in _values(args):
 			if item in (_value as Array):
-				_fail(msg if msg != "" else "expected array not to contain %s" % var_to_str(item))
-	elif _value != null and expected in _value:
-		_fail(msg if msg != "" else "expected %s not to contain %s" % [var_to_str(_value), var_to_str(expected)])
+				_fail("expected array not to contain %s" % var_to_str(item))
+		return self
+	var a := _single(args)
+	if _value != null and a[0] in _value:
+		_fail(a[1] if a[1] != "" else "expected %s not to contain %s" % [var_to_str(_value), var_to_str(a[0])])
 	return self
 
 func does_not_contain(item: Variant, msg: String = "") -> Object:
-	return not_contains(item, msg)
+	return not_contains(item) if _value is Array else not_contains(item, msg)
 
 # ── GDUnit4 chain aliases ─────────────────────────────────────────────────────
 
-func is_equal(expected: Variant, msg: String = "") -> Object:
-	return is_equal_to(expected, msg)
+func is_equal(...args: Array) -> Object:
+	if _value is Array:
+		return is_equal_to(_values(args))
+	var a := _single(args)
+	return is_equal_to(a[0], a[1])
 
-func is_not_equal(expected: Variant, msg: String = "") -> Object:
-	return is_not_equal_to(expected, msg)
+func is_not_equal(...args: Array) -> Object:
+	if _value is Array:
+		return is_not_equal_to(_values(args))
+	var a := _single(args)
+	return is_not_equal_to(a[0], a[1])
 
 func is_greater(bound: Variant, msg: String = "") -> Object:
 	return is_greater_than(bound, msg)
@@ -279,47 +309,64 @@ func has_length(expected: int, msg: String = "") -> Object:
 		_fail(msg if msg != "" else 'expected length %d, got %d for "%s"' % [expected, length, _value])
 	return self
 
-func is_equal_ignoring_case(expected: String, msg: String = "") -> Object:
-	if (String(_value)).to_lower() != expected.to_lower():
-		_fail(msg if msg != "" else 'expected "%s" == "%s" (case-insensitive)' % [_value, expected])
+static func _lowered(arr: Array) -> Array:
+	return arr.map(func(v: Variant) -> Variant: return v.to_lower() if v is String or v is StringName else v)
+
+func is_equal_ignoring_case(...args: Array) -> Object:
+	if _value is Array:
+		var expected := _values(args)
+		if _lowered(_value) != _lowered(expected):
+			_fail("expected %s == %s (case-insensitive)" % [var_to_str(_value), var_to_str(expected)])
+		return self
+	var a := _single(args)
+	if (String(_value)).to_lower() != String(a[0]).to_lower():
+		_fail(a[1] if a[1] != "" else 'expected "%s" == "%s" (case-insensitive)' % [_value, a[0]])
 	return self
 
-func is_not_equal_ignoring_case(expected: String, msg: String = "") -> Object:
-	if (String(_value)).to_lower() == expected.to_lower():
-		_fail(msg if msg != "" else 'expected "%s" != "%s" (case-insensitive)' % [_value, expected])
+func is_not_equal_ignoring_case(...args: Array) -> Object:
+	if _value is Array:
+		var expected := _values(args)
+		if _lowered(_value) == _lowered(expected):
+			_fail("expected %s != %s (case-insensitive)" % [var_to_str(_value), var_to_str(expected)])
+		return self
+	var a := _single(args)
+	if (String(_value)).to_lower() == String(a[0]).to_lower():
+		_fail(a[1] if a[1] != "" else 'expected "%s" != "%s" (case-insensitive)' % [_value, a[0]])
 	return self
 
 # ── Array ─────────────────────────────────────────────────────────────────────
 
-func contains_exactly(expected: Array, msg: String = "") -> Object:
+func contains_exactly(...args: Array) -> Object:
+	var expected := _values(args)
 	var arr: Array = _value if _value is Array else []
 	if arr != expected:
-		_fail(msg if msg != "" else "expected %s == %s (order matters)" % [var_to_str(arr), var_to_str(expected)])
+		_fail("expected %s == %s (order matters)" % [var_to_str(arr), var_to_str(expected)])
 	return self
 
-func contains_exactly_in_any_order(expected: Array, msg: String = "") -> Object:
+func contains_exactly_in_any_order(...args: Array) -> Object:
+	var expected := _values(args)
 	var arr: Array = (_value if _value is Array else []).duplicate()
 	var exp: Array = expected.duplicate()
 	arr.sort()
 	exp.sort()
 	if arr != exp:
-		_fail(msg if msg != "" else "expected %s to contain exactly %s (any order)" % [var_to_str(_value), var_to_str(expected)])
+		_fail("expected %s to contain exactly %s (any order)" % [var_to_str(_value), var_to_str(expected)])
 	return self
 
 # ── Dict ──────────────────────────────────────────────────────────────────────
 
-func contains_keys(expected: Array, msg: String = "") -> Object:
+func contains_keys(...args: Array) -> Object:
 	var d: Dictionary = _value if _value is Dictionary else {}
-	for key in expected:
+	for key in _values(args):
 		if not d.has(key):
-			_fail(msg if msg != "" else "expected dict to contain key %s" % var_to_str(key))
+			_fail("expected dict to contain key %s" % var_to_str(key))
 	return self
 
-func not_contains_keys(expected: Array, msg: String = "") -> Object:
+func not_contains_keys(...args: Array) -> Object:
 	var d: Dictionary = _value if _value is Dictionary else {}
-	for key in expected:
+	for key in _values(args):
 		if d.has(key):
-			_fail(msg if msg != "" else "expected dict not to contain key %s" % var_to_str(key))
+			_fail("expected dict not to contain key %s" % var_to_str(key))
 	return self
 
 func contains_key_value(key: Variant, value: Variant, msg: String = "") -> Object:

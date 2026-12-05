@@ -131,11 +131,11 @@ and what the equivalent native gdtest call looks like.
 | `assert_str(v).ends_with(s)` | Same | `assert_string_ends_with(v, s)` |  |
 | `assert_str(v).is_equal_ignoring_case(e)` | Same | `Gdt.assert_str(v).is_equal_ignoring_case(e)` |  |
 | `assert_array(v).contains_exactly(arr)` | Same | `Gdt.assert_array(v).contains_exactly(arr)` |  |
-| `assert_array(v).contains_exactly(a, b, …)`, and the same for `contains_exactly_in_any_order`, `contains`, `is_equal` | `assert_array(v).contains_exactly([a, b, …])` | `Gdt.assert_array(v).contains_exactly([a, b, …])` | gdUnit4 6.x takes the values as separate arguments too; gdtest takes one array. Wrap them by hand: the migrator does not. |
-| `assert_array(v, type_check)` | `assert_array(v)` | `Gdt.assert_array(v)` | No `type_check` argument. |
+| `assert_array(v).contains_exactly(a, b, …)`, and the same for `contains_exactly_in_any_order`, `contains`, `not_contains`, `is_equal`, `is_not_equal`, `is_equal_ignoring_case` | Same | `Gdt.assert_array(v).contains_exactly([a, b, …])` | gdUnit4 6.x's separate arguments: one array argument is the expected array, as in gdUnit4. `Gdt` takes one array. |
+| `assert_array(v, type_check)` | Same | `Gdt.assert_array(v)` | `type_check` is accepted and ignored. |
 | `assert_array(v).contains_exactly_in_any_order(arr)` | Same | `Gdt.assert_array(v).contains_exactly_in_any_order(arr)` |  |
 | `assert_dict(v).contains_keys(keys)` | Same | `Gdt.assert_dict(v).contains_keys(keys)` |  |
-| `assert_dict(v).contains_keys(k1, k2, …)` | `assert_dict(v).contains_keys([k1, k2, …])` | `Gdt.assert_dict(v).contains_keys([k1, k2, …])` | gdUnit4 6.x takes the keys as separate arguments too; wrap them by hand. |
+| `assert_dict(v).contains_keys(k1, k2, …)`, `not_contains_keys(k1, k2, …)` | Same | `Gdt.assert_dict(v).contains_keys([k1, k2, …])` | gdUnit4 6.x's separate arguments. `Gdt` takes one array. |
 | `assert_dict(v).contains_key_value(k, v)` | Same | `Gdt.assert_dict(v).contains_key_value(k, v)` |  |
 | `override_failure_message(msg)`, `append_failure_message(msg)` | none | none | Gap — no fluent failure-message override. |
 | `assert_array(v).contains_same(...)`, `contains_same_exactly(...)`, `contains_same_exactly_in_any_order(...)`, `not_contains_same(...)` | none | none | Gap — no reference-identity collection assertion. |

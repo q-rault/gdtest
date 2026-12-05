@@ -33,6 +33,8 @@ func test_items_are_sorted() -> void:
 	inventory.add("sword")
 	inventory.add("apple")
 	assert_array(inventory.items()).contains_exactly(["apple", "sword"])
+	# gdUnit4 6.x form: the expected values as separate arguments.
+	assert_array(inventory.items()).contains_exactly("apple", "sword")
 	assert_array(inventory.items()).has_size(2).not_contains(["shield"])
 
 

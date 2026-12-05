@@ -232,3 +232,29 @@ func test_create_temp_file() -> void:
 func test_assert_array_accepts_packed_arrays() -> void:
 	assert_array(PackedStringArray(["a", "b"])).contains_exactly(["a", "b"])
 	assert_array(PackedInt32Array()).is_empty()
+
+# gdUnit4 6.x takes the expected values as separate arguments, or as one array.
+func test_assert_array_variadic_expected_values() -> void:
+	assert_array([1, 2, 3]).contains_exactly(1, 2, 3)
+	assert_array([3, 1, 2]).contains_exactly_in_any_order(1, 2, 3)
+	assert_array([1, 2, 3]).contains(1, 3)
+	assert_array([1, 2, 3]).contains(2)
+	assert_array([1, 2, 3]).not_contains(4, 5)
+	assert_array([1, 2]).is_equal(1, 2)
+	assert_array([1, 2]).is_not_equal(2, 1)
+	assert_array(["A", "b"]).is_equal_ignoring_case("a", "B")
+	assert_array(["A"]).is_not_equal_ignoring_case("b")
+	assert_array([1, 2]).contains_exactly(PackedInt32Array([1, 2]))
+	assert_array([1, 2], false).has_size(2)
+
+func test_assert_dict_variadic_keys() -> void:
+	var d := {"a": 1, "b": 2}
+	assert_dict(d).contains_keys("a", "b")
+	assert_dict(d).not_contains_keys("c", "d")
+
+# Other values keep one expected value and gdtest's optional message.
+func test_single_value_asserts_keep_the_message_argument() -> void:
+	assert_str("hello").contains("ell", "custom message")
+	assert_str("Hello").is_equal_ignoring_case("hELLO", "custom message")
+	assert_int(3).is_equal(3, "custom message")
+	assert_that({"a": 1}).is_equal({"a": 1})
