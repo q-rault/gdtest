@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-05 15:48 UTC",
+  "generated_at": "2026-12-05 16:03 UTC",
   "gdtest_version": "0.2.19",
   "versions": {
     "gut": "v9.7.1",
@@ -9,35 +9,35 @@
     "gut": {
       "total": 121,
       "deprecated_excluded": 9,
-      "native": 39,
+      "native": 45,
       "rewritten": 10,
       "hook": 4,
-      "flagged": 67,
+      "flagged": 61,
       "gap": 1,
-      "works_pct": 43.8,
+      "works_pct": 48.8,
       "reported_pct": 99.2
     },
     "gut/GutTest": {
       "total": 121,
       "deprecated_excluded": 9,
-      "native": 39,
+      "native": 45,
       "rewritten": 10,
       "hook": 4,
-      "flagged": 67,
+      "flagged": 61,
       "gap": 1,
-      "works_pct": 43.8,
+      "works_pct": 48.8,
       "reported_pct": 99.2
     },
     "gdunit4": {
       "total": 315,
       "deprecated_excluded": 4,
-      "native": 198,
+      "native": 211,
       "rewritten": 2,
       "hook": 4,
-      "flagged": 58,
-      "gap": 53,
-      "works_pct": 64.8,
-      "reported_pct": 83.2
+      "flagged": 50,
+      "gap": 48,
+      "works_pct": 68.9,
+      "reported_pct": 84.8
     },
     "gdunit4/GdUnitTestSuite": {
       "total": 87,
@@ -207,13 +207,13 @@
     "gdunit4/GdUnitSceneRunner": {
       "total": 36,
       "deprecated_excluded": 3,
-      "native": 10,
+      "native": 23,
       "rewritten": 2,
       "hook": 0,
-      "flagged": 8,
-      "gap": 16,
-      "works_pct": 33.3,
-      "reported_pct": 55.6
+      "flagged": 0,
+      "gap": 11,
+      "works_pct": 69.4,
+      "reported_pct": 69.4
     }
   },
   "rows": [
@@ -1486,16 +1486,16 @@
       "surface": "GdUnitSceneRunner",
       "name": "get_global_mouse_position",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `get_global_mouse_position` on CompatSceneRunner; migration report does not mention it"
+      "status": "native",
+      "detail": ""
     },
     {
       "framework": "gdunit4",
       "surface": "GdUnitSceneRunner",
       "name": "get_mouse_position",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `get_mouse_position` on CompatSceneRunner; migration report does not mention it"
+      "status": "native",
+      "detail": ""
     },
     {
       "framework": "gdunit4",
@@ -1510,8 +1510,8 @@
       "surface": "GdUnitSceneRunner",
       "name": "get_screen_touch_drag_position",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `get_screen_touch_drag_position` on CompatSceneRunner; migration report does not mention it"
+      "status": "native",
+      "detail": ""
     },
     {
       "framework": "gdunit4",
@@ -1550,8 +1550,8 @@
       "surface": "GdUnitSceneRunner",
       "name": "set_mouse_position",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `set_mouse_position` on CompatSceneRunner; migration report does not mention it"
+      "status": "native",
+      "detail": ""
     },
     {
       "framework": "gdunit4",
@@ -1662,72 +1662,72 @@
       "surface": "GdUnitSceneRunner",
       "name": "simulate_mouse_move_absolute",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `simulate_mouse_move_absolute` on CompatSceneRunner; migration report does not mention it"
+      "status": "native",
+      "detail": ""
     },
     {
       "framework": "gdunit4",
       "surface": "GdUnitSceneRunner",
       "name": "simulate_mouse_move_relative",
       "deprecated": false,
-      "status": "flagged",
-      "detail": "blocked: Relative mouse movement has no gdtest equivalent in v1."
+      "status": "native",
+      "detail": ""
     },
     {
       "framework": "gdunit4",
       "surface": "GdUnitSceneRunner",
       "name": "simulate_screen_touch_drag",
       "deprecated": false,
-      "status": "flagged",
-      "detail": "blocked: Touch simulation helpers have no gdtest equivalent in v1."
+      "status": "native",
+      "detail": ""
     },
     {
       "framework": "gdunit4",
       "surface": "GdUnitSceneRunner",
       "name": "simulate_screen_touch_drag_absolute",
       "deprecated": false,
-      "status": "flagged",
-      "detail": "blocked: Touch simulation helpers have no gdtest equivalent in v1."
+      "status": "native",
+      "detail": ""
     },
     {
       "framework": "gdunit4",
       "surface": "GdUnitSceneRunner",
       "name": "simulate_screen_touch_drag_drop",
       "deprecated": false,
-      "status": "flagged",
-      "detail": "blocked: Touch simulation helpers have no gdtest equivalent in v1."
+      "status": "native",
+      "detail": ""
     },
     {
       "framework": "gdunit4",
       "surface": "GdUnitSceneRunner",
       "name": "simulate_screen_touch_drag_relative",
       "deprecated": false,
-      "status": "flagged",
-      "detail": "blocked: Touch simulation helpers have no gdtest equivalent in v1."
+      "status": "native",
+      "detail": ""
     },
     {
       "framework": "gdunit4",
       "surface": "GdUnitSceneRunner",
       "name": "simulate_screen_touch_press",
       "deprecated": false,
-      "status": "flagged",
-      "detail": "blocked: Touch simulation helpers have no gdtest equivalent in v1."
+      "status": "native",
+      "detail": ""
     },
     {
       "framework": "gdunit4",
       "surface": "GdUnitSceneRunner",
       "name": "simulate_screen_touch_pressed",
       "deprecated": false,
-      "status": "flagged",
-      "detail": "blocked: Touch simulation helpers have no gdtest equivalent in v1."
+      "status": "native",
+      "detail": ""
     },
     {
       "framework": "gdunit4",
       "surface": "GdUnitSceneRunner",
       "name": "simulate_screen_touch_release",
       "deprecated": false,
-      "status": "flagged",
-      "detail": "blocked: Touch simulation helpers have no gdtest equivalent in v1."
+      "status": "native",
+      "detail": ""
     },
     {
       "framework": "gdunit4",
@@ -2878,16 +2878,16 @@
       "surface": "GutTest",
       "name": "assert_engine_error",
       "deprecated": false,
-      "status": "flagged",
-      "detail": "blocked: Engine error assertions have no safe canonical gdtest rewrite in v1."
+      "status": "native",
+      "detail": ""
     },
     {
       "framework": "gut",
       "surface": "GutTest",
       "name": "assert_engine_error_count",
       "deprecated": false,
-      "status": "flagged",
-      "detail": "blocked: Engine error assertions have no safe canonical gdtest rewrite in v1."
+      "status": "native",
+      "detail": ""
     },
     {
       "framework": "gut",
@@ -3158,8 +3158,8 @@
       "surface": "GutTest",
       "name": "assert_push_error_count",
       "deprecated": false,
-      "status": "flagged",
-      "detail": "manual: `assert_push_error_count()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run."
+      "status": "native",
+      "detail": ""
     },
     {
       "framework": "gut",
@@ -3174,8 +3174,8 @@
       "surface": "GutTest",
       "name": "assert_push_warning_count",
       "deprecated": false,
-      "status": "flagged",
-      "detail": "manual: `assert_push_warning_count()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run."
+      "status": "native",
+      "detail": ""
     },
     {
       "framework": "gut",
@@ -3478,8 +3478,8 @@
       "surface": "GutTest",
       "name": "get_errors",
       "deprecated": false,
-      "status": "flagged",
-      "detail": "manual: `get_errors()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run."
+      "status": "native",
+      "detail": ""
     },
     {
       "framework": "gut",
@@ -3614,8 +3614,8 @@
       "surface": "GutTest",
       "name": "print_tracked_errors",
       "deprecated": false,
-      "status": "flagged",
-      "detail": "manual: `print_tracked_errors()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run."
+      "status": "native",
+      "detail": ""
     },
     {
       "framework": "gut",

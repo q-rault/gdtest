@@ -505,7 +505,7 @@ func test_attack():
 
 func test_watch():
     watch_signals(self)
-    assert_engine_error("boom")
+    use_parameters([1, 2, 3])
 "#,
         )
         .unwrap();

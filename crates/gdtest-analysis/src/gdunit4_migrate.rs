@@ -143,14 +143,6 @@ pub fn migrate_gdunit4_source(source: &[u8], _res_path: &str) -> GdUnit4Migratio
                 message: "verify_signal() is not auto-migrated in v1; inspect the watcher state manually.".to_string(),
             });
         }
-        if original_line.contains("@GdUnitTestParameters") {
-            blocked.push(GdUnit4MigrationIssue {
-                line: line_no,
-                pattern: "@GdUnitTestParameters".to_string(),
-                message: "Annotation-driven parameterized tests are not auto-migrated in v1."
-                    .to_string(),
-            });
-        }
         if original_line.contains("GdUnitTuple") || original_line.contains("tuple(") {
             blocked.push(GdUnit4MigrationIssue {
                 line: line_no,
@@ -166,13 +158,8 @@ pub fn migrate_gdunit4_source(source: &[u8], _res_path: &str) -> GdUnit4Migratio
                 message: "Annotation-driven mock injection is not auto-migrated in v1.".to_string(),
             });
         }
-        if original_line.contains("RETURN_DEEP_STUB") {
-            blocked.push(GdUnit4MigrationIssue {
-                line: line_no,
-                pattern: "RETURN_DEEP_STUB".to_string(),
-                message: "Deep stubs have no gdtest equivalent in v1.".to_string(),
-            });
-        }
+        // mock(klass, RETURN_DEEP_STUB) and the other mock modes stay as they
+        // are: GdTestCompatGdUnit has them, with gdUnit4 6.2.3's behaviour.
         if original_line.contains("verify_no_more_interactions(") {
             blocked.push(GdUnit4MigrationIssue {
                 line: line_no,
@@ -195,20 +182,9 @@ pub fn migrate_gdunit4_source(source: &[u8], _res_path: &str) -> GdUnit4Migratio
                 message: "InputFactory helpers are not auto-migrated in v1.".to_string(),
             });
         }
-        if original_line.contains("simulate_mouse_move_relative(") {
-            blocked.push(GdUnit4MigrationIssue {
-                line: line_no,
-                pattern: "simulate_mouse_move_relative(...)".to_string(),
-                message: "Relative mouse movement has no gdtest equivalent in v1.".to_string(),
-            });
-        }
-        if original_line.contains("simulate_screen_touch_") {
-            blocked.push(GdUnit4MigrationIssue {
-                line: line_no,
-                pattern: "simulate_screen_touch_*".to_string(),
-                message: "Touch simulation helpers have no gdtest equivalent in v1.".to_string(),
-            });
-        }
+        // The runner's simulate_screen_touch_*(), get_screen_touch_drag_position(),
+        // simulate_mouse_move_relative/absolute() and get/set_mouse_position()
+        // stay as they are: CompatSceneRunner has them, as gdUnit4's runner.
         if original_line.contains("override_failure_message(") {
             blocked.push(GdUnit4MigrationIssue {
                 line: line_no,
@@ -409,9 +385,9 @@ fn rewrite_method_name(
 /// gdUnit4 runs `func test_x(a, b, test_parameters := [[1, 2], [3, 4]]):` once per
 /// row, spreading it over the other parameters. gdtest does the same with the
 /// rows returned by a companion `get_test_x_cases()`: declare it, and drop the
-/// `test_parameters` parameter. gdUnit4 also takes it as `_test_parameters`
-/// (GdFunctionArgument.ARG_PARAMETERIZED_TEST), which keeps Godot's
-/// unused-parameter warning quiet.
+/// `test_parameters` parameter. gdUnit4 also takes `_test_parameters`, and rows
+/// from a call (`:= make_rows()`) or a property (`:= rows`): the cases function
+/// returns the same expression, evaluated on the suite as gdUnit4 does.
 fn rewrite_test_parameters(
     text: &str,
     indent_unit: &str,
@@ -650,10 +626,8 @@ func test_scene() -> void:
     fn flags_unsupported_patterns() {
         let src = br#"extends GdUnitTestSuite
 
-@GdUnitTestParameters([
-    tuple("a", "b")
-])
 func test_params() -> void:
+    var t = tuple("a", "b")
     var m = mock(MyType, RETURN_DEEP_STUB)
     monitor_signals(self)
     verify_signal(self)
@@ -670,14 +644,9 @@ func test_params() -> void:
         assert!(
             out.blocked
                 .iter()
-                .any(|i| i.pattern == "@GdUnitTestParameters")
-        );
-        assert!(
-            out.blocked
-                .iter()
                 .any(|i| i.pattern == "GdUnitTuple / tuple(...)")
         );
-        assert!(out.blocked.iter().any(|i| i.pattern == "RETURN_DEEP_STUB"));
+        assert!(!out.blocked.iter().any(|i| i.pattern.contains("DEEP_STUB")));
         assert!(
             out.blocked
                 .iter()
@@ -769,6 +738,22 @@ func test_params() -> void:
     }
 
     #[test]
+    fn rewrites_underscore_and_provider_test_parameters() {
+        let src = b"extends GdUnitTestSuite\n\nvar rows := [[1], [2]]\n\nfunc make_rows() -> Array:\n\treturn [[3]]\n\n@warning_ignore(\"unused_parameter\")\nfunc test_a(a: int, _test_parameters := [[1], [2]]) -> void:\n\tpass\n\nfunc test_b(a: int, test_parameters := make_rows()) -> void:\n\tpass\n\nfunc test_c(a: int, _test_parameters: Array = rows) -> void:\n\tpass\n";
+        let out = migrate_gdunit4_source(src, "res://test/p_test.gd");
+        let text = String::from_utf8(out.source).unwrap();
+        assert!(text.contains("func get_test_a_cases() -> Array:\n\treturn [[1], [2]]\n\nfunc test_a(a: int) -> void:\n"), "{text}");
+        assert!(text.contains("func get_test_b_cases() -> Array:\n\treturn make_rows()\n\nfunc test_b(a: int) -> void:\n"), "{text}");
+        assert!(
+            text.contains(
+                "func get_test_c_cases() -> Array:\n\treturn rows\n\nfunc test_c(a: int) -> void:\n"
+            ),
+            "{text}"
+        );
+        assert_eq!(out.status, GdUnit4MigrationStatus::CandidateForExecution);
+    }
+
+    #[test]
     fn rewrites_scene_runner_release_methods_on_the_runner() {
         let src = br#"extends GdUnitTestSuite
 
@@ -784,6 +769,19 @@ func test_input():
         assert!(text.contains("runner.simulate_key_released(KEY_A)"));
         assert!(text.contains("runner.simulate_mouse_button_released(MOUSE_BUTTON_LEFT)"));
         assert!(!text.contains("_release("));
+    }
+
+    #[test]
+    fn keeps_touch_and_animated_pointer_calls() {
+        let src = b"extends GdUnitTestSuite\n\nfunc test_touch() -> void:\n\tvar runner := scene_runner(\"res://pad.tscn\")\n\trunner.simulate_screen_touch_pressed(0, Vector2(1, 1))\n\tawait runner.simulate_screen_touch_drag_drop(0, Vector2.ZERO, Vector2(9, 0), 0.2)\n\tawait runner.simulate_mouse_move_relative(Vector2(5, 0), 0.1)\n\tawait runner.simulate_mouse_move_absolute(Vector2(5, 0), 0.1)\n";
+        let out = migrate_gdunit4_source(src, "res://test/touch_test.gd");
+        let text = String::from_utf8(out.source).unwrap();
+        assert_eq!(
+            out.status,
+            GdUnit4MigrationStatus::CandidateForExecution,
+            "{text}"
+        );
+        assert!(text.contains("\tawait runner.simulate_mouse_move_relative(Vector2(5, 0), 0.1)\n"));
     }
 
     #[test]

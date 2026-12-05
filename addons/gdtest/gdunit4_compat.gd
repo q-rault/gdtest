@@ -458,6 +458,7 @@ class CompatSceneRunner:
 		_runner.simulate_action_released(action)
 
 	func simulate_mouse_move(position: Vector2) -> void:
+		_last_mouse_position = position
 		_runner.simulate_mouse_move(position)
 
 	func simulate_mouse_button_pressed(button: MouseButton, position: Vector2 = Vector2.ZERO) -> void:
@@ -465,6 +466,175 @@ class CompatSceneRunner:
 
 	func simulate_mouse_button_released(button: MouseButton, position: Vector2 = Vector2.ZERO) -> void:
 		_runner.simulate_mouse_button_released(button, position)
+
+	# ── Mouse position, animated moves and touch, as gdUnit4 6.2.3's runner ──
+
+	# Where the last mouse event of the runner was sent; null before any.
+	var _last_mouse_position: Variant = null
+	# Moved by a Tween during an animated move or touch drag.
+	var _tweened_mouse_position := Vector2.ZERO
+	var _tweened_touch_position := Vector2.ZERO
+	# Touch index -> where that touch is.
+	var _touch_positions := {}
+
+	func get_mouse_position() -> Vector2:
+		if _last_mouse_position != null:
+			return _last_mouse_position
+		return _runner.scene.get_viewport().get_mouse_position()
+
+	func get_global_mouse_position() -> Vector2:
+		return (Engine.get_main_loop() as SceneTree).root.get_mouse_position()
+
+	func set_mouse_position(position: Vector2) -> CompatSceneRunner:
+		var ev := InputEventMouseMotion.new()
+		ev.position = position
+		ev.global_position = position
+		_send_mouse(ev)
+		return self
+
+	# Moves the mouse by `relative` over `time` seconds, one motion event per
+	# frame along a Tween of `trans_type`.
+	func simulate_mouse_move_relative(relative: Vector2, time: float = 1.0, trans_type: Tween.TransitionType = Tween.TRANS_LINEAR) -> CompatSceneRunner:
+		return await _animate_mouse_to(get_mouse_position() + relative, time, trans_type)
+
+	func simulate_mouse_move_absolute(position: Vector2, time: float = 1.0, trans_type: Tween.TransitionType = Tween.TRANS_LINEAR) -> CompatSceneRunner:
+		return await _animate_mouse_to(position, time, trans_type)
+
+	# A tap: press then release at once.
+	func simulate_screen_touch_pressed(index: int, position: Vector2, double_tap := false) -> CompatSceneRunner:
+		simulate_screen_touch_press(index, position, double_tap)
+		simulate_screen_touch_release(index)
+		return self
+
+	# With `input_devices/pointing/emulate_mouse_from_touch` (the default), a
+	# touch also moves the mouse and presses its left button, as on a device.
+	func simulate_screen_touch_press(index: int, position: Vector2, double_tap := false) -> CompatSceneRunner:
+		if _emulate_mouse_from_touch():
+			set_mouse_position(position)
+			_mouse_button(MOUSE_BUTTON_LEFT, true)
+		var ev := InputEventScreenTouch.new()
+		ev.window_id = _runner.scene.get_window().get_window_id()
+		ev.index = index
+		ev.position = position
+		ev.double_tap = double_tap
+		ev.pressed = true
+		_runner.scene.get_viewport().push_input(ev)
+		_touch_positions[index] = position
+		return self
+
+	func simulate_screen_touch_release(index: int, double_tap := false) -> CompatSceneRunner:
+		if _emulate_mouse_from_touch():
+			_mouse_button(MOUSE_BUTTON_LEFT, false)
+		var ev := InputEventScreenTouch.new()
+		ev.window_id = _runner.scene.get_window().get_window_id()
+		ev.index = index
+		ev.position = get_screen_touch_drag_position(index)
+		ev.pressed = false
+		ev.double_tap = double_tap
+		_runner.scene.get_viewport().push_input(ev)
+		return self
+
+	# Drags touch `index` by `relative` over `time` seconds, then lifts it.
+	func simulate_screen_touch_drag_relative(index: int, relative: Vector2, time: float = 1.0, trans_type: Tween.TransitionType = Tween.TRANS_LINEAR) -> CompatSceneRunner:
+		return await _drag_touch_to(index, get_screen_touch_drag_position(index) + relative, time, trans_type)
+
+	func simulate_screen_touch_drag_absolute(index: int, position: Vector2, time: float = 1.0, trans_type: Tween.TransitionType = Tween.TRANS_LINEAR) -> CompatSceneRunner:
+		return await _drag_touch_to(index, position, time, trans_type)
+
+	# Touches at `position`, drags to `drop_position` over `time` seconds and lifts.
+	func simulate_screen_touch_drag_drop(index: int, position: Vector2, drop_position: Vector2, time: float = 1.0, trans_type: Tween.TransitionType = Tween.TRANS_LINEAR) -> CompatSceneRunner:
+		simulate_screen_touch_press(index, position)
+		return await _drag_touch_to(index, drop_position, time, trans_type)
+
+	# One drag event of touch `index` to `position`. As in gdUnit4 6.2.3, its
+	# `relative` is the previous position minus the new one.
+	func simulate_screen_touch_drag(index: int, position: Vector2) -> CompatSceneRunner:
+		if _emulate_mouse_from_touch():
+			_move_mouse(position)
+		var ev := InputEventScreenDrag.new()
+		ev.window_id = _runner.scene.get_window().get_window_id()
+		ev.index = index
+		ev.position = position
+		ev.relative = _touch_positions.get(index, position) - position
+		ev.velocity = ev.relative / _process_delta()
+		ev.pressure = 1.0
+		_touch_positions[index] = position
+		_runner.scene.get_viewport().push_input(ev)
+		return self
+
+	# Where touch `index` was pressed or last dragged by simulate_screen_touch_drag().
+	# As in gdUnit4, the animated drags do not move it.
+	func get_screen_touch_drag_position(index: int) -> Vector2:
+		if _touch_positions.has(index):
+			return _touch_positions[index]
+		push_error("No touch drag position for index '%d' is set!" % index)
+		return Vector2.ZERO
+
+	func _emulate_mouse_from_touch() -> bool:
+		return ProjectSettings.get_setting("input_devices/pointing/emulate_mouse_from_touch", true)
+
+	func _process_delta() -> float:
+		return (Engine.get_main_loop() as SceneTree).root.get_process_delta_time()
+
+	func _send_mouse(ev: InputEventMouse) -> void:
+		ev.button_mask = Input.get_mouse_button_mask()
+		_last_mouse_position = ev.position
+		Input.parse_input_event(ev)
+		Input.flush_buffered_events()
+
+	func _move_mouse(position: Vector2) -> void:
+		var ev := InputEventMouseMotion.new()
+		ev.position = position
+		ev.global_position = position
+		ev.relative = position - get_mouse_position()
+		_send_mouse(ev)
+
+	func _mouse_button(button: MouseButton, pressed: bool) -> void:
+		var ev := InputEventMouseButton.new()
+		ev.button_index = button
+		ev.pressed = pressed
+		ev.position = get_mouse_position()
+		ev.global_position = ev.position
+		_send_mouse(ev)
+
+	func _animate_mouse_to(target: Vector2, time: float, trans_type: Tween.TransitionType) -> CompatSceneRunner:
+		var tree := Engine.get_main_loop() as SceneTree
+		_tweened_mouse_position = get_mouse_position()
+		tree.create_tween().tween_property(self, "_tweened_mouse_position", target, time).set_trans(trans_type)
+		while not get_mouse_position().is_equal_approx(target):
+			_move_mouse(_tweened_mouse_position)
+			await tree.process_frame
+		return self
+
+	func _drag_touch_to(index: int, target: Vector2, time: float, trans_type: Tween.TransitionType) -> CompatSceneRunner:
+		var tree := Engine.get_main_loop() as SceneTree
+		var viewport := _runner.scene.get_viewport()
+		var ev := InputEventScreenDrag.new()
+		ev.window_id = _runner.scene.get_window().get_window_id()
+		ev.index = index
+		ev.position = get_screen_touch_drag_position(index)
+		ev.pressure = 1.0
+		_tweened_touch_position = ev.position
+		tree.create_tween().tween_property(self, "_tweened_touch_position", target, time).set_trans(trans_type)
+		while not _tweened_touch_position.is_equal_approx(target):
+			if _emulate_mouse_from_touch():
+				_move_mouse(ev.position)
+			ev.relative = _tweened_touch_position - ev.position
+			ev.velocity = ev.relative / _process_delta()
+			ev.position = _tweened_touch_position
+			viewport.push_input(ev.duplicate())
+			await tree.process_frame
+		if _emulate_mouse_from_touch():
+			_move_mouse(target)
+			_mouse_button(MOUSE_BUTTON_LEFT, false)
+		var drop := InputEventScreenTouch.new()
+		drop.window_id = ev.window_id
+		drop.index = index
+		drop.position = target
+		drop.pressed = false
+		viewport.push_input(drop)
+		await tree.process_frame
+		return self
 
 # ── gdUnit4 awaits ────────────────────────────────────────────────────────────
 
@@ -527,8 +697,21 @@ func watch_signal(obj: Object, signal_name: String) -> Object:
 func mock_singleton(name: String) -> Object:
 	return Gdt.mock_singleton(name)
 
-func mock(klass: GDScript, auto_free_obj: bool = true) -> Object:
-	return Gdt.mock(klass, auto_free_obj)
+# gdUnit4's mock modes. gdUnit4 6.2.3 declares RETURN_DEEP_STUB but does not
+# implement it: such a mock returns defaults, as with RETURN_DEFAULTS (null for
+# an object), and so does this one. CALL_REAL_FUNC calls the real methods that
+# are not stubbed: a partial mock.
+const RETURN_DEFAULTS := "RETURN_DEFAULTS"
+const CALL_REAL_FUNC := "CALL_REAL_FUNC"
+const RETURN_DEEP_STUB := "RETURN_DEEP_STUB"
+
+# `mock(klass, mode)` as in gdUnit4; a bool second argument is gdtest's auto_free.
+func mock(klass: GDScript, mock_mode: Variant = RETURN_DEFAULTS) -> Object:
+	if mock_mode is bool:
+		return Gdt.mock(klass, mock_mode)
+	if mock_mode == CALL_REAL_FUNC:
+		return Gdt.partial_mock(klass)
+	return Gdt.mock(klass)
 
 # A spy on an object, or (as in gdUnit4) on a Callable.
 func spy(real: Variant, auto_free_obj: bool = true) -> Variant:

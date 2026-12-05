@@ -622,6 +622,20 @@ async fn end_suite(worker: &mut Worker, file: &str, timeout_ms: u64) -> bool {
     true
 }
 
+/// Drops from `runtime_errors` one stderr line per script error the test
+/// expected. A line still to come is no error of the test either: the pool
+/// only counts the lines seen before the result.
+fn drop_expected_errors(runtime_errors: &mut Vec<String>, expected: &mut Vec<String>) {
+    for message in expected.drain(..) {
+        if let Some(i) = runtime_errors
+            .iter()
+            .position(|line| line.contains(&message))
+        {
+            runtime_errors.remove(i);
+        }
+    }
+}
+
 /// Drive one RunTest round-trip.
 ///
 /// Returns `(crashed, result, stderr_rx)`:
@@ -640,6 +654,8 @@ async fn run_one_test(
 ) -> (bool, Option<PoolEvent>, mpsc::UnboundedReceiver<String>) {
     let mut runtime_errors: Vec<String> = Vec::new();
     let mut pre_start_errors: Vec<String> = Vec::new();
+    // Script errors the test expected: their stderr lines are not its errors.
+    let mut expected_errors: Vec<String> = Vec::new();
     let mut saw_start = false;
     let now = tokio::time::Instant::now();
     let mut deadline = now + Duration::from_millis(timeout_ms);
@@ -672,6 +688,7 @@ async fn run_one_test(
                         });
                     }
                     Ok(Event::TestPass { name, us }) => {
+                        drop_expected_errors(&mut runtime_errors, &mut expected_errors);
                         let ev = if runtime_errors.is_empty() {
                             PoolEvent::TestPass { worker: id, file: item.display_script.clone(), name: name.clone(), us }
                         } else {
@@ -695,6 +712,7 @@ async fn run_one_test(
                         }
                     }
                     Ok(Event::TestFail { name, us, mut failures, details }) => {
+                        drop_expected_errors(&mut runtime_errors, &mut expected_errors);
                         for e in runtime_errors.drain(..) {
                             failures.push(format!("runtime error: {e}"));
                         }
@@ -758,6 +776,9 @@ async fn run_one_test(
                     // directly; TestBatchDone signals the RunTest is complete.
                     Ok(Event::TestBatchDone) => {
                         return (false, cancelled.then(timed_out), stderr_rx);
+                    }
+                    Ok(Event::ExpectedErrors { messages }) => {
+                        expected_errors.extend(messages);
                     }
                     Ok(Event::Uses { paths }) => {
                         let _ = ev_tx.send(PoolEvent::Uses {

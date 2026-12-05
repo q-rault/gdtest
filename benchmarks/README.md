@@ -129,8 +129,8 @@ Baseline (`benchmarks/coverage/baseline.md`), GUT v9.7.1 and gdUnit4 v6.2.3:
 
 | | Functions | Works | Works or flagged | Silent gaps |
 | --- | ---: | ---: | ---: | ---: |
-| GUT | 121 | 34.7% | 45.5% | 66 |
-| gdUnit4 | 315 | 46.7% | 60.3% | 125 |
+| GUT | 121 | 48.8% | 99.2% | 1 |
+| gdUnit4 | 315 | 61.0% | 83.8% | 51 |
 
 Weighted by real usage, it looks different. Across GUT's own test suite (112 files, 3,580 calls), **72%** of calls migrate to something gdtest can run. The most-called functions that still need work are flagged ones: `double`, `watch_signals` and `use_parameters`. The most-called silent gaps are `assert_almost_ne`, `get_logger` and `is_failing`.
 
