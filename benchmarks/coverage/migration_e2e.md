@@ -1,6 +1,6 @@
 ## GUT `v9.7.1`: migrated suite vs original
 
-gdtest 0.2.17, generated 2026-12-05 09:44 UTC. Each test GUT ran on its own suite, after `gdtest migrate gut` and a run with gdtest. GUT's suite tests GUT itself, so it calls parts of its API that game tests rarely use: the absolute numbers say less than the changes since the baseline.
+gdtest 0.2.17, generated 2026-12-05 10:10 UTC. Each test GUT ran on its own suite, after `gdtest migrate gut` and a run with gdtest. GUT's suite tests GUT itself, so it calls parts of its API that game tests rarely use: the absolute numbers say less than the changes since the baseline.
 
 | Bucket | Tests | Meaning |
 | --- | ---: | --- |
@@ -120,20 +120,20 @@ The migrated file still calls something gdtest does not have, and the migrator d
 
 ## gdUnit4 `v6.2.3`: migrated suite vs original
 
-gdtest 0.2.17, generated 2026-12-05 09:45 UTC. Each test gdUnit4 ran on its own suite, after `gdtest migrate gdunit4` and a run with gdtest. gdUnit4's suite tests gdUnit4 itself, so it calls parts of its API that game tests rarely use: the absolute numbers say less than the changes since the baseline.
+gdtest 0.2.17, generated 2026-12-05 10:10 UTC. Each test gdUnit4 ran on its own suite, after `gdtest migrate gdunit4` and a run with gdtest. gdUnit4's suite tests gdUnit4 itself, so it calls parts of its API that game tests rarely use: the absolute numbers say less than the changes since the baseline.
 
 | Bucket | Tests | Meaning |
 | --- | ---: | --- |
-| Migrated and pass | 127 | no migrator warning, passes in gdtest |
-| **Behaviour regressions** | 73 | no migrator warning, passes in gdUnit4, fails or does not run in gdtest (57 in files that do not load) |
-| Flagged | 722 | migrator asked for a manual follow-up (163 pass anyway) |
+| Migrated and pass | 141 | no migrator warning, passes in gdtest |
+| **Behaviour regressions** | 60 | no migrator warning, passes in gdUnit4, fails or does not run in gdtest (39 in files that do not load) |
+| Flagged | 721 | migrator asked for a manual follow-up (164 pass anyway) |
 | Not convertible | 356 | blocked pattern, or file not migrated |
 | Not passing in gdUnit4 | 31 | failed, skipped or pending upstream: not compared |
 | Total | 1309 | |
 
-Of the tests migrated without a warning, 63.5% behave the same.
+Of the tests migrated without a warning, 70.1% behave the same.
 
-Migrator: 148 files (29 clean, 119 with follow-ups), 696 blocked patterns, 2822 manual follow-ups.
+Migrator: 148 files (31 clean, 117 with follow-ups), 696 blocked patterns, 2797 manual follow-ups.
 
 ### Regressions in files that do not load
 
@@ -141,7 +141,6 @@ The migrated file still calls something gdtest does not have, and the migrator d
 
 | Tests | Files | Reason |
 | ---: | ---: | --- |
-| 18 | 1 | parse error: Function "assert_error()" not found in base self. |
 | 15 | 1 | parse error: Invalid argument for "spy()" function: argument N should be "Object" but is "Callable". |
 | 8 | 1 | parse error: Function "any_vector2i()" not found in base self. |
 | 6 | 3 | parse error: Function "assert_failure_await()" not found in base self. |
@@ -159,12 +158,17 @@ The migrated file still calls something gdtest does not have, and the migrator d
 | 1 | 1 | error: `test_split_argumens2` takes N argument(s) and has no `get_test_split_argumens2_cases` to provide them |
 | 1 | 1 | error: `test_split_argumens3` takes N argument(s) and has no `get_test_split_argumens3_cases` to provide them |
 | 1 | 1 | error: `test_split_argumens4` takes N argument(s) and has no `get_test_split_argumens4_cases` to provide them |
+| 1 | 1 | error: script error: Invalid call. Nonexistent function 'is_valid' in base 'RefCounted (GdUnit4Chain)'. (<path> in test_get_parameters) (stderr: SCRIPT ERROR: I |
+| 1 | 1 | error: `test_get_parameters_with_underscored_numbers` takes N argument(s) and has no `get_test_get_parameters_with_underscored_numbers_cases` to provide them |
+| 1 | 1 | error: `test_resolve_parameters_with_array_functions` takes N argument(s) and has no `get_test_resolve_parameters_with_array_functions_cases` to provide them |
+| 1 | 1 | expected Array[Array]([[Object(Resource,"resource_local_to_scene":false,"resource_name":"","script":null) , Object(Resource,"resource_local_to_scene":false,"res |
+| 1 | 1 | error: `test_strip_number_separators` takes N argument(s) and has no `get_test_strip_number_separators_cases` to provide them |
 | 1 | 1 | expected instance of <GDScriptNativeClass#-N>, got null at <path>   N \| assert_object(parameters[N]).is_instanceof(Node).is_valid() script error: Error calling  |
 | 1 | 1 | error: `test_get_parameters_of_unresolvable_property_path` takes N argument(s) and has no `get_test_get_parameters_of_unresolvable_property_path_cases` to provi |
 | 1 | 1 | expected Array[Resource("uid://detmb7mbkklb", "<path> "<path> , Object(RefCounted,"script":Resource("uid://detmb7mbkklb", "<path> , Object(RefCounted,"script":R |
 | 1 | 1 | error: script error: Invalid type in function 'has_length' in base 'RefCounted (GdUnit4Chain)'. Cannot convert argument N from int to String. (<path> in test_pa |
 | 1 | 1 | expected instance of (<path> got RefCounted at <path>   N \| assert_object(any()).is_instanceof(AnyArgumentMatcher) |
-| 1 | 1 | expected "<RefCounted#-N>" == "any()" at <path>   N \| assert_str(str(any())).is_equal("any()") |
+| 1 | 1 | expected "<matcher>" == "any()" at <path>   N \| assert_str(str(any())).is_equal("any()") |
 | 1 | 1 | expected instance of (<path> got RefCounted at <path>   N \| assert_object(any_class(Node)).is_instanceof(AnyClazzArgumentMatcher) |
 | 1 | 1 | error: script error: Parse Error: Parameter "a0" has no static type. (Warning treated as error.) (gdscript://-N.gd:N in GDScript::reload) \| Parse Error: Functio |
 | 1 | 1 | error: script error: Parse Error: "for" iterator variable "p" has no static type. (Warning treated as error.) (gdscript://-N.gd:N in GDScript::reload) \| Invalid |
@@ -173,11 +177,11 @@ The migrated file still calls something gdtest does not have, and the migrator d
 
 | Tests | File |
 | ---: | --- |
-| 18 | `addons/gdUnit4/test/core/parameters/GdInlineParameterSetResolverTest.gd` |
 | 15 | `addons/gdUnit4/test/spy/GdUnitSpyCallableTest.gd` |
 | 8 | `addons/gdUnit4/test/matchers/AnyBuildInTypeArgumentMatcherTest.gd` |
 | 6 | `addons/gdUnit4/test/core/parameters/GdCallableParameterSetResolverTest.gd` |
 | 5 | `addons/gdUnit4/test/cmd/CmdCommandHandlerTest.gd` |
+| 5 | `addons/gdUnit4/test/core/parameters/GdInlineParameterSetResolverTest.gd` |
 | 2 | `addons/gdUnit4/test/GdUnitAwaiterTest.gd` |
 | 2 | `addons/gdUnit4/test/asserts/GdUnitVariantAssertThatTest.gd` |
 | 2 | `addons/gdUnit4/test/core/GdUnitSignalAwaiterTest.gd` |
@@ -242,7 +246,7 @@ The migrated file still calls something gdtest does not have, and the migrator d
 
 ## dimensionfall `326d270` (GUT tests): migrated suite vs original
 
-gdtest 0.2.17, generated 2026-12-05 09:43 UTC. Each test GUT ran in the dimensionfall project, after `gdtest migrate gut` and a run with gdtest.
+gdtest 0.2.17, generated 2026-12-05 10:09 UTC. Each test GUT ran in the dimensionfall project, after `gdtest migrate gut` and a run with gdtest.
 
 | Bucket | Tests | Meaning |
 | --- | ---: | --- |
@@ -291,7 +295,7 @@ The migrated file still calls something gdtest does not have, and the migrator d
 
 ## friendslop-template `0688903` (GUT tests): migrated suite vs original
 
-gdtest 0.2.17, generated 2026-12-05 09:43 UTC. Each test GUT ran in the friendslop-template project, after `gdtest migrate gut` and a run with gdtest.
+gdtest 0.2.17, generated 2026-12-05 10:09 UTC. Each test GUT ran in the friendslop-template project, after `gdtest migrate gut` and a run with gdtest.
 
 | Bucket | Tests | Meaning |
 | --- | ---: | --- |
@@ -331,7 +335,7 @@ The migrated file still calls something gdtest does not have, and the migrator d
 
 ## beehave `fe58915` (gdUnit4 tests): migrated suite vs original
 
-gdtest 0.2.17, generated 2026-12-05 09:43 UTC. Each test gdUnit4 ran in the beehave project, after `gdtest migrate gdunit4` and a run with gdtest.
+gdtest 0.2.17, generated 2026-12-05 10:09 UTC. Each test gdUnit4 ran in the beehave project, after `gdtest migrate gdunit4` and a run with gdtest.
 
 | Bucket | Tests | Meaning |
 | --- | ---: | --- |
@@ -385,62 +389,17 @@ Migrator: 29 files (23 clean, 6 with follow-ups), 0 blocked patterns, 6 manual f
 
 ## health-hitbox-hurtbox `c9d2185` (gdUnit4 tests): migrated suite vs original
 
-gdtest 0.2.17, generated 2026-12-05 09:43 UTC. Each test gdUnit4 ran in the health-hitbox-hurtbox project, after `gdtest migrate gdunit4` and a run with gdtest.
+gdtest 0.2.17, generated 2026-12-05 10:09 UTC. Each test gdUnit4 ran in the health-hitbox-hurtbox project, after `gdtest migrate gdunit4` and a run with gdtest.
 
 | Bucket | Tests | Meaning |
 | --- | ---: | --- |
-| Migrated and pass | 70 | no migrator warning, passes in gdtest |
-| **Behaviour regressions** | 41 | no migrator warning, passes in gdUnit4, fails or does not run in gdtest (8 in files that do not load) |
-| Flagged | 2 | migrator asked for a manual follow-up (0 pass anyway) |
+| Migrated and pass | 113 | no migrator warning, passes in gdtest |
+| **Behaviour regressions** | 0 | no migrator warning, passes in gdUnit4, fails or does not run in gdtest (0 in files that do not load) |
+| Flagged | 0 | migrator asked for a manual follow-up (0 pass anyway) |
 | Not convertible | 0 | blocked pattern, or file not migrated |
 | Not passing in gdUnit4 | 0 | failed, skipped or pending upstream: not compared |
 | Total | 113 | |
 
-Of the tests migrated without a warning, 63.1% behave the same.
+Of the tests migrated without a warning, 100.0% behave the same.
 
-Migrator: 16 files (14 clean, 2 with follow-ups), 0 blocked patterns, 2 manual follow-ups.
-
-### Regressions in files that do not load
-
-The migrated file still calls something gdtest does not have, and the migrator did not warn about it. One line usually fails a whole file.
-
-| Tests | Files | Reason |
-| ---: | ---: | --- |
-| 8 | 2 | parse error: Function "assert_error()" not found in base self. |
-
-### Regressions in tests that run and fail
-
-| Tests | Files | Reason |
-| ---: | ---: | --- |
-| 14 | 6 | expected Object(Resource,"resource_local_to_scene":false,"resource_name":"","script":Resource("uid://hrwhd52e5mkq", "<path>  == Object(RefCounted,"script":Resou |
-| 11 | 3 | expected Object(Resource,"resource_local_to_scene":false,"resource_name":"","script":Resource("uid://cobp4qehnuq77", "<path>  == Object(RefCounted,"script":Reso |
-| 6 | 4 | expected apply_all_actions([]) to be called N time(s), got N at gdscript://-N.gd:N script error: Assertion failed: `_to_string()` Is not implemented! (<path> in |
-| 1 | 1 | expected signal 'already_dead' with [<RefCounted#-N>] not to be emitted at <path>   N \| await assert_signal(signals).wait_until(N).is_not_emitted(SIG_ALREADY_DE |
-| 1 | 1 | expected signal 'already_full' with [<RefCounted#-N>] not to be emitted at <path>   N \| await assert_signal(signals).wait_until(N).is_not_emitted(SIG_ALREADY_FU |
-
-### Regressions by file
-
-| Tests | File |
-| ---: | --- |
-| 5 | `test/basic_hurt_box_2d_test.gd` |
-| 5 | `test/basic_hurt_box_3d_test.gd` |
-| 4 | `test/hurt_box_2d_test.gd` |
-| 4 | `test/hurt_box_3d_test.gd` |
-| 3 | `test/basic_hit_box_2d_test.gd` |
-| 3 | `test/basic_hit_box_3d_test.gd` |
-| 3 | `test/basic_hit_scan_2d_test.gd` |
-| 3 | `test/basic_hit_scan_3d_test.gd` |
-| 2 | `test/health_test.gd` |
-| 2 | `test/hit_scan_2d_test.gd` |
-| 2 | `test/hit_scan_3d_test.gd` |
-| 1 | `test/health_action_test.gd` |
-| 1 | `test/health_modified_action_test.gd` |
-| 1 | `test/health_modifier_test.gd` |
-| 1 | `test/hit_box_2d_test.gd` |
-| 1 | `test/hit_box_3d_test.gd` |
-
-### Why tests are flagged or not convertible
-
-| Tests | Migrator issue |
-| ---: | --- |
-| 2 | flagged: assert_error() |
+Migrator: 16 files (16 clean, 0 with follow-ups), 0 blocked patterns, 0 manual follow-ups.

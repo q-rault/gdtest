@@ -167,7 +167,7 @@ and what the equivalent native gdtest call looks like.
 
 | gdUnit4 | GdTestCompatGdUnit | GdTest (native) | Notes |
 | --- | --- | --- | --- |
-| `await assert_signal(node).is_emitted("sig")` | Same | `await assert_signal(node, "sig")` | Sees emissions since `monitor_signals(node)`, then waits up to `wait_until(ms)` (2 s by default). |
+| `await assert_signal(node).is_emitted("sig")` | Same | `await assert_signal(node, "sig")` | Sees emissions since `monitor_signals(node)`, then waits up to `wait_until(ms)` (2 s by default). As in gdUnit4, a matched emission is consumed: a later assertion no longer sees it. |
 | `await assert_signal(node).is_not_emitted("sig")` | Same | `await assert_no_signal(node, "sig")` | |
 | `await assert_signal(node).is_emitted("sig", a, b)`, `is_emitted("sig", [a, b])`, `is_emitted(node.sig, …)` | Same | `await assert_signal_with_args(node, "sig", [a, b])` | Matchers such as `any_int()` work. The arguments may come one by one or as one array, and the signal by name or as a `Signal`, as in gdUnit4. |
 | `monitor_signals(obj)` | Same | `watch_signal(obj, sig)` | Records every signal of `obj`. |
@@ -184,6 +184,7 @@ and what the equivalent native gdtest call looks like.
 | `do_return(value).on(mock).method(args)` | Same | Direct; arguments may be matchers. |
 | `verify(mock, times).method(args)` | Same | Direct; arguments may be matchers. |
 | `verify_no_interactions(mock)` | Same | Direct. |
+| A matcher class of your own, `extends GdUnitArgumentMatcher` with `is_match(value)` | Same | The migrator rewrites the base to `RefCounted`: any object with `is_match()` is a matcher, in `is_equal()`, `contains()`, `verify()` and `do_return()`, at any depth of arrays and dictionaries. |
 | `RETURN_DEEP_STUB` mocks | none | Gap — no deep-stub strategy. |
 | `reset(mock)` | recreate mock | Gap — no reset helper. |
 | `verify_no_more_interactions(mock)` | `get_call_log(mock)` and a size check | Gap — no dedicated helper. |
@@ -224,15 +225,16 @@ and what the equivalent native gdtest call looks like.
 ### Assertions on failures, functions, results and errors
 
 gdUnit4 can assert on another assertion's failure, on a function's value over
-time, on a `GdUnitResult`, and on engine errors. gdtest has none of these; the
-migrator flags each call.
+time, on a `GdUnitResult`, and on engine errors. gdtest has only the checks on
+logged errors (`assert_error`); the migrator flags the others.
 
 | gdUnit4 | gdtest | Notes |
 | --- | --- | --- |
 | `assert_failure(fn)`, `assert_failure_await(fn)` and `is_failed()`, `is_success()`, `has_message()`, `starts_with_message()`, `contains_message()`, `has_line()`, `has_stack_trace()` | none | Gap — gdtest's own suite checks failures through the reporter. |
+| `await assert_error(fn).is_push_error(msg)`, `is_push_warning(msg)`, `is_success()` | Same | Runs `fn` and checks what Godot logged; `msg` may be a matcher such as `any_string()`. |
+| `assert_error(fn).is_runtime_error(msg)` | none | Gap — gdtest fails a test on any runtime error, even an expected one. The migrator flags it. |
 | `assert_func(obj, name)` and its chain | `await wait_until(predicate, timeout_ms)` | Gap — rewrite as a predicate. |
 | `assert_result(r)` and `is_error()`, `is_value()`, `is_warning()` | none | Gap — `GdUnitResult` is gdUnit4's type. |
-| `assert_error(fn)` and `is_push_error()`, `is_push_warning()`, `is_runtime_error()` | `assert_push_error(text)` | Gap — gdtest sees only errors raised with `Gdt.push_error()`. |
 | `error_as_string()`, `is_failure()`, `set_active_test_case()`, `discard_error_interupted_by_timeout()`, `collect_orphan_node_details()`, `ResourcePath()` | none | Internal to gdUnit4's runner; tests do not need them. |
 
 ### Parameterized tests and annotations

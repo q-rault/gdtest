@@ -1,6 +1,6 @@
 # GUT / gdUnit4 API coverage of gdtest migration
 
-Generated 2026-12-04 20:52 UTC with gdtest 0.2.17.
+Generated 2026-12-05 10:07 UTC with gdtest 0.2.17.
 
 Upstream versions: gut `v9.7.1`, gdunit4 `v6.2.3`
 
@@ -11,7 +11,7 @@ Deprecated upstream functions are listed but left out of the percentages. "Works
 | gut | **all** | 121 | 39 | 10 | 4 | 67 | 1 | 43.8% | 99.2% |
 | gut | GutTest | 121 | 39 | 10 | 4 | 67 | 1 | 43.8% | 99.2% |
 | gdunit4 | **all** | 315 | 173 | 2 | 4 | 80 | 56 | 56.8% | 82.2% |
-| gdunit4 | GdUnitTestSuite | 87 | 39 | 0 | 4 | 44 | 0 | 49.4% | 100.0% |
+| gdunit4 | GdUnitTestSuite | 87 | 40 | 0 | 4 | 43 | 0 | 50.6% | 100.0% |
 | gdunit4 | GdUnitArrayAssert | 23 | 15 | 0 | 0 | 2 | 6 | 65.2% | 73.9% |
 | gdunit4 | GdUnitBoolAssert | 8 | 6 | 0 | 0 | 2 | 0 | 75.0% | 100.0% |
 | gdunit4 | GdUnitDictionaryAssert | 17 | 12 | 0 | 0 | 2 | 3 | 70.6% | 82.4% |
@@ -19,7 +19,7 @@ Deprecated upstream functions are listed but left out of the percentages. "Works
 | gdunit4 | GdUnitFileAssert | 10 | 2 | 0 | 0 | 2 | 6 | 20.0% | 40.0% |
 | gdunit4 | GdUnitFloatAssert | 18 | 16 | 0 | 0 | 2 | 0 | 88.9% | 100.0% |
 | gdunit4 | GdUnitFuncAssert | 9 | 6 | 0 | 0 | 2 | 1 | 66.7% | 88.9% |
-| gdunit4 | GdUnitGodotErrorAssert | 10 | 4 | 0 | 0 | 2 | 4 | 40.0% | 60.0% |
+| gdunit4 | GdUnitGodotErrorAssert | 10 | 3 | 0 | 0 | 3 | 4 | 30.0% | 60.0% |
 | gdunit4 | GdUnitIntAssert | 19 | 17 | 0 | 0 | 2 | 0 | 89.5% | 100.0% |
 | gdunit4 | GdUnitObjectAssert | 13 | 8 | 0 | 0 | 2 | 3 | 61.5% | 76.9% |
 | gdunit4 | GdUnitResultAssert | 12 | 5 | 0 | 0 | 2 | 5 | 41.7% | 58.3% |
@@ -55,10 +55,10 @@ Deprecated upstream functions are listed but left out of the percentages. "Works
 | gdunit4 | GdUnitFileAssert | `is_null` | no `is_null` on GdtFileAssert; migration report does not mention it |
 | gdunit4 | GdUnitFileAssert | `is_script` | no `is_script` on GdtFileAssert; migration report does not mention it |
 | gdunit4 | GdUnitFuncAssert | `wait_until` | no `wait_until` on Gdunit4Chain; migration report does not mention it |
-| gdunit4 | GdUnitGodotErrorAssert | `is_push_error` | no `is_push_error` on Gdunit4Chain; migration report does not mention it |
-| gdunit4 | GdUnitGodotErrorAssert | `is_push_warning` | no `is_push_warning` on Gdunit4Chain; migration report does not mention it |
-| gdunit4 | GdUnitGodotErrorAssert | `is_runtime_error` | no `is_runtime_error` on Gdunit4Chain; migration report does not mention it |
-| gdunit4 | GdUnitGodotErrorAssert | `is_success` | no `is_success` on Gdunit4Chain; migration report does not mention it |
+| gdunit4 | GdUnitGodotErrorAssert | `is_equal` | no `is_equal` on CompatErrorAssert; migration report does not mention it |
+| gdunit4 | GdUnitGodotErrorAssert | `is_not_equal` | no `is_not_equal` on CompatErrorAssert; migration report does not mention it |
+| gdunit4 | GdUnitGodotErrorAssert | `is_not_null` | no `is_not_null` on CompatErrorAssert; migration report does not mention it |
+| gdunit4 | GdUnitGodotErrorAssert | `is_null` | no `is_null` on CompatErrorAssert; migration report does not mention it |
 | gdunit4 | GdUnitObjectAssert | `is_inheriting` | no `is_inheriting` on Gdunit4Chain; migration report does not mention it |
 | gdunit4 | GdUnitObjectAssert | `is_not_inheriting` | no `is_not_inheriting` on Gdunit4Chain; migration report does not mention it |
 | gdunit4 | GdUnitObjectAssert | `is_valid` | no `is_valid` on Gdunit4Chain; migration report does not mention it |
@@ -109,6 +109,7 @@ Deprecated upstream functions are listed but left out of the percentages. "Works
 | gdunit4 | GdUnitFuncAssert | `append_failure_message` | blocked: Fluent failure-message appends are not supported by the compat layer. |
 | gdunit4 | GdUnitFuncAssert | `override_failure_message` | blocked: Fluent failure-message overrides are not supported by the compat layer. |
 | gdunit4 | GdUnitGodotErrorAssert | `append_failure_message` | blocked: Fluent failure-message appends are not supported by the compat layer. |
+| gdunit4 | GdUnitGodotErrorAssert | `is_runtime_error` | manual: gdtest fails a test on any runtime error, even an expected one: remove the check, or the file will not run. |
 | gdunit4 | GdUnitGodotErrorAssert | `override_failure_message` | blocked: Fluent failure-message overrides are not supported by the compat layer. |
 | gdunit4 | GdUnitIntAssert | `append_failure_message` | blocked: Fluent failure-message appends are not supported by the compat layer. |
 | gdunit4 | GdUnitIntAssert | `override_failure_message` | blocked: Fluent failure-message overrides are not supported by the compat layer. |
@@ -151,7 +152,6 @@ Deprecated upstream functions are listed but left out of the percentages. "Works
 | gdunit4 | GdUnitTestSuite | `any_vector3i` | manual: `any_vector3i()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run. |
 | gdunit4 | GdUnitTestSuite | `any_vector4` | manual: `any_vector4()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run. |
 | gdunit4 | GdUnitTestSuite | `any_vector4i` | manual: `any_vector4i()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run. |
-| gdunit4 | GdUnitTestSuite | `assert_error` | manual: `assert_error()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run. |
 | gdunit4 | GdUnitTestSuite | `assert_failure` | manual: `assert_failure()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run. |
 | gdunit4 | GdUnitTestSuite | `assert_failure_await` | manual: `assert_failure_await()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run. |
 | gdunit4 | GdUnitTestSuite | `assert_func` | manual: `assert_func()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run. |
