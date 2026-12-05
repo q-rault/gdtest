@@ -185,8 +185,9 @@ The report opens with a verdict: new regressions since the baseline, fixed ones,
 
 ```sh
 gh run download <run-id> -D /tmp/e2e
-python3 benchmarks/migration_e2e.py baseline /tmp/e2e/migration-e2e-gut/gut.json \
-  /tmp/e2e/migration-e2e-gdunit4/gdunit4.json --out benchmarks/coverage/migration_e2e.json
+# Every suite's compare output; the new-version results files in the artifacts are skipped.
+python3 benchmarks/migration_e2e.py baseline /tmp/e2e/migration-e2e-*/*.json \
+  --out benchmarks/coverage/migration_e2e.json
 ```
 
 To run it locally (about 5 minutes per framework):
