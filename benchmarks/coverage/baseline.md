@@ -2,7 +2,7 @@
 
 Generated 2026-12-05 15:48 UTC with gdtest 0.2.19.
 
-Upstream versions: gut `9.7.1`, gdunit4 `6.2.3`
+Upstream versions: gut `v9.7.1`, gdunit4 `v6.2.3`
 
 Deprecated upstream functions are listed but left out of the percentages. "Works" = native + rewritten + supported hooks. "Reported" adds the ones the migrator flags for manual work. Gaps are calls the migrator leaves untouched that gdtest cannot resolve. Checks are by name only: same name does not guarantee same behaviour.
 
