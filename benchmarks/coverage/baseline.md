@@ -1,6 +1,6 @@
 # GUT / gdUnit4 API coverage of gdtest migration
 
-Generated 2026-12-05 15:48 UTC with gdtest 0.2.19.
+Generated 2026-12-05 16:03 UTC with gdtest 0.2.19.
 
 Upstream versions: gut `v9.7.1`, gdunit4 `v6.2.3`
 
@@ -8,9 +8,9 @@ Deprecated upstream functions are listed but left out of the percentages. "Works
 
 | Framework | Surface | Functions | Native | Rewritten | Hooks | Flagged | Gaps | Works | Reported |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| gut | **all** | 121 | 39 | 10 | 4 | 67 | 1 | 43.8% | 99.2% |
-| gut | GutTest | 121 | 39 | 10 | 4 | 67 | 1 | 43.8% | 99.2% |
-| gdunit4 | **all** | 315 | 198 | 2 | 4 | 58 | 53 | 64.8% | 83.2% |
+| gut | **all** | 121 | 45 | 10 | 4 | 61 | 1 | 48.8% | 99.2% |
+| gut | GutTest | 121 | 45 | 10 | 4 | 61 | 1 | 48.8% | 99.2% |
+| gdunit4 | **all** | 315 | 211 | 2 | 4 | 50 | 48 | 68.9% | 84.8% |
 | gdunit4 | GdUnitTestSuite | 87 | 62 | 0 | 4 | 21 | 0 | 75.9% | 100.0% |
 | gdunit4 | GdUnitArrayAssert | 23 | 15 | 0 | 0 | 2 | 6 | 65.2% | 73.9% |
 | gdunit4 | GdUnitBoolAssert | 8 | 6 | 0 | 0 | 2 | 0 | 75.0% | 100.0% |
@@ -26,7 +26,7 @@ Deprecated upstream functions are listed but left out of the percentages. "Works
 | gdunit4 | GdUnitSignalAssert | 10 | 4 | 0 | 0 | 2 | 4 | 40.0% | 60.0% |
 | gdunit4 | GdUnitStringAssert | 17 | 15 | 0 | 0 | 2 | 0 | 88.2% | 100.0% |
 | gdunit4 | GdUnitVectorAssert | 13 | 10 | 0 | 0 | 2 | 1 | 76.9% | 92.3% |
-| gdunit4 | GdUnitSceneRunner | 36 | 10 | 2 | 0 | 8 | 16 | 33.3% | 55.6% |
+| gdunit4 | GdUnitSceneRunner | 36 | 23 | 2 | 0 | 0 | 11 | 69.4% | 69.4% |
 
 ## Gaps
 
@@ -68,16 +68,11 @@ Deprecated upstream functions are listed but left out of the percentages. "Works
 | gdunit4 | GdUnitSceneRunner | `await_func_on` | no `await_func_on` on CompatSceneRunner; migration report does not mention it |
 | gdunit4 | GdUnitSceneRunner | `await_input_processed` | no `await_input_processed` on CompatSceneRunner; migration report does not mention it |
 | gdunit4 | GdUnitSceneRunner | `await_signal_on` | no `await_signal_on` on CompatSceneRunner; migration report does not mention it |
-| gdunit4 | GdUnitSceneRunner | `get_global_mouse_position` | no `get_global_mouse_position` on CompatSceneRunner; migration report does not mention it |
-| gdunit4 | GdUnitSceneRunner | `get_mouse_position` | no `get_mouse_position` on CompatSceneRunner; migration report does not mention it |
-| gdunit4 | GdUnitSceneRunner | `get_screen_touch_drag_position` | no `get_screen_touch_drag_position` on CompatSceneRunner; migration report does not mention it |
 | gdunit4 | GdUnitSceneRunner | `move_window_to_background` | no `move_window_to_background` on CompatSceneRunner; migration report does not mention it |
 | gdunit4 | GdUnitSceneRunner | `move_window_to_foreground` | no `move_window_to_foreground` on CompatSceneRunner; migration report does not mention it |
-| gdunit4 | GdUnitSceneRunner | `set_mouse_position` | no `set_mouse_position` on CompatSceneRunner; migration report does not mention it |
 | gdunit4 | GdUnitSceneRunner | `set_time_factor` | no `set_time_factor` on CompatSceneRunner; migration report does not mention it |
 | gdunit4 | GdUnitSceneRunner | `simulate_action_press` | no `simulate_action_press` on CompatSceneRunner; migration report does not mention it |
 | gdunit4 | GdUnitSceneRunner | `simulate_mouse_button_press` | no `simulate_mouse_button_press` on CompatSceneRunner; migration report does not mention it |
-| gdunit4 | GdUnitSceneRunner | `simulate_mouse_move_absolute` | no `simulate_mouse_move_absolute` on CompatSceneRunner; migration report does not mention it |
 | gdunit4 | GdUnitSceneRunner | `simulate_until_object_signal` | no `simulate_until_object_signal` on CompatSceneRunner; migration report does not mention it |
 | gdunit4 | GdUnitSceneRunner | `simulate_until_signal` | no `simulate_until_signal` on CompatSceneRunner; migration report does not mention it |
 | gdunit4 | GdUnitSignalAssert | `is_equal` | no `is_equal` on CompatSignalAssert; migration report does not mention it |
@@ -114,14 +109,6 @@ Deprecated upstream functions are listed but left out of the percentages. "Works
 | gdunit4 | GdUnitObjectAssert | `override_failure_message` | blocked: Fluent failure-message overrides are not supported by the compat layer. |
 | gdunit4 | GdUnitResultAssert | `append_failure_message` | blocked: Fluent failure-message appends are not supported by the compat layer. |
 | gdunit4 | GdUnitResultAssert | `override_failure_message` | blocked: Fluent failure-message overrides are not supported by the compat layer. |
-| gdunit4 | GdUnitSceneRunner | `simulate_mouse_move_relative` | blocked: Relative mouse movement has no gdtest equivalent in v1. |
-| gdunit4 | GdUnitSceneRunner | `simulate_screen_touch_drag` | blocked: Touch simulation helpers have no gdtest equivalent in v1. |
-| gdunit4 | GdUnitSceneRunner | `simulate_screen_touch_drag_absolute` | blocked: Touch simulation helpers have no gdtest equivalent in v1. |
-| gdunit4 | GdUnitSceneRunner | `simulate_screen_touch_drag_drop` | blocked: Touch simulation helpers have no gdtest equivalent in v1. |
-| gdunit4 | GdUnitSceneRunner | `simulate_screen_touch_drag_relative` | blocked: Touch simulation helpers have no gdtest equivalent in v1. |
-| gdunit4 | GdUnitSceneRunner | `simulate_screen_touch_press` | blocked: Touch simulation helpers have no gdtest equivalent in v1. |
-| gdunit4 | GdUnitSceneRunner | `simulate_screen_touch_pressed` | blocked: Touch simulation helpers have no gdtest equivalent in v1. |
-| gdunit4 | GdUnitSceneRunner | `simulate_screen_touch_release` | blocked: Touch simulation helpers have no gdtest equivalent in v1. |
 | gdunit4 | GdUnitSignalAssert | `append_failure_message` | blocked: Fluent failure-message appends are not supported by the compat layer. |
 | gdunit4 | GdUnitSignalAssert | `override_failure_message` | blocked: Fluent failure-message overrides are not supported by the compat layer. |
 | gdunit4 | GdUnitStringAssert | `append_failure_message` | blocked: Fluent failure-message appends are not supported by the compat layer. |
@@ -153,8 +140,6 @@ Deprecated upstream functions are listed but left out of the percentages. "Works
 | gut | GutTest | `assert_almost_ne` | manual: `assert_almost_ne()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run. |
 | gut | GutTest | `assert_called_count` | manual: `assert_called_count()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run. |
 | gut | GutTest | `assert_connected` | manual: `assert_connected()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run. |
-| gut | GutTest | `assert_engine_error` | blocked: Engine error assertions have no safe canonical gdtest rewrite in v1. |
-| gut | GutTest | `assert_engine_error_count` | blocked: Engine error assertions have no safe canonical gdtest rewrite in v1. |
 | gut | GutTest | `assert_eq_deep` | manual: `assert_eq_deep()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run. |
 | gut | GutTest | `assert_eq_shallow` | manual: `assert_eq_shallow()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run. |
 | gut | GutTest | `assert_file_does_not_exist` | manual: `assert_file_does_not_exist()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run. |
@@ -171,8 +156,6 @@ Deprecated upstream functions are listed but left out of the percentages. "Works
 | gut | GutTest | `assert_not_same` | manual: `assert_not_same()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run. |
 | gut | GutTest | `assert_not_typeof` | manual: `assert_not_typeof()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run. |
 | gut | GutTest | `assert_property_with_backing_variable` | manual: `assert_property_with_backing_variable()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run. |
-| gut | GutTest | `assert_push_error_count` | manual: `assert_push_error_count()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run. |
-| gut | GutTest | `assert_push_warning_count` | manual: `assert_push_warning_count()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run. |
 | gut | GutTest | `assert_same` | manual: `assert_same()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run. |
 | gut | GutTest | `assert_set_property` | manual: `assert_set_property()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run. |
 | gut | GutTest | `assert_typeof` | manual: `assert_typeof()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run. |
@@ -192,7 +175,6 @@ Deprecated upstream functions are listed but left out of the percentages. "Works
 | gut | GutTest | `get_elapsed_process_frames` | manual: `get_elapsed_process_frames()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run. |
 | gut | GutTest | `get_elapsed_sec` | manual: `get_elapsed_sec()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run. |
 | gut | GutTest | `get_elapsed_usec` | manual: `get_elapsed_usec()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run. |
-| gut | GutTest | `get_errors` | manual: `get_errors()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run. |
 | gut | GutTest | `get_fail_count` | manual: `get_fail_count()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run. |
 | gut | GutTest | `get_logger` | manual: `get_logger()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run. |
 | gut | GutTest | `get_pass_count` | manual: `get_pass_count()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run. |
@@ -205,7 +187,6 @@ Deprecated upstream functions are listed but left out of the percentages. "Works
 | gut | GutTest | `partial_double` | blocked: Only `partial_double(...).new()` is auto-rewritten in v1. Other partial_double() forms need manual review. |
 | gut | GutTest | `partial_double_singleton` | blocked: Singleton doubles need manual migration; no safe gdtest rewrite is applied. |
 | gut | GutTest | `pause_before_teardown` | manual: `pause_before_teardown()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run. |
-| gut | GutTest | `print_tracked_errors` | manual: `print_tracked_errors()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run. |
 | gut | GutTest | `register_inner_classes` | manual: `register_inner_classes()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run. |
 | gut | GutTest | `replace_node` | manual: `replace_node()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run. |
 | gut | GutTest | `reset_start_times` | manual: `reset_start_times()` comes from GUT and gdtest has no equivalent: replace it, or the file will not run. |
