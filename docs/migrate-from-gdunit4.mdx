@@ -21,7 +21,7 @@ gdUnit4 suites in gdtest without a full rewrite. Like `GdUnitTestSuite`, it is a
 - **Typed fluent asserters** — `assert_that(v)`, `assert_bool(v)`, `assert_int(v)`, `assert_float(v)`, `assert_str(v)`, `assert_array(v)`, `assert_dict(v)`, `assert_object(v)`, `assert_vector(v)`, `assert_vector2(v)`, `assert_vector3(v)`, each accepting `null` like gdUnit4's and returning a fluent chain with the common gdUnit4 chain methods (`is_equal`, `is_greater`, `is_zero`, `contains_exactly`, etc.).
 - **Flat assertions** — `assert_eq`, `assert_true`, `assert_false`, `assert_null`, `assert_gt`, `assert_almost_eq`, and the rest, forwarded to `Gdt`.
 - **Utilities** — `auto_free`, `add_child_autofree`, `create_temp_dir`, `create_temp_file`, `scene_runner`, and all mock helpers.
-- **Argument matchers** — `any()`, `any_bool()`, `any_int()`, `any_float()`, `any_string()`, `any_color()`, `any_vector()`, `any_vector2()`, `any_vector3()`, `any_array()`, `any_dictionary()`, `any_object()` and `any_class(klass)`.
+- **Argument matchers** — `any()`, `any_class(klass)` and every typed matcher gdUnit4 has, from `any_bool()` and `any_int()` to `any_vector2i()`, `any_basis()` and `any_packed_vector3_array()`. `str()` shows them as gdUnit4 does, such as `any_int()`.
 
 Think of `GdTestCompatGdUnit` as a migration step, not a long-term home. When you
 are ready to adopt native gdtest style, rewrite the fluent chains to flat assertions
@@ -40,7 +40,7 @@ what is left for you to change by hand. Review the copies, then move them over
 your tests.
 
 The report also lists what a file still takes from gdUnit4 and gdtest does not
-have, such as `GdObjects`, `GdUnitFileAccess`, `assert_failure()`: such a file will not load until those
+have, such as `GdObjects`, `GdUnitFileAccess`, `assert_result()`: such a file will not load until those
 uses are replaced. gdtest's classes do not clash with gdUnit4's, so you can keep
 gdUnit4 installed while you migrate.
 
@@ -84,7 +84,7 @@ Suites that write the same file on disk can then fail at random: put them in a
 2. Keep tests that only use the verified compat surface unchanged except for the
    base class swap.
 3. Rewrite the remaining partial APIs mechanically:
-   - `func test_x(a, b, test_parameters := [...])` → `get_test_x_cases()` + `func test_x(a, b)`
+   - `func test_x(a, b, test_parameters := [...])` (or `_test_parameters`) → `get_test_x_cases()` + `func test_x(a, b)`
    - `simulate_*_release` → the `*_released` gdtest names
 4. Split out real gaps into follow-up work instead of forcing a one-shot migration:
    - deep stubs
@@ -115,7 +115,7 @@ and what the equivalent native gdtest call looks like.
 
 | gdUnit4 | GdTestCompatGdUnit | GdTest (native) | Notes |
 | --- | --- | --- | --- |
-| `assert_that(v).is_equal(e)` | Same | `assert_eq(v, e)` |  |
+| `assert_that(v).is_equal(e)` | Same | `assert_eq(v, e)` | As in gdUnit4, two objects of the same class and script are equal when their properties are (and a node's children): `RefCounted.new()` equals `RefCounted.new()`. `assert_eq` compares objects by identity. |
 | `assert_that(v).is_not_equal(e)` | Same | `assert_ne(v, e)` |  |
 | `assert_that(v).is_greater(e)` | Same | `assert_gt(v, e)` |  |
 | `assert_that(v).is_greater_equal(e)` | Same | `assert_gte(v, e)` |  |
@@ -131,6 +131,7 @@ and what the equivalent native gdtest call looks like.
 | `assert_bool(x).is_true()` | Same | `assert_true(x)` |  |
 | `assert_bool(x).is_false()` | Same | `assert_false(x)` |  |
 | `assert_str(v).contains(s)` | Same | `assert_string_contains(v, s)` |  |
+| `assert_str(v).has_length(n, Comparator.GREATER_EQUAL)` | Same | `assert_true(v.length() >= n)` | `Comparator` is declared by `GdTestCompatGdUnit`. |
 | `assert_str(v).starts_with(s)` | Same | `assert_string_starts_with(v, s)` |  |
 | `assert_str(v).ends_with(s)` | Same | `assert_string_ends_with(v, s)` |  |
 | `assert_str(v).is_equal_ignoring_case(e)` | Same | `Gdt.assert_str(v).is_equal_ignoring_case(e)` |  |
@@ -146,7 +147,7 @@ and what the equivalent native gdtest call looks like.
 | `assert_dict(v).contains_same_keys(...)`, `contains_same_key_value(...)`, `not_contains_same_keys(...)` | none | none | Gap — same as arrays. |
 | `assert_array(v).extract(...)`, `extractv(...)`, `extr(...)` | none | none | Gap — no extractor helper. |
 | `assert_object(v).is_inheriting(klass)`, `is_not_inheriting(klass)` | none | `assert_is(v, klass)` | Gap — the migrator leaves the call; use the native assertion. |
-| `assert_object(v).is_valid()` | none | `assert_true(is_instance_valid(v))` | Gap. |
+| `assert_object(v).is_valid()` | Same | `assert_true(is_instance_valid(v))` |  |
 | `assert_vector(v).is_not_between(lo, hi)` | none | none | Gap — check each component. |
 | `assert_file(path).is_script()` | none | `assert_true(load(path) is Script)` | Gap. |
 
@@ -184,7 +185,7 @@ and what the equivalent native gdtest call looks like.
 | gdUnit4 | GdTestCompatGdUnit / GdTest | Notes |
 | --- | --- | --- |
 | `mock(MyScript)` | Same | Direct. |
-| `spy(real)` | Same | Direct. |
+| `spy(real)`, `spy(callable)` | Same | Direct. A spy on a Callable runs it and records `call()`, `bind()` and the other Callable methods for `verify()`; as in gdUnit4, `callv()` and `call_deferred()` are not recorded. |
 | `do_return(value).on(mock).method(args)` | Same | Direct; arguments may be matchers. |
 | `verify(mock, times).method(args)` | Same | Direct; arguments may be matchers. |
 | `verify_no_interactions(mock)` | Same | Direct. |
@@ -192,7 +193,7 @@ and what the equivalent native gdtest call looks like.
 | `RETURN_DEEP_STUB` mocks | none | Gap — no deep-stub strategy. |
 | `reset(mock)` | recreate mock | Gap — no reset helper. |
 | `verify_no_more_interactions(mock)` | `get_call_log(mock)` and a size check | Gap — no dedicated helper. |
-| `any_aabb()`, `any_basis()`, `any_node_path()`, `any_packed_*()`, `any_plane()`, `any_quat()`, `any_rect2()`, `any_rid()`, `any_transform_*()`, `any_vector2i()`, `any_vector3i()`, `any_vector4()`, `any_vector4i()` | `Gdt.any()` or `Gdt.satisfying(fn)` | Gap — the typed matchers gdtest has (`any_int()`, `any_string()`, `any_vector2()`…) work; these do not. |
+| `any_aabb()`, `any_basis()`, `any_node_path()`, `any_packed_*()`, `any_plane()`, `any_quat()`, `any_rect2()`, `any_rid()`, `any_transform_*()`, `any_vector2i()`, `any_vector3i()`, `any_vector4()`, `any_vector4i()` | Same | Direct. |
 
 `GdTestCompatGdUnit` also has gdtest's own mocking API: `partial_mock()`,
 `stub()`, `stub_with_args()`, `assert_called()`, `assert_not_called()`,
@@ -234,7 +235,8 @@ logged errors (`assert_error`); the migrator flags the others.
 
 | gdUnit4 | gdtest | Notes |
 | --- | --- | --- |
-| `assert_failure(fn)`, `assert_failure_await(fn)` and `is_failed()`, `is_success()`, `has_message()`, `starts_with_message()`, `contains_message()`, `has_line()`, `has_stack_trace()` | none | Gap — gdtest's own suite checks failures through the reporter. |
+| `assert_failure(fn)`, `assert_failure_await(fn)` and `is_failed()`, `is_success()`, `has_message()`, `starts_with_message()`, `contains_message()`, `has_line()` | Same | Runs the assertions and takes their failures off the test. The messages are gdtest's, not gdUnit4's, so the migrator flags these lines: update the text `has_message()` and the other message checks expect. |
+| `has_stack_trace()` on `assert_failure(fn)` | none | Gap. |
 | `await assert_error(fn).is_push_error(msg)`, `is_push_warning(msg)`, `is_success()` | Same | Runs `fn` and checks what Godot logged; `msg` may be a matcher such as `any_string()`. |
 | `assert_error(fn).is_runtime_error(msg)` | none | Gap — gdtest fails a test on any runtime error, even an expected one. The migrator flags it. |
 | `assert_func(obj, name)` and its chain | `await wait_until(predicate, timeout_ms)` | Gap — rewrite as a predicate. |
@@ -245,7 +247,7 @@ logged errors (`assert_error`); the migrator flags the others.
 
 | gdUnit4 | gdtest | Notes |
 | --- | --- | --- |
-| `func test_x(a, b, test_parameters := [[...], ...])` | `get_test_x_cases()` + `func test_x(a, b)` | Direct; the migrator writes the cases function. |
+| `func test_x(a, b, test_parameters := [[...], ...])`, or `_test_parameters` | `get_test_x_cases()` + `func test_x(a, b)` | Direct; the migrator writes the cases function. |
 | `@GdUnitTestParameters(...)` | none | Gap — no annotation-driven parameterized tests. |
 | `GdUnitTuple` / `tuple(...)` | none | Gap — missing together with parameterized tests. |
 | `@GdUnitMock` | none | Gap — no annotation-driven mock injection. |
