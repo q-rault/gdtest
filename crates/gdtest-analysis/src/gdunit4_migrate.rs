@@ -79,6 +79,14 @@ pub fn migrate_gdunit4_source(source: &[u8], _res_path: &str) -> GdUnit4Migratio
             });
         }
 
+        if replace_matcher_base(line) {
+            rewritten.push(GdUnit4MigrationAction {
+                line: line_no,
+                pattern: "extends GdUnitArgumentMatcher".to_string(),
+                replacement: "extends RefCounted".to_string(),
+            });
+        }
+
         if remove_class_name(line) && original_line != *line {
             rewritten.push(GdUnit4MigrationAction {
                 line: line_no,
@@ -316,6 +324,18 @@ fn replace_extends(line: &mut String) -> bool {
     let original = line.clone();
     *line = line.replace("extends GdUnitTestSuite", "extends GdTestCompatGdUnit");
     *line != original
+}
+
+/// A user argument matcher declared in the suite (an inner class extending
+/// gdUnit4's GdUnitArgumentMatcher) must load without gdUnit4: the compat
+/// treats any object with an `is_match(value)` method as a matcher.
+fn replace_matcher_base(line: &mut String) -> bool {
+    let re = Regex::new(r"\bextends\s+GdUnitArgumentMatcher\b").expect("valid regex");
+    if !re.is_match(line) {
+        return false;
+    }
+    *line = re.replace(line, "extends RefCounted").into_owned();
+    true
 }
 
 /// The migrated copy must not declare the original's global class name. On a
@@ -721,6 +741,21 @@ func test_input():
         assert!(text.contains("runner.simulate_key_released(KEY_A)"));
         assert!(text.contains("runner.simulate_mouse_button_released(MOUSE_BUTTON_LEFT)"));
         assert!(!text.contains("_release("));
+    }
+
+    #[test]
+    fn rewrites_inner_argument_matcher_base() {
+        let src = b"extends GdUnitTestSuite\n\nclass AmountMatcher extends GdUnitArgumentMatcher:\n\tfunc is_match(v) -> bool:\n\t\treturn v == 1\n\nclass Other:\n\textends GdUnitArgumentMatcher\n";
+        let out = migrate_gdunit4_source(src, "res://test/m_test.gd");
+        let text = String::from_utf8(out.source).unwrap();
+        assert!(text.contains("class AmountMatcher extends RefCounted:\n"));
+        assert!(text.contains("\textends RefCounted\n"));
+        assert!(!text.contains("GdUnitArgumentMatcher"));
+        assert!(
+            out.rewritten
+                .iter()
+                .any(|a| a.pattern == "extends GdUnitArgumentMatcher")
+        );
     }
 
     #[test]

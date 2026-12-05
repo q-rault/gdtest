@@ -38,6 +38,24 @@ static func _values(args: Array) -> Array:
 static func _single(args: Array) -> Array:
 	return [args[0] if args.size() > 0 else null, String(args[1]) if args.size() > 1 else ""]
 
+# gdUnit4's equality treats an argument matcher (an object with `is_match`,
+# such as a user GdUnitArgumentMatcher) as a test of the other value, at any
+# depth of arrays and dictionaries. Without one, `==` as before.
+static func _eq(a: Variant, b: Variant) -> bool:
+	if Gdt._has_matcher(a) or Gdt._has_matcher(b):
+		return Gdt._matcher_equals(a, b)
+	return a == b
+
+# var_to_str, except for matchers: gdUnit4's GdUnitArgumentMatcher._to_string()
+# asserts, so they are shown by class name.
+static func _show(v: Variant) -> String:
+	return Gdt._fmt(v) if Gdt._has_matcher(v) else var_to_str(v)
+
+static func _array_has(arr: Array, item: Variant) -> bool:
+	if not Gdt._has_matcher(item):
+		return item in arr
+	return arr.any(func(e: Variant) -> bool: return Gdt._matcher_equals(e, item))
+
 # ── Base GdtAssertionChain methods ────────────────────────────────────────────
 
 func is_null(msg: String = "") -> Object:
@@ -61,13 +79,13 @@ func is_false(msg: String = "") -> Object:
 	return self
 
 func is_equal_to(expected: Variant, msg: String = "") -> Object:
-	if _value != expected:
-		_fail(msg if msg != "" else "expected %s == %s" % [var_to_str(_value), var_to_str(expected)])
+	if not _eq(_value, expected):
+		_fail(msg if msg != "" else "expected %s == %s" % [_show(_value), _show(expected)])
 	return self
 
 func is_not_equal_to(expected: Variant, msg: String = "") -> Object:
-	if _value == expected:
-		_fail(msg if msg != "" else "expected %s != %s" % [var_to_str(_value), var_to_str(expected)])
+	if _eq(_value, expected):
+		_fail(msg if msg != "" else "expected %s != %s" % [_show(_value), _show(expected)])
 	return self
 
 func is_greater_than(bound: Variant, msg: String = "") -> Object:
@@ -124,8 +142,8 @@ func is_instance_of(klass: Variant, msg: String = "") -> Object:
 func contains(...args: Array) -> Object:
 	if _value is Array:
 		for item in _values(args):
-			if not (item in (_value as Array)):
-				_fail("expected array to contain %s" % var_to_str(item))
+			if not _array_has(_value, item):
+				_fail("expected array to contain %s" % _show(item))
 		return self
 	var a := _single(args)
 	if not (_value != null and a[0] in _value):
@@ -135,8 +153,8 @@ func contains(...args: Array) -> Object:
 func not_contains(...args: Array) -> Object:
 	if _value is Array:
 		for item in _values(args):
-			if item in (_value as Array):
-				_fail("expected array not to contain %s" % var_to_str(item))
+			if _array_has(_value, item):
+				_fail("expected array not to contain %s" % _show(item))
 		return self
 	var a := _single(args)
 	if _value != null and a[0] in _value:
@@ -339,8 +357,8 @@ func is_not_equal_ignoring_case(...args: Array) -> Object:
 func contains_exactly(...args: Array) -> Object:
 	var expected := _values(args)
 	var arr: Array = _value if _value is Array else []
-	if arr != expected:
-		_fail("expected %s == %s (order matters)" % [var_to_str(arr), var_to_str(expected)])
+	if not _eq(arr, expected):
+		_fail("expected %s == %s (order matters)" % [_show(arr), _show(expected)])
 	return self
 
 func contains_exactly_in_any_order(...args: Array) -> Object:
