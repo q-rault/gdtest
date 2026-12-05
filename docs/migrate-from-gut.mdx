@@ -126,15 +126,15 @@ node.my_signal.connect(func(_a, _b, _c): ...)
 
 | GUT | GdTest | Status | Notes |
 | --- | --- | --- | --- |
-| `assert_eq(a, b, msg)` | `assert_eq(a, b, msg)` | Direct | Same wrapper on `GdTest`. |
-| `assert_ne(a, b, msg)` | `assert_ne(a, b, msg)` | Direct | |
-| `assert_true(cond, msg)` | `assert_true(cond, msg)` | Direct | |
-| `assert_false(cond, msg)` | `assert_false(cond, msg)` | Direct | |
-| `assert_null(v, msg)` | `assert_null(v, msg)` | Direct | |
-| `assert_not_null(v, msg)` | `assert_not_null(v, msg)` | Direct | |
-| `assert_is(obj, klass, msg)` | `assert_is(obj, klass, msg)` | Direct | |
+| `assert_eq(a, b, msg)` | Same | Direct | Same wrapper on `GdTest`. |
+| `assert_ne(a, b, msg)` | Same | Direct |  |
+| `assert_true(cond, msg)` | Same | Direct |  |
+| `assert_false(cond, msg)` | Same | Direct |  |
+| `assert_null(v, msg)` | Same | Direct |  |
+| `assert_not_null(v, msg)` | Same | Direct |  |
+| `assert_is(obj, klass, msg)` | Same | Direct |  |
 | `fail_test(msg)` | `fail(msg)` | Direct | The migrator renames it. |
-| `pending(msg)` | `pending(msg)` | Direct | |
+| `pending(msg)` | Same | Direct |  |
 | `pass_test(msg)` | none | Workaround | Use `assert_true(true, msg)` if an explicit pass marker matters. |
 | `assert_same(a, b, msg)` | `Gdt.expect_eq(a, b)` | Partial | Equality exists, but there is no dedicated strict reference-identity helper. |
 | `assert_not_same(a, b, msg)` | `assert_ne(a, b, msg)` | Partial | Same caveat as `assert_same`. |
@@ -145,11 +145,11 @@ node.my_signal.connect(func(_a, _b, _c): ...)
 
 | GUT | GdTest | Status | Notes |
 | --- | --- | --- | --- |
-| `assert_gt(a, b, msg)` | `assert_gt(a, b, msg)` | Direct | |
-| `assert_gte(a, b, msg)` | `assert_gte(a, b, msg)` | Direct | |
-| `assert_lt(a, b, msg)` | `assert_lt(a, b, msg)` | Direct | |
-| `assert_lte(a, b, msg)` | `assert_lte(a, b, msg)` | Direct | |
-| `assert_between(v, lo, hi, msg)` | `assert_between(v, lo, hi, msg)` | Direct | Inclusive bounds on both sides. |
+| `assert_gt(a, b, msg)` | Same | Direct |  |
+| `assert_gte(a, b, msg)` | Same | Direct |  |
+| `assert_lt(a, b, msg)` | Same | Direct |  |
+| `assert_lte(a, b, msg)` | Same | Direct |  |
+| `assert_between(v, lo, hi, msg)` | Same | Direct | Inclusive bounds on both sides. |
 | `assert_almost_eq(a, b, err, msg)` | `assert_almost_eq(a, b, tol, msg)` | Direct | `assert_approx()` alias also exists. |
 | `assert_not_between(v, lo, hi, msg)` | `assert_true(v < lo or v > hi, msg)` | Workaround | No dedicated negated helper. |
 | `assert_almost_ne(a, b, err, msg)` | `assert_false(absf(a - b) <= err, msg)` | Workaround | No dedicated negated helper. |
@@ -159,7 +159,7 @@ node.my_signal.connect(func(_a, _b, _c): ...)
 | GUT | GdTest | Status | Notes |
 | --- | --- | --- | --- |
 | `assert_has(obj, elem, msg)` | `assert_has(collection, value, msg)` | Direct | |
-| `assert_does_not_have(obj, elem, msg)` | Same name | Direct | Alias of `assert_not_has`. |
+| `assert_does_not_have(obj, elem, msg)` | Same | Direct | Alias of `assert_not_has`. |
 | `assert_eq_deep(v1, v2)` | `assert_eq(v1, v2)` | Partial | Uses GDScript `==`; there is no dedicated deep diff result object. |
 | `assert_ne_deep(v1, v2)` | `assert_ne(v1, v2)` | Partial | Same caveat. |
 | `assert_eq_shallow(v1, v2)`, `assert_ne_shallow(v1, v2)` | `assert_eq(v1, v2)`, `assert_ne(v1, v2)` | Partial | Deprecated in GUT; the migrator flags them. |
@@ -188,14 +188,14 @@ Bonus `gdtest` APIs with no GUT equivalent:
 
 | GUT | GdTest | Status | Notes |
 | --- | --- | --- | --- |
-| `watch_signals(obj)` | Same name | Direct | Records every signal `obj` emits from then on. |
-| `assert_signal_emitted(obj, sig, msg)` | Same name | Direct | Checks the recorded emissions, as in GUT; also `(obj.sig, msg)`. |
-| `assert_signal_not_emitted(obj, sig, msg)` | Same name | Direct | |
-| `assert_signal_emit_count(obj, sig, n, msg)` | Same name | Direct | |
-| `assert_signal_emitted_with_parameters(obj, sig, params, idx)` | Same name | Direct | `idx` defaults to the last emission. |
-| `get_signal_emit_count(obj, sig)` | Same name | Direct | |
-| `get_signal_parameters(obj, sig, idx)` | Same name | Direct | |
-| `assert_has_signal(obj, sig, msg)` | Same name | Direct | |
+| `watch_signals(obj)` | Same | Direct | Records every signal `obj` emits from then on. |
+| `assert_signal_emitted(obj, sig, msg)` | Same | Direct | Checks the recorded emissions, as in GUT; also `(obj.sig, msg)`. |
+| `assert_signal_not_emitted(obj, sig, msg)` | Same | Direct |  |
+| `assert_signal_emit_count(obj, sig, n, msg)` | Same | Direct |  |
+| `assert_signal_emitted_with_parameters(obj, sig, params, idx)` | Same | Direct | `idx` defaults to the last emission. |
+| `get_signal_emit_count(obj, sig)` | Same | Direct |  |
+| `get_signal_parameters(obj, sig, idx)` | Same | Direct |  |
+| `assert_has_signal(obj, sig, msg)` | Same | Direct |  |
 | `clear_signal_watcher()` | `watcher.reset()` | Partial | Reset is per watcher, not global. |
 | `assert_connected(...)` | `assert_true(obj.is_connected(sig, callable), msg)` | Workaround | No dedicated connection assertion helper. |
 | `assert_not_connected(...)` | `assert_false(obj.is_connected(sig, callable), msg)` | Workaround | No dedicated helper. |
@@ -210,7 +210,7 @@ Bonus `gdtest` APIs with no GUT equivalent:
 | GUT | GdTest | Status | Notes |
 | --- | --- | --- | --- |
 | `wait_seconds(t, msg)` | `await wait_physics_seconds(t)` | Direct | |
-| `wait_for_signal(sig, max_time, msg)` | Same name | Direct | Returns whether the signal came; a timeout is not a failure. |
+| `wait_for_signal(sig, max_time, msg)` | Same | Direct | Returns whether the signal came; a timeout is not a failure. |
 | `wait_physics_frames(n, msg)` | `await wait_physics_frames(n)` | Direct | |
 | `wait_until(callable, max_time, ...)` | `await wait_until(predicate, timeout_ms)` | Partial | Seconds become milliseconds (the migrator converts them); a timeout fails the test. |
 | `wait_while(callable, max_time, ...)` | `await wait_while(predicate, timeout_ms)` | Partial | Same as `wait_until`. |
@@ -231,8 +231,9 @@ Bonus `gdtest` APIs with no GUT equivalent:
 | `stub(inst, method, value)` | `stub(mock_obj, method, value)` | Direct | |
 | `get_call_parameters(obj, method, idx)` | `get_calls(mock_obj, method)[idx]` | Partial | `gdtest` exposes recorded calls directly. |
 | `get_call_count(obj, method, params)` | `get_calls(mock_obj, method).size()` | Partial | Parameter-specific filtering is manual. |
-| `assert_called(inst, method, params)` | Same name | Direct | The third argument is the expected arguments (an Array) or a message. |
-| `assert_not_called(inst, method, params)` | Same name | Direct | |
+| `assert_called(inst, method, params)` | Same | Direct | The third argument is the expected arguments (an Array) or a message. |
+| `assert_called(double.method)`, `assert_called(double.method.bind(args…))` | `assert_called(double, "method", [args…])` | Partial | gdtest has no one-argument Callable form, and the migrator does not rewrite it: pass the double and the method name. |
+| `assert_not_called(inst, method, params)` | Same | Direct | The Callable form `assert_not_called(double.method)` is not supported either. |
 | `assert_called_count(callable, n)` | `assert_call_count(mock_obj, method, n)` | Partial | The migrator flags it: GUT takes a callable, gdtest the double and the method name. |
 | `partial_double_singleton(singleton)` | none | Workaround | Use `spy(real_singleton)` if the runtime shape allows it. |
 | `ignore_method_when_doubling(...)` | none | Workaround | No direct exclusion API. |
@@ -252,13 +253,14 @@ Bonus `gdtest` APIs with no GUT equivalent:
 
 | GUT | GdTest | Status | Notes |
 | --- | --- | --- | --- |
-| `before_each()` | `before_each()` | Direct | Same test-file hook. |
-| `after_each()` | `after_each()` | Direct | Same test-file hook. |
+| `before_each()` | Same | Direct | Same test-file hook. |
+| `after_each()` | Same | Direct | Same test-file hook. |
 | `before_all()` | `GdtFixture.before_suite()` | Partial | Available through a fixture plugin, not directly on `GdTest`. |
 | `after_all()` | `GdtFixture.after_suite()` | Partial | Same caveat. |
 | `should_skip_script()` | `skip(msg)` in setup | Workaround | No script-level skip hook. |
 | `gut.p(msg)` | `print(msg)` | Partial | Standard output only unless a reporter plugin consumes it. |
-| `add_child_autofree(node)` | `add_child_autofree(node)` | Direct | |
+| `add_child_autofree(node)` | Same | Direct |  |
+| `add_child_autofree(node, legible_unique_name)` | `add_child_autofree(node)` | Partial | gdtest has no second argument: drop it by hand. |
 | `autofree(obj)` | `autoref(obj)` | Partial | Same cleanup intent, different naming. |
 | `autoqfree(obj)` | `autoref(obj)` | Partial | `autoref` handles `Node` cleanup via `queue_free()`. |
 | `pause_before_teardown()` | none | Workaround | No CLI-oriented equivalent. |
@@ -286,17 +288,17 @@ Bonus `gdtest` APIs with no GUT equivalent:
 
 | GUT | GdTest | Status | Notes |
 | --- | --- | --- | --- |
-| `assert_exports(obj, prop, type)` | `assert_exports(obj, prop, type)` | Direct | |
+| `assert_exports(obj, prop, type)` | Same | Direct |  |
 | `assert_property(obj, prop, default, new_val)` | `assert_property(obj, prop, default)` | Partial | Default-value check exists; setter verification stays manual. |
 | `assert_accessors(...)` | `assert_property(...)` plus manual setter checks | Workaround | No dedicated accessor helper. |
 | `assert_property_with_backing_variable(...)` | none | Workaround | No direct equivalent. |
 | `assert_set_property(obj, prop, new_val, expected)` | set it, then `assert_eq(obj.prop, expected)` | Workaround | No dedicated helper. |
-| `assert_push_error(text)` | `assert_push_error(text)` | Partial | Works only for `Gdt.push_error()`, not native `push_error()`. |
-| `assert_push_warning(text)` | `assert_push_warning(text)` | Partial | Same caveat. |
+| `assert_push_error(text)` | Same | Partial | Works only for `Gdt.push_error()`, not native `push_error()`. |
+| `assert_push_warning(text)` | Same | Partial | Same caveat. |
 | `assert_push_error_count(n)` | none | Workaround | No count assertion helper. |
 | `assert_push_warning_count(n)` | none | Workaround | No count assertion helper. |
 | `assert_engine_error(text)` | none | Blocking | No engine-level error hook in pure GDScript. |
 | `assert_engine_error_count(n)` | none | Blocking | Same limitation. |
 | `assert_freed(obj)` | `assert_false(is_instance_valid(obj))` | Workaround | No dedicated helper. |
 | `assert_not_freed(obj)` | `assert_true(is_instance_valid(obj))` | Workaround | No dedicated helper. |
-| `assert_no_new_orphans(msg)` | `assert_no_new_orphans(msg)` | Direct | |
+| `assert_no_new_orphans(msg)` | Same | Direct |  |
