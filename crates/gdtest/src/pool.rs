@@ -14,6 +14,11 @@
 //! - A mid-test worker crash (stdout close) is attributed to the
 //!   in-flight test and the queue item is retried on a fresh worker.
 //!
+//! Suites: a file with suite hooks (`before_all`, `after_all`, `before`,
+//! `after`, its own or inherited) runs on one worker, which keeps one instance
+//! of it: the first worker to take one of its tests owns it until none is
+//! left, then has Godot run its `after_all` (EndSuite) before taking another.
+//!
 //! Groups: a file can belong to groups, from `## @group <name>` in its header
 //! or the `groups` setting. While a test of a group runs, no other test of
 //! that group starts: a worker takes the first queued test whose groups are
@@ -45,6 +50,8 @@ pub struct TestItem {
     pub isolation: IsolationMode,
     /// Groups of the test's file. [`run`] fills them in.
     pub groups: Vec<Arc<str>>,
+    /// Whether the test's file has suite hooks. [`run`] fills it in.
+    pub suite: bool,
 }
 
 impl TestItem {
@@ -56,44 +63,101 @@ impl TestItem {
             display_script,
             isolation,
             groups: Vec::new(),
+            suite: false,
         }
     }
 }
 
-/// The tests left to run, and the groups the running tests hold.
+/// The tests left to run, the groups the running tests hold, and the files
+/// with suite hooks that a worker owns.
 #[derive(Default)]
 struct Queue {
     items: VecDeque<(TestItem, u32)>,
     busy: HashSet<Arc<str>>,
+    /// File → (worker running it, groups it holds until its suite ends).
+    owners: HashMap<String, (usize, Vec<Arc<str>>)>,
 }
 
 enum Next {
     Item(TestItem, u32),
-    /// Tests are left, but each shares a group with a running test.
+    /// The worker's file has no test left: end its suite, then [`Queue::end_suite`].
+    EndSuite(String),
+    /// Tests are left, but each shares a group with a running test or belongs
+    /// to a file another worker runs.
     Blocked,
     Empty,
 }
 
 impl Queue {
-    fn take(&mut self) -> Next {
+    fn take(&mut self, worker: usize) -> Next {
+        let own = self
+            .owners
+            .iter()
+            .find(|(_, (w, _))| *w == worker)
+            .map(|(file, _)| file.clone());
+        if let Some(file) = own {
+            // Its groups are held for the whole file already.
+            return match self
+                .items
+                .iter()
+                .position(|(it, _)| it.display_script == file)
+            {
+                Some(index) => {
+                    let (item, retries) = self.items.remove(index).expect("index in range");
+                    Next::Item(item, retries)
+                }
+                None => Next::EndSuite(file),
+            };
+        }
         if self.items.is_empty() {
             return Next::Empty;
         }
-        let free = self
-            .items
-            .iter()
-            .position(|(it, _)| it.groups.iter().all(|g| !self.busy.contains(g)));
+        let free = self.items.iter().position(|(it, _)| {
+            !self.owners.contains_key(&it.display_script)
+                && it.groups.iter().all(|g| !self.busy.contains(g))
+        });
         let Some(index) = free else {
             return Next::Blocked;
         };
         let (item, retries) = self.items.remove(index).expect("index in range");
         self.busy.extend(item.groups.iter().cloned());
+        if item.suite {
+            self.owners
+                .insert(item.display_script.clone(), (worker, item.groups.clone()));
+        }
         Next::Item(item, retries)
     }
 
+    /// A test stopped running. A file with suite hooks keeps its groups until
+    /// its suite ends.
     fn release(&mut self, item: &TestItem) {
+        if item.suite {
+            return;
+        }
         for g in &item.groups {
             self.busy.remove(g);
+        }
+    }
+
+    /// The suite of `file` ended: free the file and its groups.
+    fn end_suite(&mut self, file: &str) {
+        if let Some((_, groups)) = self.owners.remove(file) {
+            for g in &groups {
+                self.busy.remove(g);
+            }
+        }
+    }
+
+    /// `worker` stopped: another one takes over the files it ran.
+    fn drop_worker(&mut self, worker: usize) {
+        let files: Vec<String> = self
+            .owners
+            .iter()
+            .filter(|(_, (w, _))| *w == worker)
+            .map(|(file, _)| file.clone())
+            .collect();
+        for file in files {
+            self.end_suite(&file);
         }
     }
 }
@@ -101,7 +165,7 @@ impl Queue {
 /// Free the groups of `item`, which has stopped running, and wake the
 /// workers waiting for one.
 async fn release(queue: &Mutex<Queue>, freed: &Notify, item: &TestItem) {
-    if item.groups.is_empty() {
+    if item.groups.is_empty() || item.suite {
         return;
     }
     queue.lock().await.release(item);
@@ -109,7 +173,8 @@ async fn release(queue: &Mutex<Queue>, freed: &Notify, item: &TestItem) {
 }
 
 /// Fill in each item's groups: those its file's header names, and those
-/// whose globs in the `groups` setting match its path.
+/// whose globs in the `groups` setting match its path. Mark the items whose
+/// file has suite hooks.
 fn assign_groups(items: &mut [TestItem], project_path: &str) -> Result<()> {
     let configured = crate::config::load_groups(project_path)?;
     let project = std::path::Path::new(project_path);
@@ -118,7 +183,18 @@ fn assign_groups(items: &mut [TestItem], project_path: &str) -> Result<()> {
         .unwrap_or_else(|_| project.to_path_buf());
     let mut interned: HashMap<String, Arc<str>> = HashMap::new();
     let mut by_file: HashMap<String, Vec<Arc<str>>> = HashMap::new();
+    let classes = gdtest_analysis::suite_hooks::class_paths(&project);
+    let mut suites: HashMap<String, bool> = HashMap::new();
     for item in items.iter_mut() {
+        item.suite = *suites
+            .entry(item.display_script.clone())
+            .or_insert_with(|| {
+                gdtest_analysis::suite_hooks::has_suite_hooks(
+                    &item.display_script,
+                    &project,
+                    &classes,
+                )
+            });
         let groups = by_file
             .entry(item.display_script.clone())
             .or_insert_with(|| {
@@ -271,7 +347,7 @@ pub async fn run(mut items: Vec<TestItem>, opts: PoolOptions) -> Result<(Summary
     assign_groups(&mut items, &cfg.project_path)?;
     let queue = Arc::new(Mutex::new(Queue {
         items: items.into_iter().map(|it| (it, retries)).collect(),
-        busy: HashSet::new(),
+        ..Queue::default()
     }));
     let freed = Arc::new(Notify::new());
     let cancel = Arc::new(AtomicBool::new(false));
@@ -300,15 +376,18 @@ pub async fn run(mut items: Vec<TestItem>, opts: PoolOptions) -> Result<(Summary
             worker_loop(
                 id,
                 cfg,
-                queue,
-                freed,
+                queue.clone(),
+                freed.clone(),
                 cancel,
                 ev_tx,
                 isolation,
                 timeout_ms,
                 timeout_warn_ms,
             )
-            .await
+            .await;
+            // A worker that stopped early leaves its files to the others.
+            queue.lock().await.drop_worker(id);
+            freed.notify_waiters();
         }));
     }
     drop(ev_tx);
@@ -400,10 +479,22 @@ async fn worker_loop(
         let entry = loop {
             // Created before looking, so a release in between still wakes it.
             let notified = freed.notified();
-            match queue.lock().await.take() {
+            let next = queue.lock().await.take(id);
+            match next {
                 Next::Item(item, retries) => break Some((item, retries)),
                 Next::Empty => break None,
                 Next::Blocked => {}
+                Next::EndSuite(file) => {
+                    if !end_suite(&mut worker, &file, timeout_ms).await {
+                        if !try_respawn(&mut worker, &cfg, id, &ev_tx).await {
+                            return;
+                        }
+                        stderr_rx = worker.stderr.take().expect("worker stderr channel");
+                    }
+                    queue.lock().await.end_suite(&file);
+                    freed.notify_waiters();
+                    continue;
+                }
             }
             if cancel.load(Ordering::SeqCst) {
                 break None;
@@ -509,6 +600,26 @@ async fn worker_loop(
 
     drop(stderr_rx);
     let _ = worker.shutdown().await;
+}
+
+/// Have the worker run the `after_all` of `file` now. False when it did not
+/// answer within `timeout_ms`, or died: it must then be restarted.
+async fn end_suite(worker: &mut Worker, file: &str, timeout_ms: u64) -> bool {
+    if worker.send(&Command::EndSuite).await.is_err() {
+        return false;
+    }
+    let ended = tokio::time::timeout(
+        Duration::from_millis(timeout_ms),
+        worker.wait_for(|ev| matches!(ev, Event::SuiteEnded)),
+    )
+    .await;
+    if !matches!(ended, Ok(Ok(_))) {
+        eprintln!(
+            "gdtest: the after_all of {file} did not end within {timeout_ms}ms; restarting its worker"
+        );
+        return false;
+    }
+    true
 }
 
 /// Drive one RunTest round-trip.
@@ -896,11 +1007,66 @@ mod tests {
     }
 
     fn taken(q: &mut Queue) -> Option<String> {
-        match q.take() {
+        taken_by(q, 0)
+    }
+
+    fn taken_by(q: &mut Queue, worker: usize) -> Option<String> {
+        match q.take(worker) {
             Next::Item(item, _) => Some(item.func),
+            Next::EndSuite(file) => Some(format!("<end {file}>")),
             Next::Blocked => None,
             Next::Empty => Some("<empty>".into()),
         }
+    }
+
+    fn in_file(file: &str, func: &str, suite: bool, groups: &[&str]) -> (TestItem, u32) {
+        let (mut item, r) = grouped(func, groups);
+        item.display_script = file.into();
+        item.suite = suite;
+        (item, r)
+    }
+
+    #[test]
+    fn a_file_with_suite_hooks_runs_on_one_worker() {
+        let mut q = Queue {
+            items: [
+                in_file("res://s.gd", "s1", true, &["g"]),
+                in_file("res://s.gd", "s2", true, &["g"]),
+                in_file("res://p.gd", "p1", false, &[]),
+                in_file("res://o.gd", "o1", false, &["g"]),
+            ]
+            .into(),
+            ..Queue::default()
+        };
+        assert_eq!(taken_by(&mut q, 0).as_deref(), Some("s1"));
+        // Worker 1 may not take s2, nor o1 while s.gd holds g.
+        assert_eq!(taken_by(&mut q, 1).as_deref(), Some("p1"));
+        assert_eq!(taken_by(&mut q, 1), None);
+        // The group stays held between the file's tests.
+        let (s1, _) = in_file("res://s.gd", "s1", true, &["g"]);
+        q.release(&s1);
+        assert_eq!(taken_by(&mut q, 1), None);
+        assert_eq!(taken_by(&mut q, 0).as_deref(), Some("s2"));
+        assert_eq!(taken_by(&mut q, 0).as_deref(), Some("<end res://s.gd>"));
+        q.end_suite("res://s.gd");
+        assert_eq!(taken_by(&mut q, 1).as_deref(), Some("o1"));
+        assert_eq!(taken_by(&mut q, 0).as_deref(), Some("<empty>"));
+    }
+
+    #[test]
+    fn a_stopped_worker_leaves_its_file_to_the_others() {
+        let mut q = Queue {
+            items: [
+                in_file("res://s.gd", "s1", true, &[]),
+                in_file("res://s.gd", "s2", true, &[]),
+            ]
+            .into(),
+            ..Queue::default()
+        };
+        assert_eq!(taken_by(&mut q, 0).as_deref(), Some("s1"));
+        assert_eq!(taken_by(&mut q, 1), None);
+        q.drop_worker(0);
+        assert_eq!(taken_by(&mut q, 1).as_deref(), Some("s2"));
     }
 
     #[test]
@@ -914,7 +1080,7 @@ mod tests {
                 grouped("s1", &["save"]),
             ]
             .into(),
-            busy: HashSet::new(),
+            ..Queue::default()
         };
         assert_eq!(taken(&mut q).as_deref(), Some("a1"));
         // a2 and both wait for npc; the others go past them.

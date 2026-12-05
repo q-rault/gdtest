@@ -56,19 +56,22 @@ no separate compatibility shim for GUT because the surface is nearly identical.
 | `await get_tree().process_frame` | `await wait_process_frame()` | |
 | `await get_tree().create_timer(t).timeout` | `await wait_physics_seconds(t)` | |
 | `gut.p("...")` | `print(...)` | |
-| `before_all()` | `GdtFixture.before_suite()` | Available through a fixture plugin |
-| `after_all()` | `GdtFixture.after_suite()` | Available through a fixture plugin |
+| `before_all()` | Same | Once per file: the file's tests then run on one worker, in order |
+| `after_all()` | Same | Once per file, after its last test |
 | `autofree(obj)` | `autoref(obj)` | Same cleanup intent, renamed helper |
 | `double(script).new()` | `mock(script)` | Partial: only the `double(...).new()` form is converted; other forms are flagged |
 | `partial_double(script).new()` | `partial_mock(script)` | Partial: same as `double` |
 
 ## Things to check
 
-**1. Autoload state leaks within a file**
+**1. Autoload state leaks between tests**
 
-Under `--isolation=file` (default), one Godot process serves all tests in a
-file. Tests that mutate global singletons (`GameClock`, etc.) need
-`--isolation=test` to get a fresh process per test.
+gdtest runs tests on several Godot processes at once. A file with
+`before_all`/`after_all` runs on one of them, in order, in one instance, as in
+GUT; the tests of other files are spread over the processes one by one. Under
+`--isolation=file` (default) a process serves many tests, of several files, so
+tests that mutate global singletons (`GameClock`, etc.) need `--isolation=test`
+to get a fresh process per test.
 
 **2. Files that share data on disk**
 
@@ -99,7 +102,6 @@ node.my_signal.connect(func(_a, _b, _c): ...)
 ### Medium gaps
 
 - `assert_push_error(...)` and `assert_push_warning(...)` only observe `Gdt.push_error()` and `Gdt.push_warning()`. Existing production code using native `push_error()` or `push_warning()` must be adapted if those assertions matter.
-- `before_all()` and `after_all()` move into a `GdtFixture` plugin via `before_suite()` and `after_suite()`.
 - Multiple-process-frame waiting is manual because `wait_process_frame()` only exposes a single frame at a time.
 
 ### Small gaps
@@ -114,7 +116,6 @@ node.my_signal.connect(func(_a, _b, _c): ...)
 | Mostly `assert_eq`, `assert_true`, `assert_null` | Trivial |
 | Named-signal assertions | Low |
 | Mock-heavy tests | Low to medium |
-| `before_all` or `after_all` setup | Medium |
 | `simulate(...)`-driven tests | Medium |
 | Engine error assertions | High |
 
@@ -262,8 +263,8 @@ Bonus `gdtest` APIs with no GUT equivalent:
 | --- | --- | --- | --- |
 | `before_each()` | Same | Direct | Same test-file hook. |
 | `after_each()` | Same | Direct | Same test-file hook. |
-| `before_all()` | `GdtFixture.before_suite()` | Partial | Available through a fixture plugin, not directly on `GdTest`. |
-| `after_all()` | `GdtFixture.after_suite()` | Partial | Same caveat. |
+| `before_all()` | Same | Direct | Once per file. The file's tests run on one worker, in order, in one instance. |
+| `after_all()` | Same | Direct | Once per file, after its last test, before its worker takes another file. |
 | `should_skip_script()` | `skip(msg)` in setup | Workaround | No script-level skip hook. |
 | `gut.p(msg)` | `print(msg)` | Partial | Standard output only unless a reporter plugin consumes it. |
 | `add_child_autofree(node)` | Same | Direct |  |

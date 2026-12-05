@@ -102,8 +102,14 @@ gdtest test/ --reporter junit > results.xml
 
 ## Isolation modes
 
-**`file`** (default) — a worker stays alive across the tests of a file, and
-across files. Fast; tests that run in the same worker share autoload state.
+**`file`** (default) — a worker stays alive across tests, and across files.
+Fast; tests that run in the same worker share autoload state.
+
+Tests are spread over the workers one by one, so the tests of a file can run
+on several workers at once. A file with suite hooks (`before_all`,
+`after_all`, or gdUnit4's `before`/`after`, its own or inherited) is the
+exception: one worker runs all its tests, in order, in one instance, between
+one `before_all` and one `after_all`.
 
 **`test`** — the worker restarts between every test. About 200 ms more per
 test, but each test starts with clean autoloads and `Engine` metadata. Use it

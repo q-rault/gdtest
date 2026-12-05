@@ -49,6 +49,9 @@ pub enum Command {
         script: String,
     },
     Reset,
+    /// The pool has no more tests of the worker's current file: run its
+    /// `after_all` (or `after`) now. The worker answers SuiteEnded.
+    EndSuite,
     /// The running test went past its time limit: the worker's waits return at
     /// once, so the test ends and the worker can take the next one. Read by the
     /// worker's stdin thread as it comes, not queued behind the test.
@@ -70,6 +73,8 @@ pub enum Event {
         godot_version: Option<String>,
     },
     Pong,
+    /// Answer to EndSuite, once the file's `after_all` has returned.
+    SuiteEnded,
     /// Emitted by the worker immediately before calling a test function.
     /// Used by the pool to correlate a mid-test worker crash or SCRIPT
     /// ERROR with the specific test that was in flight.
@@ -156,6 +161,7 @@ mod tests {
         round_trip_cmd(Command::Shutdown, r#"{"cmd":"shutdown"}"#);
         // The worker matches this exact line, so its shape must not change.
         round_trip_cmd(Command::Cancel, r#"{"cmd":"cancel"}"#);
+        round_trip_cmd(Command::EndSuite, r#"{"cmd":"end_suite"}"#);
     }
 
     #[test]
@@ -181,6 +187,7 @@ mod tests {
     #[test]
     fn pong_serializes() {
         round_trip_event(Event::Pong, r#"{"event":"pong"}"#);
+        round_trip_event(Event::SuiteEnded, r#"{"event":"suite_ended"}"#);
     }
 
     #[test]
