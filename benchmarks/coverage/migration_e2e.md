@@ -1,6 +1,6 @@
 ## GUT `v9.7.1`: migrated suite vs original
 
-gdtest 0.2.17, generated 2026-12-05 08:36 UTC. Each test GUT ran on its own suite, after `gdtest migrate gut` and a run with gdtest. GUT's suite tests GUT itself, so it calls parts of its API that game tests rarely use: the absolute numbers say less than the changes since the baseline.
+gdtest 0.2.17, generated 2026-12-05 09:44 UTC. Each test GUT ran on its own suite, after `gdtest migrate gut` and a run with gdtest. GUT's suite tests GUT itself, so it calls parts of its API that game tests rarely use: the absolute numbers say less than the changes since the baseline.
 
 | Bucket | Tests | Meaning |
 | --- | ---: | --- |
@@ -120,18 +120,18 @@ The migrated file still calls something gdtest does not have, and the migrator d
 
 ## gdUnit4 `v6.2.3`: migrated suite vs original
 
-gdtest 0.2.17, generated 2026-12-05 08:35 UTC. Each test gdUnit4 ran on its own suite, after `gdtest migrate gdunit4` and a run with gdtest. gdUnit4's suite tests gdUnit4 itself, so it calls parts of its API that game tests rarely use: the absolute numbers say less than the changes since the baseline.
+gdtest 0.2.17, generated 2026-12-05 09:45 UTC. Each test gdUnit4 ran on its own suite, after `gdtest migrate gdunit4` and a run with gdtest. gdUnit4's suite tests gdUnit4 itself, so it calls parts of its API that game tests rarely use: the absolute numbers say less than the changes since the baseline.
 
 | Bucket | Tests | Meaning |
 | --- | ---: | --- |
-| Migrated and pass | 121 | no migrator warning, passes in gdtest |
-| **Behaviour regressions** | 79 | no migrator warning, passes in gdUnit4, fails or does not run in gdtest (57 in files that do not load) |
+| Migrated and pass | 127 | no migrator warning, passes in gdtest |
+| **Behaviour regressions** | 73 | no migrator warning, passes in gdUnit4, fails or does not run in gdtest (57 in files that do not load) |
 | Flagged | 722 | migrator asked for a manual follow-up (163 pass anyway) |
 | Not convertible | 356 | blocked pattern, or file not migrated |
 | Not passing in gdUnit4 | 31 | failed, skipped or pending upstream: not compared |
 | Total | 1309 | |
 
-Of the tests migrated without a warning, 60.5% behave the same.
+Of the tests migrated without a warning, 63.5% behave the same.
 
 Migrator: 148 files (29 clean, 119 with follow-ups), 696 blocked patterns, 2822 manual follow-ups.
 
@@ -152,10 +152,7 @@ The migrated file still calls something gdtest does not have, and the migrator d
 
 | Tests | Files | Reason |
 | ---: | ---: | --- |
-| 2 | 1 | error: script error: Invalid call to function 'contains_exactly' in base 'RefCounted (GdUnit4Chain)'. Expected N argument(s). (<path> in test_get_parameters_fro |
-| 2 | 1 | error: script error: Invalid type in function 'contains_keys' in base 'RefCounted (GdUnit4Chain)'. Cannot convert argument N from int to Array. (<path> in test_ |
 | 1 | 1 | error: `test_parameterized_static` takes N argument(s) and has no `get_test_parameterized_static_cases` to provide them |
-| 1 | 1 | error: script error: Invalid call to function 'contains_exactly' in base 'RefCounted (GdUnit4Chain)'. Expected N argument(s). (<path> in test_get_parameters_dyn |
 | 1 | 1 | error: script error: Invalid call. Nonexistent function 'is_valid' in base 'RefCounted (GdUnit4Chain)'. (<path> in test_get_parameters_typed_static_created) (st |
 | 1 | 1 | error: script error: Invalid call. Nonexistent function 'is_valid' in base 'RefCounted (GdUnit4Chain)'. (<path> in test_get_parameters_untyped) (stderr: SCRIPT  |
 | 1 | 1 | error: `test_split_argumens1` takes N argument(s) and has no `get_test_split_argumens1_cases` to provide them |
@@ -164,7 +161,6 @@ The migrated file still calls something gdtest does not have, and the migrator d
 | 1 | 1 | error: `test_split_argumens4` takes N argument(s) and has no `get_test_split_argumens4_cases` to provide them |
 | 1 | 1 | expected instance of <GDScriptNativeClass#-N>, got null at <path>   N \| assert_object(parameters[N]).is_instanceof(Node).is_valid() script error: Error calling  |
 | 1 | 1 | error: `test_get_parameters_of_unresolvable_property_path` takes N argument(s) and has no `get_test_get_parameters_of_unresolvable_property_path_cases` to provi |
-| 1 | 1 | error: script error: Invalid type in function 'contains_exactly' in base 'RefCounted (GdUnit4Chain)'. Cannot convert argument N from String to Array. (<path> in |
 | 1 | 1 | expected Array[Resource("uid://detmb7mbkklb", "<path> "<path> , Object(RefCounted,"script":Resource("uid://detmb7mbkklb", "<path> , Object(RefCounted,"script":R |
 | 1 | 1 | error: script error: Invalid type in function 'has_length' in base 'RefCounted (GdUnit4Chain)'. Cannot convert argument N from int to String. (<path> in test_pa |
 | 1 | 1 | expected instance of (<path> got RefCounted at <path>   N \| assert_object(any()).is_instanceof(AnyArgumentMatcher) |
@@ -179,10 +175,9 @@ The migrated file still calls something gdtest does not have, and the migrator d
 | ---: | --- |
 | 18 | `addons/gdUnit4/test/core/parameters/GdInlineParameterSetResolverTest.gd` |
 | 15 | `addons/gdUnit4/test/spy/GdUnitSpyCallableTest.gd` |
-| 9 | `addons/gdUnit4/test/core/parameters/GdCallableParameterSetResolverTest.gd` |
 | 8 | `addons/gdUnit4/test/matchers/AnyBuildInTypeArgumentMatcherTest.gd` |
+| 6 | `addons/gdUnit4/test/core/parameters/GdCallableParameterSetResolverTest.gd` |
 | 5 | `addons/gdUnit4/test/cmd/CmdCommandHandlerTest.gd` |
-| 3 | `addons/gdUnit4/test/fuzzers/StringFuzzerTest.gd` |
 | 2 | `addons/gdUnit4/test/GdUnitAwaiterTest.gd` |
 | 2 | `addons/gdUnit4/test/asserts/GdUnitVariantAssertThatTest.gd` |
 | 2 | `addons/gdUnit4/test/core/GdUnitSignalAwaiterTest.gd` |
@@ -193,8 +188,8 @@ The migrated file still calls something gdtest does not have, and the migrator d
 | 1 | `addons/gdUnit4/test/asserts/GdUnitFloatAssertImplTest.gd` |
 | 1 | `addons/gdUnit4/test/asserts/GdUnitStringAssertImplTest.gd` |
 | 1 | `addons/gdUnit4/test/core/discovery/resources/DiscoverExampleTestSuite.gd` |
-| 1 | `addons/gdUnit4/test/core/parse/GdFunctionArgumentTest.gd` |
 | 1 | `addons/gdUnit4/test/core/parse/GdFunctionDescriptorTest.gd` |
+| 1 | `addons/gdUnit4/test/fuzzers/StringFuzzerTest.gd` |
 | 1 | `addons/gdUnit4/test/matchers/AnyClazzArgumentMatcherTest.gd` |
 | 1 | `addons/gdUnit4/test/matchers/CustomArgumentMatcherTest.gd` |
 | 1 | `addons/gdUnit4/test/spy/GdUnitSpyBuilderTest.gd` |
@@ -247,7 +242,7 @@ The migrated file still calls something gdtest does not have, and the migrator d
 
 ## dimensionfall `326d270` (GUT tests): migrated suite vs original
 
-gdtest 0.2.17, generated 2026-12-05 08:36 UTC. Each test GUT ran in the dimensionfall project, after `gdtest migrate gut` and a run with gdtest.
+gdtest 0.2.17, generated 2026-12-05 09:43 UTC. Each test GUT ran in the dimensionfall project, after `gdtest migrate gut` and a run with gdtest.
 
 | Bucket | Tests | Meaning |
 | --- | ---: | --- |
@@ -296,7 +291,7 @@ The migrated file still calls something gdtest does not have, and the migrator d
 
 ## friendslop-template `0688903` (GUT tests): migrated suite vs original
 
-gdtest 0.2.17, generated 2026-12-05 08:35 UTC. Each test GUT ran in the friendslop-template project, after `gdtest migrate gut` and a run with gdtest.
+gdtest 0.2.17, generated 2026-12-05 09:43 UTC. Each test GUT ran in the friendslop-template project, after `gdtest migrate gut` and a run with gdtest.
 
 | Bucket | Tests | Meaning |
 | --- | ---: | --- |
@@ -336,7 +331,7 @@ The migrated file still calls something gdtest does not have, and the migrator d
 
 ## beehave `fe58915` (gdUnit4 tests): migrated suite vs original
 
-gdtest 0.2.17, generated 2026-12-05 08:35 UTC. Each test gdUnit4 ran in the beehave project, after `gdtest migrate gdunit4` and a run with gdtest.
+gdtest 0.2.17, generated 2026-12-05 09:43 UTC. Each test gdUnit4 ran in the beehave project, after `gdtest migrate gdunit4` and a run with gdtest.
 
 | Bucket | Tests | Meaning |
 | --- | ---: | --- |
@@ -390,18 +385,18 @@ Migrator: 29 files (23 clean, 6 with follow-ups), 0 blocked patterns, 6 manual f
 
 ## health-hitbox-hurtbox `c9d2185` (gdUnit4 tests): migrated suite vs original
 
-gdtest 0.2.17, generated 2026-12-05 08:40 UTC. Each test gdUnit4 ran in the health-hitbox-hurtbox project, after `gdtest migrate gdunit4` and a run with gdtest.
+gdtest 0.2.17, generated 2026-12-05 09:43 UTC. Each test gdUnit4 ran in the health-hitbox-hurtbox project, after `gdtest migrate gdunit4` and a run with gdtest.
 
 | Bucket | Tests | Meaning |
 | --- | ---: | --- |
-| Migrated and pass | 34 | no migrator warning, passes in gdtest |
-| **Behaviour regressions** | 77 | no migrator warning, passes in gdUnit4, fails or does not run in gdtest (28 in files that do not load) |
+| Migrated and pass | 70 | no migrator warning, passes in gdtest |
+| **Behaviour regressions** | 41 | no migrator warning, passes in gdUnit4, fails or does not run in gdtest (8 in files that do not load) |
 | Flagged | 2 | migrator asked for a manual follow-up (0 pass anyway) |
 | Not convertible | 0 | blocked pattern, or file not migrated |
 | Not passing in gdUnit4 | 0 | failed, skipped or pending upstream: not compared |
 | Total | 113 | |
 
-Of the tests migrated without a warning, 30.6% behave the same.
+Of the tests migrated without a warning, 63.1% behave the same.
 
 Migrator: 16 files (14 clean, 2 with follow-ups), 0 blocked patterns, 2 manual follow-ups.
 
@@ -411,8 +406,7 @@ The migrated file still calls something gdtest does not have, and the migrator d
 
 | Tests | Files | Reason |
 | ---: | ---: | --- |
-| 24 | 6 | not run by gdtest |
-| 4 | 1 | parse error: Function "assert_error()" not found in base self. |
+| 8 | 2 | parse error: Function "assert_error()" not found in base self. |
 
 ### Regressions in tests that run and fail
 
@@ -420,38 +414,30 @@ The migrated file still calls something gdtest does not have, and the migrator d
 | ---: | ---: | --- |
 | 14 | 6 | expected Object(Resource,"resource_local_to_scene":false,"resource_name":"","script":Resource("uid://hrwhd52e5mkq", "<path>  == Object(RefCounted,"script":Resou |
 | 11 | 3 | expected Object(Resource,"resource_local_to_scene":false,"resource_name":"","script":Resource("uid://cobp4qehnuq77", "<path>  == Object(RefCounted,"script":Reso |
-| 7 | 1 | expected signal 'damaged' with [[TestCharacter:<CharacterBody2D#N>, N, N, N, N, N]] to be emitted within N ms expected signal 'action_applied' with [[<RefCounte |
-| 6 | 1 | error: timed out after 5000ms, the limit for a test (--timeout) |
-| 2 | 1 | expected signal 'healed' with [[TestCharacter:<CharacterBody2D#N>, N, N, N, N, N]] to be emitted within N ms expected signal 'action_applied' with [[<RefCounted |
-| 2 | 2 | expected apply_all_actions([]) to be called N time(s), got N at gdscript://-N.gd:N expected signal 'hurt_box_entered' with [[<Area2D#N>]] to be emitted within N |
-| 1 | 1 | expected signal 'already_dead' with [[TestCharacter:<CharacterBody2D#N>]] to be emitted within N ms script error: Invalid operands 'Object' and 'Array' in opera |
-| 1 | 1 | expected signal 'not_damageable' with [[TestCharacter:<CharacterBody2D#N>]] to be emitted within N ms script error: Invalid operands 'Object' and 'Array' in ope |
-| 1 | 1 | expected signal 'already_full' with [[TestCharacter:<CharacterBody2D#N>]] to be emitted within N ms script error: Invalid operands 'Object' and 'Array' in opera |
-| 1 | 1 | expected signal 'not_healable' with [[TestCharacter:<CharacterBody2D#N>]] to be emitted within N ms script error: Invalid operands 'Object' and 'Array' in opera |
-| 1 | 1 | expected signal 'not_revivable' with [[TestCharacter:<CharacterBody2D#N>]] to be emitted within N ms script error: Invalid operands 'Object' and 'Array' in oper |
-| 1 | 1 | expected signal 'unknown_area_entered' with [[<Area2D#N>]] to be emitted within N ms script error: Invalid operands 'Object' and 'Array' in operator '!='. (<pat |
-| 1 | 1 | expected apply_all_actions([]) to be called N time(s), got N at gdscript://-N.gd:N script error: Assertion failed: `_to_string()` Is not implemented! (<path> in |
+| 6 | 4 | expected apply_all_actions([]) to be called N time(s), got N at gdscript://-N.gd:N script error: Assertion failed: `_to_string()` Is not implemented! (<path> in |
+| 1 | 1 | expected signal 'already_dead' with [<RefCounted#-N>] not to be emitted at <path>   N \| await assert_signal(signals).wait_until(N).is_not_emitted(SIG_ALREADY_DE |
+| 1 | 1 | expected signal 'already_full' with [<RefCounted#-N>] not to be emitted at <path>   N \| await assert_signal(signals).wait_until(N).is_not_emitted(SIG_ALREADY_FU |
 
 ### Regressions by file
 
 | Tests | File |
 | ---: | --- |
-| 27 | `test/health_test.gd` |
 | 5 | `test/basic_hurt_box_2d_test.gd` |
 | 5 | `test/basic_hurt_box_3d_test.gd` |
-| 5 | `test/hit_scan_2d_test.gd` |
-| 4 | `test/hit_box_2d_test.gd` |
-| 4 | `test/hit_box_3d_test.gd` |
-| 4 | `test/hit_scan_3d_test.gd` |
 | 4 | `test/hurt_box_2d_test.gd` |
 | 4 | `test/hurt_box_3d_test.gd` |
 | 3 | `test/basic_hit_box_2d_test.gd` |
 | 3 | `test/basic_hit_box_3d_test.gd` |
 | 3 | `test/basic_hit_scan_2d_test.gd` |
 | 3 | `test/basic_hit_scan_3d_test.gd` |
+| 2 | `test/health_test.gd` |
+| 2 | `test/hit_scan_2d_test.gd` |
+| 2 | `test/hit_scan_3d_test.gd` |
 | 1 | `test/health_action_test.gd` |
 | 1 | `test/health_modified_action_test.gd` |
 | 1 | `test/health_modifier_test.gd` |
+| 1 | `test/hit_box_2d_test.gd` |
+| 1 | `test/hit_box_3d_test.gd` |
 
 ### Why tests are flagged or not convertible
 

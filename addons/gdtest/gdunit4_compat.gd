@@ -103,19 +103,34 @@ class CompatSignalAssert:
 		Gdt.expect(_source.has_signal(signal_name), "expected %s to have signal '%s'" % [_source, signal_name])
 		return self
 
-	func is_emitted(signal_name: String, ...args: Array) -> CompatSignalAssert:
+	# The expected arguments come one by one (`is_emitted("sig", a, b)`) or, in
+	# the older syntax gdUnit4 still takes, as one array (`is_emitted("sig", [a, b])`).
+	# The signal is its name or the Signal itself.
+	func is_emitted(signal_ref: Variant, ...signal_args: Array) -> CompatSignalAssert:
+		var signal_name := _signal_name(signal_ref)
+		var args := _wrap_arguments(signal_args)
 		var deadline := Time.get_ticks_msec() + _timeout_ms
 		while not _seen(signal_name, args) and Time.get_ticks_msec() < deadline:
 			await (Engine.get_main_loop() as SceneTree).process_frame
 		Gdt.expect(_seen(signal_name, args), "expected signal '%s'%s to be emitted within %d ms" % [signal_name, _args_text(args), _timeout_ms])
 		return self
 
-	func is_not_emitted(signal_name: String, ...args: Array) -> CompatSignalAssert:
+	func is_not_emitted(signal_ref: Variant, ...signal_args: Array) -> CompatSignalAssert:
+		var signal_name := _signal_name(signal_ref)
+		var args := _wrap_arguments(signal_args)
 		var deadline := Time.get_ticks_msec() + _timeout_ms
 		while not _seen(signal_name, args) and Time.get_ticks_msec() < deadline:
 			await (Engine.get_main_loop() as SceneTree).process_frame
 		Gdt.expect(not _seen(signal_name, args), "expected signal '%s'%s not to be emitted" % [signal_name, _args_text(args)])
 		return self
+
+	static func _wrap_arguments(args: Array) -> Array:
+		if not args.is_empty() and args[0] is Array:
+			return args[0]
+		return args
+
+	static func _signal_name(signal_ref: Variant) -> String:
+		return String((signal_ref as Signal).get_name()) if signal_ref is Signal else String(signal_ref)
 
 	# No arguments match any emission; otherwise they must match one (matchers allowed).
 	func _seen(signal_name: String, args: Array) -> bool:

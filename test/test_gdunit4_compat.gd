@@ -258,3 +258,19 @@ func test_single_value_asserts_keep_the_message_argument() -> void:
 	assert_str("Hello").is_equal_ignoring_case("hELLO", "custom message")
 	assert_int(3).is_equal(3, "custom message")
 	assert_that({"a": 1}).is_equal({"a": 1})
+
+class _Emitter:
+	extends RefCounted
+	signal hit(target: String, amount: int)
+
+# gdUnit4's older syntax passes the expected signal arguments as one array, and
+# the signal may be given as a Signal instead of its name.
+func test_signal_args_as_one_array_and_signal_refs() -> void:
+	var e := _Emitter.new()
+	monitor_signals(e)
+	e.hit.emit("orc", 5)
+	await assert_signal(e).is_emitted("hit", "orc", 5)
+	await assert_signal(e).is_emitted("hit", ["orc", 5])
+	await assert_signal(e).is_emitted(e.hit, ["orc", 5])
+	await assert_signal(e).wait_until(50).is_not_emitted("hit", ["orc", 6])
+	await assert_signal(e).wait_until(50).is_not_emitted(e.hit, "elf", 5)

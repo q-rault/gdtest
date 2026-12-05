@@ -25,6 +25,19 @@ func test_changed_signal_carries_old_and_new() -> void:
 	await assert_signal(health).is_emitted("changed", 50, 40)
 
 
+# The older syntax, still in gdUnit4 6.x: the arguments as one array.
+func test_changed_signal_args_as_one_array() -> void:
+	monitor_signals(health)
+	health.take_damage(10)
+	await assert_signal(health).is_emitted("changed", [50, 40])
+
+
+func test_changed_signal_given_as_signal() -> void:
+	monitor_signals(health)
+	health.take_damage(10)
+	await assert_signal(health).is_emitted(health.changed, [50, 40])
+
+
 func test_dies_at_zero() -> void:
 	monitor_signals(health)
 	health.take_damage(80)
