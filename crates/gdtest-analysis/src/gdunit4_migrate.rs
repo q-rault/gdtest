@@ -749,7 +749,10 @@ func test_params() -> void:
             .iter()
             .map(|i| (i.line, i.pattern.as_str()))
             .collect();
-        assert_eq!(flagged, vec![(4, "assert_failure(...)"), (6, "assert_failure(...)")]);
+        assert_eq!(
+            flagged,
+            vec![(4, "assert_failure(...)"), (6, "assert_failure(...)")]
+        );
         let text = String::from_utf8(out.source).unwrap();
         assert!(text.contains("failure messages are gdtest's"));
     }
