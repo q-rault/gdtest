@@ -521,25 +521,93 @@ func any_string() -> Object:
 	return Gdt.any_string()
 
 func any_color() -> Object:
-	return Gdt.any_of_type(TYPE_COLOR)
+	return Gdt.any_of_type(TYPE_COLOR, "any_color()")
 
+# Any Vector2, Vector2i, Vector3, Vector3i, Vector4 or Vector4i.
 func any_vector() -> Object:
-	return Gdt.GdtMatcher.new(func(v: Variant) -> bool: return typeof(v) in [TYPE_VECTOR2, TYPE_VECTOR2I, TYPE_VECTOR3, TYPE_VECTOR3I, TYPE_VECTOR4, TYPE_VECTOR4I])
+	const VECTORS := [TYPE_VECTOR2, TYPE_VECTOR2I, TYPE_VECTOR3, TYPE_VECTOR3I, TYPE_VECTOR4, TYPE_VECTOR4I]
+	return Gdt.GdtMatcher.new(func(v: Variant) -> bool: return typeof(v) in VECTORS, "any_vector()")
 
 func any_vector2() -> Object:
-	return Gdt.any_of_type(TYPE_VECTOR2)
+	return Gdt.any_of_type(TYPE_VECTOR2, "any_vector2()")
+
+func any_vector2i() -> Object:
+	return Gdt.any_of_type(TYPE_VECTOR2I, "any_vector2i()")
 
 func any_vector3() -> Object:
-	return Gdt.any_of_type(TYPE_VECTOR3)
+	return Gdt.any_of_type(TYPE_VECTOR3, "any_vector3()")
 
-func any_array() -> Object:
-	return Gdt.any_of_type(TYPE_ARRAY)
+func any_vector3i() -> Object:
+	return Gdt.any_of_type(TYPE_VECTOR3I, "any_vector3i()")
 
-func any_dictionary() -> Object:
-	return Gdt.any_of_type(TYPE_DICTIONARY)
+func any_vector4() -> Object:
+	return Gdt.any_of_type(TYPE_VECTOR4, "any_vector4()")
+
+func any_vector4i() -> Object:
+	return Gdt.any_of_type(TYPE_VECTOR4I, "any_vector4i()")
+
+func any_rect2() -> Object:
+	return Gdt.any_of_type(TYPE_RECT2, "any_rect2()")
+
+func any_plane() -> Object:
+	return Gdt.any_of_type(TYPE_PLANE, "any_plane()")
+
+func any_quat() -> Object:
+	return Gdt.any_of_type(TYPE_QUATERNION, "any_quat()")
+
+func any_aabb() -> Object:
+	return Gdt.any_of_type(TYPE_AABB, "any_aabb()")
+
+func any_basis() -> Object:
+	return Gdt.any_of_type(TYPE_BASIS, "any_basis()")
+
+func any_transform_2d() -> Object:
+	return Gdt.any_of_type(TYPE_TRANSFORM2D, "any_transform_2d()")
+
+func any_transform_3d() -> Object:
+	return Gdt.any_of_type(TYPE_TRANSFORM3D, "any_transform_3d()")
+
+func any_node_path() -> Object:
+	return Gdt.any_of_type(TYPE_NODE_PATH, "any_node_path()")
+
+func any_rid() -> Object:
+	return Gdt.any_of_type(TYPE_RID, "any_rid()")
 
 func any_object() -> Object:
-	return Gdt.any_of_type(TYPE_OBJECT)
+	return Gdt.any_of_type(TYPE_OBJECT, "any_object()")
+
+func any_dictionary() -> Object:
+	return Gdt.any_of_type(TYPE_DICTIONARY, "any_dictionary()")
+
+func any_array() -> Object:
+	return Gdt.any_of_type(TYPE_ARRAY, "any_array()")
+
+func any_packed_byte_array() -> Object:
+	return Gdt.any_of_type(TYPE_PACKED_BYTE_ARRAY, "any_packed_byte_array()")
+
+func any_packed_int32_array() -> Object:
+	return Gdt.any_of_type(TYPE_PACKED_INT32_ARRAY, "any_packed_int32_array()")
+
+func any_packed_int64_array() -> Object:
+	return Gdt.any_of_type(TYPE_PACKED_INT64_ARRAY, "any_packed_int64_array()")
+
+func any_packed_float32_array() -> Object:
+	return Gdt.any_of_type(TYPE_PACKED_FLOAT32_ARRAY, "any_packed_float32_array()")
+
+func any_packed_float64_array() -> Object:
+	return Gdt.any_of_type(TYPE_PACKED_FLOAT64_ARRAY, "any_packed_float64_array()")
+
+func any_packed_string_array() -> Object:
+	return Gdt.any_of_type(TYPE_PACKED_STRING_ARRAY, "any_packed_string_array()")
+
+func any_packed_vector2_array() -> Object:
+	return Gdt.any_of_type(TYPE_PACKED_VECTOR2_ARRAY, "any_packed_vector2_array()")
+
+func any_packed_vector3_array() -> Object:
+	return Gdt.any_of_type(TYPE_PACKED_VECTOR3_ARRAY, "any_packed_vector3_array()")
+
+func any_packed_color_array() -> Object:
+	return Gdt.any_of_type(TYPE_PACKED_COLOR_ARRAY, "any_packed_color_array()")
 
 # Matches an instance of `klass`: a script, a native class such as Node, or a class name.
 func any_class(klass: Variant) -> Object:
@@ -548,4 +616,16 @@ func any_class(klass: Variant) -> Object:
 			return false
 		if klass is String or klass is StringName:
 			return (v as Object).is_class(klass)
-		return is_instance_of(v, klass))
+		return is_instance_of(v, klass), "any_class(<%s>)" % _class_label(klass))
+
+static func _class_label(klass: Variant) -> String:
+	if klass is Script:
+		var gname := String((klass as Script).get_global_name())
+		return gname if gname != "" else (klass as Script).resource_path.get_file()
+	if klass is Object and (klass as Object).is_class("GDScriptNativeClass"):
+		var instance: Object = klass.new()
+		var cname := instance.get_class()
+		if not instance is RefCounted:
+			instance.free()
+		return cname
+	return str(klass)
