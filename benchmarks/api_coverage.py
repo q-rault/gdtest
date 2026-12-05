@@ -171,9 +171,10 @@ def gdtest_surfaces() -> dict[str, set[str]]:
         "GdTest": gd_test,
         # GdTestCompatGdUnit is a Node, like GdUnitTestSuite: add_child() comes from Node.
         "GdTestCompatGdUnit": names(ADDON / "gdunit4_compat.gd") | {"add_child"},
-        # What assert_signal(obj) and scene_runner(...) return in a migrated gdUnit4 suite.
+        # What assert_signal(obj), assert_error(fn) and scene_runner(...) return in a migrated gdUnit4 suite.
         "CompatSignalAssert": names(ADDON / "gdunit4_compat.gd", "CompatSignalAssert"),
         "CompatSceneRunner": names(ADDON / "gdunit4_compat.gd", "CompatSceneRunner"),
+        "CompatErrorAssert": names(ADDON / "gdunit4_compat.gd", "CompatErrorAssert"),
         "Gdunit4Chain": names(ADDON / "gdunit4_chain.gd"),
         "GdtSignalAssert": names(gdt, "GdtSignalAssert"),
         "GdtFileAssert": names(gdt, "GdtFileAssert"),
@@ -196,9 +197,10 @@ class Surface:
 
 
 # Which gdtest object answers each gdUnit4 fluent asserter. The compat layer returns
-# the generic chain for every typed asserter except these two (see gdunit4_compat.gd).
+# the generic chain for every typed asserter except these (see gdunit4_compat.gd).
 _GDUNIT4_ASSERT_RECEIVER = {
     "GdUnitSignalAssert": "CompatSignalAssert",
+    "GdUnitGodotErrorAssert": "CompatErrorAssert",
     "GdUnitFileAssert": "GdtFileAssert",
 }
 
