@@ -79,9 +79,13 @@ jobs:
           # Projects that use them, pinned to a commit: tests written for a game
           # or an addon rather than for the framework. To add one, give its
           # repo, a full commit and its test folder (and GUT's -g options).
+          # `groups` lists files whose tests must not run at the same time, as
+          # the lines of gdtest's [groups] table.
+          # Dimensionfall: both NPC test files write Mods/Test/Npcs/Npcs.json.
           - {name: dimensionfall, framework: gut, repo: Dimensionfall/Dimensionfall,
              commit: 326d270e2bfa2de7e915fe67b37c9f8635dc9c9f, tests: Tests/Unit,
-             gut_args: '-gdir=res://Tests/Unit'}
+             gut_args: '-gdir=res://Tests/Unit',
+             groups: 'npc_data = ["**/test_npc_editor.gd", "**/test_npc_spawn_maps.gd"]'}
           - {name: friendslop-template, framework: gut, repo: RGonzalezTech/Friendslop-Template,
              commit: 0688903d84bfadb2d3dd32c00ba25b7b789c50e5, tests: test,
              gut_args: '-gdir=res://test -ginclude_subdirs'}
@@ -135,10 +139,18 @@ jobs:
           VERSION: ${{ steps.upstream.outputs.version }}
           TESTS: ${{ matrix.tests }}
           PROJECT_GUT_ARGS: ${{ matrix.gut_args }}
+          GROUPS: ${{ matrix.groups }}
           GDTEST_BIN: ${{ github.workspace }}/target/release/gdtest
           RESULTS_DIR: ${{ runner.temp }}/results
           MIGRATE: '1'
         run: |
+          if [[ -n "$GROUPS" ]]; then
+            if [[ -e "$GAME_DIR/gdtest.toml" ]] || grep -qs '^\[test' "$GAME_DIR/gdsuite.toml"; then
+              echo "::error::$NAME has its own gdtest settings: add the groups there" >&2
+              exit 1
+            fi
+            printf '[groups]\n%s\n' "$GROUPS" > "$GAME_DIR/gdtest.toml"
+          fi
           # The original suite's results only change with its version.
           if [[ -f "benchmarks/coverage/upstream/$NAME-$VERSION.json" ]]; then
             export SKIP_ORIGINAL=1
