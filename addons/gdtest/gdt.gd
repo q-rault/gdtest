@@ -16,15 +16,18 @@ extends RefCounted
 class GdtMatcher:
 	extends RefCounted
 	var _fn: Callable
-	func _init(fn: Callable) -> void:
+	# How str() and failure messages show it, such as "any_int()".
+	var _name: String
+	func _init(fn: Callable, name := "<matcher>") -> void:
 		_fn = fn
+		_name = name
 	func matches(value: Variant) -> bool:
 		return _fn.call(value)
 	# gdUnit4's GdUnitArgumentMatcher interface.
 	func is_match(value: Variant) -> bool:
 		return _fn.call(value)
 	func _to_string() -> String:
-		return "<matcher>"
+		return _name
 
 class SignalWatcher extends RefCounted:
 	var emissions: Array = []
@@ -957,22 +960,24 @@ static func assert_snapshot(actual: Variant, name: String = "", script_path: Str
 # ── Argument matchers ───────────────────────────────────────────
 
 static func any():
-	return GdtMatcher.new(func(_v: Variant) -> bool: return true)
+	return GdtMatcher.new(func(_v: Variant) -> bool: return true, "any()")
 
-static func any_of_type(type_int: int):
-	return GdtMatcher.new(func(v: Variant) -> bool: return typeof(v) == type_int)
+# `name` is how the matcher shows in messages; by default "any_of_type(int)".
+static func any_of_type(type_int: int, name := ""):
+	return GdtMatcher.new(func(v: Variant) -> bool: return typeof(v) == type_int,
+			name if name != "" else "any_of_type(%s)" % type_string(type_int))
 
 static func any_int():
-	return any_of_type(TYPE_INT)
+	return any_of_type(TYPE_INT, "any_int()")
 
 static func any_float():
-	return any_of_type(TYPE_FLOAT)
+	return any_of_type(TYPE_FLOAT, "any_float()")
 
 static func any_string():
-	return any_of_type(TYPE_STRING)
+	return any_of_type(TYPE_STRING, "any_string()")
 
 static func any_bool():
-	return any_of_type(TYPE_BOOL)
+	return any_of_type(TYPE_BOOL, "any_bool()")
 
 static func satisfying(fn: Callable):
 	return GdtMatcher.new(fn)
@@ -1045,6 +1050,8 @@ static func _fmt(v: Variant) -> String:
 	return str(v)
 
 static func _matcher_name(m: Object) -> String:
+	if m is GdtMatcher:
+		return str(m)
 	var script: Script = m.get_script()
 	while script != null:
 		var gname := String(script.get_global_name())
@@ -1077,8 +1084,14 @@ static func _args_match(actual: Array, expected: Array) -> bool:
 #   - typed methods return the type's zero value when unstubbed, because `null`
 #     is not a valid `int`, `String`, `Array[int]`, ...
 #   - stubbed values must match the declared return type.
+# The generated code is untyped: a project that makes typing warnings errors
+# (gdscript/warnings/untyped_declaration = Error, say) must still compile it.
+const _DOUBLE_HEADER := '@warning_ignore_start("untyped_declaration", "inferred_declaration", ' \
+		+ '"unsafe_method_access", "unsafe_property_access", "unsafe_call_argument", "unsafe_cast", ' \
+		+ '"unused_parameter", "unused_variable", "return_value_discarded", "native_method_override")\n'
+
 static func _double_source(klass: GDScript, passthrough: bool, extra: String = "") -> String:
-	var src := ""
+	var src := _DOUBLE_HEADER
 	if klass.resource_path != "":
 		src += 'extends "%s"\n\n' % klass.resource_path
 	else:

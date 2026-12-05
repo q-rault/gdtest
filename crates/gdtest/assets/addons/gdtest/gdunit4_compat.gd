@@ -21,6 +21,9 @@ const GDUNIT4_CHAIN := preload("res://addons/gdtest/gdunit4_chain.gd")
 # Not supported (see Linear tickets):
 #   @GdUnitMock, @GdUnitTestParameters, fuzz_*
 
+# gdUnit4's Comparator values, for assert_str(s).has_length(8, Comparator.GREATER_EQUAL).
+enum Comparator { EQUAL, LESS_THAN, LESS_EQUAL, GREATER_THAN, GREATER_EQUAL, BETWEEN_EQUAL, NOT_BETWEEN_EQUAL }
+
 func _h() -> Object:
 	return Engine.get_meta("gdt_harness") if Engine.has_meta("gdt_harness") else null
 
@@ -282,6 +285,81 @@ class CompatErrorLogger:
 		_mutex.unlock()
 		return entries
 
+# gdUnit4's assert_failure(callable): runs the assertions in `assertion` and
+# checks whether they failed, such as
+# `assert_failure(func(): assert_int(1).is_zero()).is_failed()`, without
+# failing the test. Messages are gdtest's own, not gdUnit4's: has_message()
+# compares gdtest's text, so the migrator flags these lines.
+func assert_failure(assertion: Callable) -> CompatFailureAssert:
+	var failure := CompatFailureAssert.new()
+	var before := failure._start()
+	assertion.call()
+	return failure._finish(before)
+
+# The same, for assertions that await.
+func assert_failure_await(assertion: Callable) -> CompatFailureAssert:
+	var failure := CompatFailureAssert.new()
+	var before := failure._start()
+	await assertion.call()
+	return failure._finish(before)
+
+class CompatFailureAssert:
+	extends RefCounted
+	var _messages: Array = []
+	var _lines: Array = []
+
+	static func _harness() -> Object:
+		return Engine.get_meta("gdt_harness") if Engine.has_meta("gdt_harness") else null
+
+	func _start() -> int:
+		var h := _harness()
+		return h.failure_count() if h != null else 0
+
+	# Takes the failures recorded since `before` off the test.
+	func _finish(before: int) -> CompatFailureAssert:
+		var h := _harness()
+		if h == null:
+			return self
+		_messages = h._current_failures.slice(before)
+		_lines = h._current_details.slice(before).map(func(d: Dictionary) -> int: return d.get("line", -1))
+		h.trim_failures(before)
+		return self
+
+	func is_success() -> CompatFailureAssert:
+		Gdt.expect(_messages.is_empty(), "expected the assertion to succeed, it failed with '%s'" % _last())
+		return self
+
+	func is_failed() -> CompatFailureAssert:
+		Gdt.expect(not _messages.is_empty(), "expected the assertion to fail, it succeeded")
+		return self
+
+	func has_line(expected: int) -> CompatFailureAssert:
+		var line: int = _lines.back() if not _lines.is_empty() else -1
+		Gdt.expect(line == expected, "expected the assertion to fail on line %d, got %d" % [expected, line])
+		return self
+
+	func has_message(expected: String) -> CompatFailureAssert:
+		is_failed()
+		Gdt.expect(_normalized(_last()) == _normalized(expected),
+				"expected failure message '%s', got '%s'" % [expected, _last()])
+		return self
+
+	func contains_message(expected: String) -> CompatFailureAssert:
+		Gdt.expect(_normalized(_last()).contains(_normalized(expected)),
+				"expected failure message containing '%s', got '%s'" % [expected, _last()])
+		return self
+
+	func starts_with_message(expected: String) -> CompatFailureAssert:
+		Gdt.expect(_normalized(_last()).begins_with(_normalized(expected)),
+				"expected failure message starting with '%s', got '%s'" % [expected, _last()])
+		return self
+
+	func _last() -> String:
+		return String(_messages.back()) if not _messages.is_empty() else ""
+
+	static func _normalized(text: String) -> String:
+		return text.replace("\r", "").strip_edges()
+
 func fail(msg: String = "explicit fail") -> void:
 	Gdt.fail(msg)
 
@@ -452,8 +530,137 @@ func mock_singleton(name: String) -> Object:
 func mock(klass: GDScript, auto_free_obj: bool = true) -> Object:
 	return Gdt.mock(klass, auto_free_obj)
 
-func spy(real: Object, auto_free_obj: bool = true) -> Object:
+# A spy on an object, or (as in gdUnit4) on a Callable.
+func spy(real: Variant, auto_free_obj: bool = true) -> Variant:
+	if real is Callable:
+		return CompatCallableSpy.new(real)
 	return Gdt.spy(real, auto_free_obj)
+
+# gdUnit4's spy on a Callable: an object with the Callable's methods that runs
+# the callable and records each call, for `verify(cb_spy).call(42)`. As in
+# gdUnit4 (CallableDoubler), callv() and call_deferred() are Object's own and
+# are not recorded. bind(), bindv() and unbind() change the spied callable.
+class CompatCallableSpy:
+	extends RefCounted
+	# What Gdt's doubles hold, so verify() and do_return() work on it.
+	var __calls: Dictionary = {}
+	var __stubs: Dictionary = {}
+	var __stub_patterns: Array = []
+	var __call_log: Array = []
+	var __void_methods: Dictionary = {"rpc": true, "rpc_id": true}
+	var __mode: Array = []
+	var _cb: Callable
+
+	func _init(cb: Callable) -> void:
+		_cb = cb
+
+	# [stubbed, value, made in stub or verify mode], as a generated double's __record.
+	func __record(m: String, a: Array) -> Array:
+		if not __mode.is_empty():
+			var mode: Array = __mode
+			__mode = []
+			Gdt._double_mode(self, mode, m, a)
+			return [false, null, true]
+		if not __calls.has(m):
+			__calls[m] = []
+		__calls[m].append(a)
+		__call_log.append([m, a])
+		for p: Array in __stub_patterns:
+			if p[0] == m and Gdt._args_match(a, p[1]):
+				return [true, p[2], false]
+		return [false, null, false]
+
+	@warning_ignore("native_method_override")
+	func call(...args: Array) -> Variant:
+		var s := __record("call", args)
+		if s[0] or s[2]:
+			return s[1]
+		return _cb.callv(args)
+
+	func bind(...args: Array) -> Callable:
+		if not __record("bind", args)[2]:
+			_cb = _cb.bindv(args)
+		return _cb
+
+	func bindv(args: Array) -> Callable:
+		if not __record("bindv", [args])[2]:
+			_cb = _cb.bindv(args)
+		return _cb
+
+	func unbind(argcount: int) -> Callable:
+		if not __record("unbind", [argcount])[2]:
+			_cb = _cb.unbind(argcount)
+		return _cb
+
+	func rpc(...args: Array) -> void:
+		if not __record("rpc", args)[2]:
+			_cb.get_object().callv("rpc", [_cb.get_method()] + args)
+
+	func rpc_id(peer_id: int, ...args: Array) -> void:
+		if not __record("rpc_id", [peer_id] + args)[2]:
+			_cb.get_object().callv("rpc_id", [peer_id, _cb.get_method()] + args)
+
+	# The query methods: recorded, stubbed, or answered by the callable. In verify
+	# or stub mode they return their type's zero value.
+	func get_bound_arguments() -> Array:
+		var s := __record("get_bound_arguments", [])
+		if s[0]:
+			return s[1]
+		return [] if s[2] else _cb.get_bound_arguments()
+
+	func get_bound_arguments_count() -> int:
+		var s := __record("get_bound_arguments_count", [])
+		if s[0]:
+			return s[1]
+		return 0 if s[2] else _cb.get_bound_arguments_count()
+
+	func get_method() -> StringName:
+		var s := __record("get_method", [])
+		if s[0]:
+			return s[1]
+		return &"" if s[2] else _cb.get_method()
+
+	func get_object() -> Object:
+		var s := __record("get_object", [])
+		if s[0]:
+			return s[1]
+		return null if s[2] else _cb.get_object()
+
+	func get_object_id() -> int:
+		var s := __record("get_object_id", [])
+		if s[0]:
+			return s[1]
+		return 0 if s[2] else _cb.get_object_id()
+
+	func hash() -> int:
+		var s := __record("hash", [])
+		if s[0]:
+			return s[1]
+		return 0 if s[2] else _cb.hash()
+
+	func is_custom() -> bool:
+		var s := __record("is_custom", [])
+		if s[0]:
+			return s[1]
+		return false if s[2] else _cb.is_custom()
+
+	func is_null() -> bool:
+		var s := __record("is_null", [])
+		if s[0]:
+			return s[1]
+		return false if s[2] else _cb.is_null()
+
+	func is_standard() -> bool:
+		var s := __record("is_standard", [])
+		if s[0]:
+			return s[1]
+		return false if s[2] else _cb.is_standard()
+
+	func is_valid() -> bool:
+		var s := __record("is_valid", [])
+		if s[0]:
+			return s[1]
+		return false if s[2] else _cb.is_valid()
 
 func partial_mock(klass: GDScript, auto_free_obj: bool = true) -> Object:
 	return Gdt.partial_mock(klass, auto_free_obj)
@@ -493,11 +700,13 @@ class CompatStubber:
 	func _init(value: Variant) -> void:
 		_value = value
 
-	func on(double: Object) -> Object:
+	# Variant, as in gdUnit4: `.on(cb_spy).call(x)` must not resolve to Object.call().
+	func on(double: Object) -> Variant:
 		double.__mode = ["stub", _value]
 		return double
 
-func verify(double: Object, times := 1) -> Object:
+# Variant, as in gdUnit4: `verify(cb_spy).call(x)` must not resolve to Object.call().
+func verify(double: Object, times := 1) -> Variant:
 	double.__mode = ["verify", times]
 	return double
 
@@ -521,25 +730,93 @@ func any_string() -> Object:
 	return Gdt.any_string()
 
 func any_color() -> Object:
-	return Gdt.any_of_type(TYPE_COLOR)
+	return Gdt.any_of_type(TYPE_COLOR, "any_color()")
 
+# Any Vector2, Vector2i, Vector3, Vector3i, Vector4 or Vector4i.
 func any_vector() -> Object:
-	return Gdt.GdtMatcher.new(func(v: Variant) -> bool: return typeof(v) in [TYPE_VECTOR2, TYPE_VECTOR2I, TYPE_VECTOR3, TYPE_VECTOR3I, TYPE_VECTOR4, TYPE_VECTOR4I])
+	const VECTORS := [TYPE_VECTOR2, TYPE_VECTOR2I, TYPE_VECTOR3, TYPE_VECTOR3I, TYPE_VECTOR4, TYPE_VECTOR4I]
+	return Gdt.GdtMatcher.new(func(v: Variant) -> bool: return typeof(v) in VECTORS, "any_vector()")
 
 func any_vector2() -> Object:
-	return Gdt.any_of_type(TYPE_VECTOR2)
+	return Gdt.any_of_type(TYPE_VECTOR2, "any_vector2()")
+
+func any_vector2i() -> Object:
+	return Gdt.any_of_type(TYPE_VECTOR2I, "any_vector2i()")
 
 func any_vector3() -> Object:
-	return Gdt.any_of_type(TYPE_VECTOR3)
+	return Gdt.any_of_type(TYPE_VECTOR3, "any_vector3()")
 
-func any_array() -> Object:
-	return Gdt.any_of_type(TYPE_ARRAY)
+func any_vector3i() -> Object:
+	return Gdt.any_of_type(TYPE_VECTOR3I, "any_vector3i()")
 
-func any_dictionary() -> Object:
-	return Gdt.any_of_type(TYPE_DICTIONARY)
+func any_vector4() -> Object:
+	return Gdt.any_of_type(TYPE_VECTOR4, "any_vector4()")
+
+func any_vector4i() -> Object:
+	return Gdt.any_of_type(TYPE_VECTOR4I, "any_vector4i()")
+
+func any_rect2() -> Object:
+	return Gdt.any_of_type(TYPE_RECT2, "any_rect2()")
+
+func any_plane() -> Object:
+	return Gdt.any_of_type(TYPE_PLANE, "any_plane()")
+
+func any_quat() -> Object:
+	return Gdt.any_of_type(TYPE_QUATERNION, "any_quat()")
+
+func any_aabb() -> Object:
+	return Gdt.any_of_type(TYPE_AABB, "any_aabb()")
+
+func any_basis() -> Object:
+	return Gdt.any_of_type(TYPE_BASIS, "any_basis()")
+
+func any_transform_2d() -> Object:
+	return Gdt.any_of_type(TYPE_TRANSFORM2D, "any_transform_2d()")
+
+func any_transform_3d() -> Object:
+	return Gdt.any_of_type(TYPE_TRANSFORM3D, "any_transform_3d()")
+
+func any_node_path() -> Object:
+	return Gdt.any_of_type(TYPE_NODE_PATH, "any_node_path()")
+
+func any_rid() -> Object:
+	return Gdt.any_of_type(TYPE_RID, "any_rid()")
 
 func any_object() -> Object:
-	return Gdt.any_of_type(TYPE_OBJECT)
+	return Gdt.any_of_type(TYPE_OBJECT, "any_object()")
+
+func any_dictionary() -> Object:
+	return Gdt.any_of_type(TYPE_DICTIONARY, "any_dictionary()")
+
+func any_array() -> Object:
+	return Gdt.any_of_type(TYPE_ARRAY, "any_array()")
+
+func any_packed_byte_array() -> Object:
+	return Gdt.any_of_type(TYPE_PACKED_BYTE_ARRAY, "any_packed_byte_array()")
+
+func any_packed_int32_array() -> Object:
+	return Gdt.any_of_type(TYPE_PACKED_INT32_ARRAY, "any_packed_int32_array()")
+
+func any_packed_int64_array() -> Object:
+	return Gdt.any_of_type(TYPE_PACKED_INT64_ARRAY, "any_packed_int64_array()")
+
+func any_packed_float32_array() -> Object:
+	return Gdt.any_of_type(TYPE_PACKED_FLOAT32_ARRAY, "any_packed_float32_array()")
+
+func any_packed_float64_array() -> Object:
+	return Gdt.any_of_type(TYPE_PACKED_FLOAT64_ARRAY, "any_packed_float64_array()")
+
+func any_packed_string_array() -> Object:
+	return Gdt.any_of_type(TYPE_PACKED_STRING_ARRAY, "any_packed_string_array()")
+
+func any_packed_vector2_array() -> Object:
+	return Gdt.any_of_type(TYPE_PACKED_VECTOR2_ARRAY, "any_packed_vector2_array()")
+
+func any_packed_vector3_array() -> Object:
+	return Gdt.any_of_type(TYPE_PACKED_VECTOR3_ARRAY, "any_packed_vector3_array()")
+
+func any_packed_color_array() -> Object:
+	return Gdt.any_of_type(TYPE_PACKED_COLOR_ARRAY, "any_packed_color_array()")
 
 # Matches an instance of `klass`: a script, a native class such as Node, or a class name.
 func any_class(klass: Variant) -> Object:
@@ -548,4 +825,16 @@ func any_class(klass: Variant) -> Object:
 			return false
 		if klass is String or klass is StringName:
 			return (v as Object).is_class(klass)
-		return is_instance_of(v, klass))
+		return is_instance_of(v, klass), "any_class(<%s>)" % _class_label(klass))
+
+static func _class_label(klass: Variant) -> String:
+	if klass is Script:
+		var gname := String((klass as Script).get_global_name())
+		return gname if gname != "" else (klass as Script).resource_path.get_file()
+	if klass is Object and (klass as Object).is_class("GDScriptNativeClass"):
+		var instance: Object = klass.new()
+		var cname := instance.get_class()
+		if not instance is RefCounted:
+			instance.free()
+		return cname
+	return str(klass)

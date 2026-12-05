@@ -220,6 +220,40 @@ func test_argument_matchers() -> void:
 	assert_false(any_class(Node).matches(RefCounted.new()))
 	assert_true(any_class(GdTestCompatGdUnit).matches(self))
 
+# gdUnit4 has an any_* matcher for each built-in type, shown by its call.
+func test_argument_matchers_for_every_builtin_type() -> void:
+	assert_true(any_vector().matches(Vector4i.ONE))
+	assert_true(any_vector2i().is_match(Vector2i.ONE))
+	assert_false(any_vector2i().is_match(Vector2.ONE))
+	assert_true(any_vector3i().is_match(Vector3i.ONE))
+	assert_true(any_vector4().is_match(Vector4.ONE))
+	assert_true(any_vector4i().is_match(Vector4i.ONE))
+	assert_true(any_rect2().is_match(Rect2()))
+	assert_true(any_plane().is_match(Plane()))
+	assert_true(any_quat().is_match(Quaternion()))
+	assert_true(any_aabb().is_match(AABB()))
+	assert_true(any_basis().is_match(Basis()))
+	assert_true(any_transform_2d().is_match(Transform2D()))
+	assert_true(any_transform_3d().is_match(Transform3D()))
+	assert_true(any_node_path().is_match(^"a/b"))
+	assert_true(any_rid().is_match(RID()))
+	assert_true(any_packed_byte_array().is_match(PackedByteArray()))
+	assert_true(any_packed_int32_array().is_match(PackedInt32Array()))
+	assert_true(any_packed_int64_array().is_match(PackedInt64Array()))
+	assert_true(any_packed_float32_array().is_match(PackedFloat32Array()))
+	assert_true(any_packed_float64_array().is_match(PackedFloat64Array()))
+	assert_true(any_packed_string_array().is_match(PackedStringArray()))
+	assert_true(any_packed_vector2_array().is_match(PackedVector2Array()))
+	assert_true(any_packed_vector3_array().is_match(PackedVector3Array()))
+	assert_true(any_packed_color_array().is_match(PackedColorArray()))
+	assert_false(any_packed_color_array().is_match([]))
+	assert_str(str(any())).is_equal("any()")
+	assert_str(str(any_int())).is_equal("any_int()")
+	assert_str(str(any_vector())).is_equal("any_vector()")
+	assert_str(str(any_packed_vector2_array())).is_equal("any_packed_vector2_array()")
+	assert_str(str(any_class(Node))).is_equal("any_class(<Node>)")
+	assert_str(str(any_class(GdTestCompatGdUnit))).is_equal("any_class(<GdTestCompatGdUnit>)")
+
 func test_create_temp_file() -> void:
 	var file := create_temp_file("compat_tmp", "a.txt")
 	assert_not_null(file)
@@ -353,3 +387,127 @@ func test_assert_error_reports_mismatches() -> void:
 	var added: int = h.failure_count() - before
 	h.trim_failures(before)
 	assert_eq(added, 3, "each mismatch is one failure")
+
+# ── spy() on a Callable ───────────────────────────────────────────────────────
+
+func _join(a: Variant, b: Variant) -> String:
+	return "%s.%s" % [a, b]
+
+func test_spy_on_a_callable_records_calls() -> void:
+	var cb_spy: Variant = spy(func(x: int) -> String: return "called %s" % x)
+	assert_that(cb_spy.call(42)).is_equal("called 42")
+	verify(cb_spy).call(42)
+	verify(cb_spy, 0).call(23)
+	assert_that(cb_spy.is_valid()).is_true()
+	verify(cb_spy, 1).is_valid()
+
+func test_spy_on_a_callable_binds() -> void:
+	var cb_spy: Variant = spy(_join)
+	cb_spy.bind(24)
+	verify(cb_spy).bind(24)
+	assert_array(cb_spy.get_bound_arguments()).contains_exactly([24])
+	assert_that(cb_spy.call(42)).is_equal("42.24")
+	assert_that(cb_spy.get_method()).is_equal("_join")
+	assert_that(cb_spy.get_object()).is_same(self)
+	assert_that(cb_spy.hash()).is_equal(_join.bind(24).hash())
+	var unbound: Variant = spy(_join.bindv([1, 2]))
+	unbound.unbind(1)
+	assert_that(unbound.call("ignored")).is_equal("1.2")
+
+func test_spy_on_a_callable_stubs_with_do_return() -> void:
+	var cb_spy: Variant = spy(func(x: int) -> int: return x)
+	do_return(7).on(cb_spy).call(any_int())
+	assert_that(cb_spy.call(1)).is_equal(7)
+	assert_that(spy(Callable()).is_null()).is_true()
+
+# ── assert_failure() ──────────────────────────────────────────────────────────
+
+func test_assert_failure_takes_the_failure_off_the_test() -> void:
+	var h: Object = _h()
+	var before: int = h.failure_count()
+	assert_failure(func() -> void: assert_int(1).is_zero()) \
+		.is_failed() \
+		.contains_message("expected 0") \
+		.starts_with_message("expected") \
+		.has_message("expected 0, got 1")
+	assert_failure(func() -> void: assert_int(0).is_zero()).is_success()
+	assert_eq(h.failure_count(), before, "no failure left on the test")
+
+func test_assert_failure_reports_the_line() -> void:
+	var line: int = get_stack()[0].line + 1
+	assert_failure(func() -> void: assert_bool(false).is_true()).has_line(line)
+
+func test_assert_failure_reports_mismatches() -> void:
+	var h: Object = _h()
+	var before: int = h.failure_count()
+	assert_failure(func() -> void: assert_int(0).is_zero()).is_failed()
+	assert_failure(func() -> void: assert_int(1).is_zero()).is_success()
+	assert_failure(func() -> void: assert_int(1).is_zero()).has_message("other")
+	var added: int = h.failure_count() - before
+	h.trim_failures(before)
+	assert_eq(added, 3, "each mismatch is one failure")
+
+func test_assert_failure_await() -> void:
+	(await assert_failure_await(func() -> void:
+		await get_tree().process_frame
+		assert_str("abc").is_empty())).is_failed()
+
+# ── has_length() with a Comparator, is_valid() ────────────────────────────────
+
+func test_has_length_with_a_comparator() -> void:
+	assert_str("password").has_length(8).has_length(8, Comparator.GREATER_EQUAL) \
+		.has_length(32, Comparator.LESS_EQUAL).has_length(9, Comparator.LESS_THAN) \
+		.has_length(7, Comparator.GREATER_THAN)
+	assert_failure(func() -> void: assert_str("abc").has_length(4, Comparator.GREATER_EQUAL)) \
+		.has_message('expected length >= 4, got 3 for "abc"')
+	assert_failure(func() -> void: assert_str("abc").has_length(4, "custom")).has_message("custom")
+
+func test_is_valid() -> void:
+	var node := Node.new()
+	assert_object(node).is_valid()
+	node.free()
+	assert_failure(func() -> void: assert_object(node).is_valid()).is_failed()
+	assert_failure(func() -> void: assert_object(null).is_valid()).is_failed()
+
+# ── is_equal() on objects compares their properties ──────────────────────────
+
+class _Item:
+	extends RefCounted
+	var name: String
+	var tags: Array
+	var child: _Item
+
+	func _init(item_name := "", item_tags := [], item_child: _Item = null) -> void:
+		name = item_name
+		tags = item_tags
+		child = item_child
+
+func test_is_equal_compares_objects_by_their_properties() -> void:
+	assert_that(RefCounted.new()).is_equal(RefCounted.new())
+	assert_object(_Item.new("a", [1], _Item.new("b"))).is_equal(_Item.new("a", [1.0], _Item.new("b")))
+	assert_object(_Item.new("a")).is_not_equal(_Item.new("b"))
+	assert_object(_Item.new("a", [], _Item.new("b"))).is_not_equal(_Item.new("a", [], _Item.new("c")))
+	assert_object(_Item.new()).is_not_equal(RefCounted.new())
+	assert_that(RefCounted.new()).is_not_equal(null)
+	assert_array([_Item.new("a"), _Item.new("b")]).contains_exactly([_Item.new("a"), _Item.new("b")])
+	assert_array([_Item.new("a"), _Item.new("b")]).contains([_Item.new("b")]).not_contains([_Item.new("c")])
+	assert_dict({"k": _Item.new("a")}).is_equal({"k": _Item.new("a")})
+	assert_that(true).is_not_equal(1)
+	assert_that(1).is_equal(1.0)
+
+func test_is_equal_on_objects_that_refer_to_each_other() -> void:
+	var a := _Item.new("x")
+	a.child = a
+	var b := _Item.new("x")
+	b.child = b
+	assert_object(a).is_equal(b)
+	a.child = null
+	b.child = null
+
+func test_is_same_takes_any_value() -> void:
+	var d := {"a": 1}
+	assert_dict(d).is_same(d).is_not_same({"a": 1})
+	var arr := [1]
+	assert_array(arr).is_same(arr).is_not_same([1])
+	assert_that(3).is_same(3)
+	assert_object(self).is_same(self).is_not_same(null)

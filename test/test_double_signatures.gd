@@ -98,3 +98,13 @@ func test_spy_runs_void_methods_and_records_them() -> void:
 	var s = spy(Fixture.new())
 	s.note("hello")
 	assert_called(s, "note")
+
+# A project can make typing warnings errors (gdscript/warnings/untyped_declaration
+# = Error): the generated, untyped, doubles must still compile there. Godot reads
+# that setting at startup, so this checks the source turns those warnings off.
+func test_doubles_turn_typing_warnings_off() -> void:
+	var src := Gdt._double_source(Fixture, false)
+	assert_true(src.begins_with("@warning_ignore_start("), "header first")
+	for warning in ["untyped_declaration", "unsafe_method_access", "unsafe_call_argument"]:
+		assert_true(src.get_slice("\n", 0).contains('"%s"' % warning), warning)
+	assert_not_null(mock(Fixture))

@@ -120,20 +120,29 @@ The migrated file still calls something gdtest does not have, and the migrator d
 
 ## gdUnit4 `v6.2.3`: migrated suite vs original
 
-gdtest 0.2.17, generated 2026-12-05 10:10 UTC. Each test gdUnit4 ran on its own suite, after `gdtest migrate gdunit4` and a run with gdtest. gdUnit4's suite tests gdUnit4 itself, so it calls parts of its API that game tests rarely use: the absolute numbers say less than the changes since the baseline.
+> **No new regressions** since the baseline.
+
+gdtest 0.2.19, generated 2026-12-05 15:51 UTC. Each test gdUnit4 ran on its own suite, after `gdtest migrate gdunit4` and a run with gdtest. gdUnit4's suite tests gdUnit4 itself, so it calls parts of its API that game tests rarely use: the absolute numbers say less than the changes since the baseline.
 
 | Bucket | Tests | Meaning |
 | --- | ---: | --- |
-| Migrated and pass | 141 | no migrator warning, passes in gdtest |
-| **Behaviour regressions** | 60 | no migrator warning, passes in gdUnit4, fails or does not run in gdtest (39 in files that do not load) |
-| Flagged | 721 | migrator asked for a manual follow-up (164 pass anyway) |
+| Migrated and pass | 184 | no migrator warning, passes in gdtest |
+| **Behaviour regressions** | 22 | no migrator warning, passes in gdUnit4, fails or does not run in gdtest (8 in files that do not load) |
+| Flagged | 716 | migrator asked for a manual follow-up (208 pass anyway) |
 | Not convertible | 356 | blocked pattern, or file not migrated |
 | Not passing in gdUnit4 | 31 | failed, skipped or pending upstream: not compared |
 | Total | 1309 | |
 
-Of the tests migrated without a warning, 70.1% behave the same.
+Of the tests migrated without a warning, 89.3% behave the same.
 
-Migrator: 148 files (31 clean, 117 with follow-ups), 696 blocked patterns, 2797 manual follow-ups.
+Migrator: 148 files (32 clean, 116 with follow-ups), 696 blocked patterns, 2771 manual follow-ups.
+
+### Changes since baseline (`v6.2.3`)
+
+- **New regressions**: 0
+- Fixed (regression → pass): 0
+- Passing before, flagged or blocked now: 0
+- Tests added upstream: 0, removed: 0
 
 ### Regressions in files that do not load
 
@@ -141,70 +150,47 @@ The migrated file still calls something gdtest does not have, and the migrator d
 
 | Tests | Files | Reason |
 | ---: | ---: | --- |
-| 15 | 1 | parse error: Invalid argument for "spy()" function: argument N should be "Object" but is "Callable". |
-| 8 | 1 | parse error: Function "any_vector2i()" not found in base self. |
-| 6 | 3 | parse error: Function "assert_failure_await()" not found in base self. |
-| 5 | 4 | parse error: Function "assert_failure()" not found in base self. |
 | 5 | 1 | parse error: Function "assert_result()" not found in base self. |
+| 3 | 3 | parse error: Function "is_failure()" not found in base self. |
 
 ### Regressions in tests that run and fail
 
 | Tests | Files | Reason |
 | ---: | ---: | --- |
-| 1 | 1 | error: `test_parameterized_static` takes N argument(s) and has no `get_test_parameterized_static_cases` to provide them |
-| 1 | 1 | error: script error: Invalid call. Nonexistent function 'is_valid' in base 'RefCounted (GdUnit4Chain)'. (<path> in test_get_parameters_typed_static_created) (st |
-| 1 | 1 | error: script error: Invalid call. Nonexistent function 'is_valid' in base 'RefCounted (GdUnit4Chain)'. (<path> in test_get_parameters_untyped) (stderr: SCRIPT  |
-| 1 | 1 | error: `test_split_argumens1` takes N argument(s) and has no `get_test_split_argumens1_cases` to provide them |
-| 1 | 1 | error: `test_split_argumens2` takes N argument(s) and has no `get_test_split_argumens2_cases` to provide them |
-| 1 | 1 | error: `test_split_argumens3` takes N argument(s) and has no `get_test_split_argumens3_cases` to provide them |
-| 1 | 1 | error: `test_split_argumens4` takes N argument(s) and has no `get_test_split_argumens4_cases` to provide them |
-| 1 | 1 | error: script error: Invalid call. Nonexistent function 'is_valid' in base 'RefCounted (GdUnit4Chain)'. (<path> in test_get_parameters) (stderr: SCRIPT ERROR: I |
-| 1 | 1 | error: `test_get_parameters_with_underscored_numbers` takes N argument(s) and has no `get_test_get_parameters_with_underscored_numbers_cases` to provide them |
-| 1 | 1 | error: `test_resolve_parameters_with_array_functions` takes N argument(s) and has no `get_test_resolve_parameters_with_array_functions_cases` to provide them |
-| 1 | 1 | expected Array[Array]([[Object(Resource,"resource_local_to_scene":false,"resource_name":"","script":null) , Object(Resource,"resource_local_to_scene":false,"res |
-| 1 | 1 | error: `test_strip_number_separators` takes N argument(s) and has no `get_test_strip_number_separators_cases` to provide them |
-| 1 | 1 | expected instance of <GDScriptNativeClass#-N>, got null at <path>   N \| assert_object(parameters[N]).is_instanceof(Node).is_valid() script error: Error calling  |
-| 1 | 1 | error: `test_get_parameters_of_unresolvable_property_path` takes N argument(s) and has no `get_test_get_parameters_of_unresolvable_property_path_cases` to provi |
-| 1 | 1 | expected Array[Resource("uid://detmb7mbkklb", "<path> "<path> , Object(RefCounted,"script":Resource("uid://detmb7mbkklb", "<path> , Object(RefCounted,"script":R |
-| 1 | 1 | error: script error: Invalid type in function 'has_length' in base 'RefCounted (GdUnit4Chain)'. Cannot convert argument N from int to String. (<path> in test_pa |
 | 1 | 1 | expected instance of (<path> got RefCounted at <path>   N \| assert_object(any()).is_instanceof(AnyArgumentMatcher) |
-| 1 | 1 | expected "<matcher>" == "any()" at <path>   N \| assert_str(str(any())).is_equal("any()") |
+| 1 | 1 | expected instance of (<path> got RefCounted at <path>   N \| assert_object(any_bool()).is_instanceof(AnyBuildInTypeArgumentMatcher) |
+| 1 | 1 | expected instance of (<path> got RefCounted at <path>   N \| assert_object(any_color()).is_instanceof(AnyBuildInTypeArgumentMatcher) |
+| 1 | 1 | expected instance of (<path> got RefCounted at <path>   N \| assert_object(any_float()).is_instanceof(AnyBuildInTypeArgumentMatcher) |
+| 1 | 1 | expected instance of (<path> got RefCounted at <path>   N \| assert_object(any_int()).is_instanceof(AnyBuildInTypeArgumentMatcher) |
+| 1 | 1 | expected instance of (<path> got RefCounted at <path>   N \| assert_object(any_string()).is_instanceof(AnyBuildInTypeArgumentMatcher) |
+| 1 | 1 | expected instance of (<path> got RefCounted at <path>   N \| assert_object(any_vector()).is_instanceof(AnyBuildInTypeArgumentMatcher) |
+| 1 | 1 | expected instance of (<path> got RefCounted at <path>   N \| assert_object(any_vector2()).is_instanceof(AnyBuildInTypeArgumentMatcher) |
+| 1 | 1 | expected instance of (<path> got RefCounted at <path>   N \| assert_object(any_vector2i()).is_instanceof(AnyBuildInTypeArgumentMatcher) |
+| 1 | 1 | expected instance of (<path> got RefCounted at <path>   N \| assert_object(any_vector3()).is_instanceof(AnyBuildInTypeArgumentMatcher) |
+| 1 | 1 | expected instance of (<path> got RefCounted at <path>   N \| assert_object(any_vector3i()).is_instanceof(AnyBuildInTypeArgumentMatcher) |
+| 1 | 1 | expected instance of (<path> got RefCounted at <path>   N \| assert_object(any_vector4()).is_instanceof(AnyBuildInTypeArgumentMatcher) |
+| 1 | 1 | expected instance of (<path> got RefCounted at <path>   N \| assert_object(any_vector4i()).is_instanceof(AnyBuildInTypeArgumentMatcher) |
 | 1 | 1 | expected instance of (<path> got RefCounted at <path>   N \| assert_object(any_class(Node)).is_instanceof(AnyClazzArgumentMatcher) |
-| 1 | 1 | error: script error: Parse Error: Parameter "a0" has no static type. (Warning treated as error.) (gdscript://-N.gd:N in GDScript::reload) \| Parse Error: Functio |
-| 1 | 1 | error: script error: Parse Error: "for" iterator variable "p" has no static type. (Warning treated as error.) (gdscript://-N.gd:N in GDScript::reload) \| Invalid |
 
 ### Regressions by file
 
 | Tests | File |
 | ---: | --- |
-| 15 | `addons/gdUnit4/test/spy/GdUnitSpyCallableTest.gd` |
-| 8 | `addons/gdUnit4/test/matchers/AnyBuildInTypeArgumentMatcherTest.gd` |
-| 6 | `addons/gdUnit4/test/core/parameters/GdCallableParameterSetResolverTest.gd` |
+| 12 | `addons/gdUnit4/test/matchers/AnyBuildInTypeArgumentMatcherTest.gd` |
 | 5 | `addons/gdUnit4/test/cmd/CmdCommandHandlerTest.gd` |
-| 5 | `addons/gdUnit4/test/core/parameters/GdInlineParameterSetResolverTest.gd` |
-| 2 | `addons/gdUnit4/test/GdUnitAwaiterTest.gd` |
-| 2 | `addons/gdUnit4/test/asserts/GdUnitVariantAssertThatTest.gd` |
-| 2 | `addons/gdUnit4/test/core/GdUnitSignalAwaiterTest.gd` |
-| 2 | `addons/gdUnit4/test/core/GdUnitSignalMonitorTest.gd` |
-| 2 | `addons/gdUnit4/test/core/parameters/GdPropertyParameterSetResolverTest.gd` |
-| 2 | `addons/gdUnit4/test/matchers/AnyArgumentMatcherTest.gd` |
 | 1 | `addons/gdUnit4/test/asserts/GdUnitBoolAssertImplTest.gd` |
 | 1 | `addons/gdUnit4/test/asserts/GdUnitFloatAssertImplTest.gd` |
 | 1 | `addons/gdUnit4/test/asserts/GdUnitStringAssertImplTest.gd` |
-| 1 | `addons/gdUnit4/test/core/discovery/resources/DiscoverExampleTestSuite.gd` |
-| 1 | `addons/gdUnit4/test/core/parse/GdFunctionDescriptorTest.gd` |
-| 1 | `addons/gdUnit4/test/fuzzers/StringFuzzerTest.gd` |
+| 1 | `addons/gdUnit4/test/matchers/AnyArgumentMatcherTest.gd` |
 | 1 | `addons/gdUnit4/test/matchers/AnyClazzArgumentMatcherTest.gd` |
-| 1 | `addons/gdUnit4/test/matchers/CustomArgumentMatcherTest.gd` |
-| 1 | `addons/gdUnit4/test/spy/GdUnitSpyBuilderTest.gd` |
 
 ### Why tests are flagged or not convertible
 
 | Tests | Migrator issue |
 | ---: | --- |
 | 30 | file not migrated (not recognised as a gdUnit4 test file) |
+| 294 | flagged: assert_failure(...) |
 | 273 | flagged: GdUnitSettings |
-| 260 | flagged: assert_failure() |
 | 170 | blocked: override_failure_message(...) |
 | 159 | blocked: reset(...) |
 | 152 | flagged: reset() |
@@ -229,7 +215,6 @@ The migrated file still calls something gdtest does not have, and the migrator d
 | 37 | flagged: GdUnitGUID |
 | 36 | flagged: GdUnitTestDiscoverer |
 | 35 | blocked: append_failure_message(...) |
-| 34 | flagged: assert_failure_await() |
 | 32 | flagged: GdUnitTestSuiteExecutor |
 | 31 | flagged: GdUnitArrayAssert |
 | 31 | blocked: assert_array(...).extract(...) |
@@ -243,6 +228,7 @@ The migrated file still calls something gdtest does not have, and the migrator d
 | 20 | flagged: GdUnitTestSuiteScanner |
 | 17 | flagged: assert_func() |
 | 15 | flagged: GdUnit4Version |
+| 14 | flagged: GdUnitError |
 
 ## dimensionfall `326d270` (GUT tests): migrated suite vs original
 

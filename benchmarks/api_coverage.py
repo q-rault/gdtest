@@ -171,10 +171,11 @@ def gdtest_surfaces() -> dict[str, set[str]]:
         "GdTest": gd_test,
         # GdTestCompatGdUnit is a Node, like GdUnitTestSuite: add_child() comes from Node.
         "GdTestCompatGdUnit": names(ADDON / "gdunit4_compat.gd") | {"add_child"},
-        # What assert_signal(obj), assert_error(fn) and scene_runner(...) return in a migrated gdUnit4 suite.
+        # What assert_signal(obj), assert_error(fn), assert_failure(fn) and scene_runner(...) return in a migrated gdUnit4 suite.
         "CompatSignalAssert": names(ADDON / "gdunit4_compat.gd", "CompatSignalAssert"),
         "CompatSceneRunner": names(ADDON / "gdunit4_compat.gd", "CompatSceneRunner"),
         "CompatErrorAssert": names(ADDON / "gdunit4_compat.gd", "CompatErrorAssert"),
+        "CompatFailureAssert": names(ADDON / "gdunit4_compat.gd", "CompatFailureAssert"),
         "Gdunit4Chain": names(ADDON / "gdunit4_chain.gd"),
         "GdtSignalAssert": names(gdt, "GdtSignalAssert"),
         "GdtFileAssert": names(gdt, "GdtFileAssert"),
@@ -201,6 +202,7 @@ class Surface:
 _GDUNIT4_ASSERT_RECEIVER = {
     "GdUnitSignalAssert": "CompatSignalAssert",
     "GdUnitGodotErrorAssert": "CompatErrorAssert",
+    "GdUnitFailureAssert": "CompatFailureAssert",
     "GdUnitFileAssert": "GdtFileAssert",
 }
 

@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-05 10:07 UTC",
-  "gdtest_version": "0.2.17",
+  "generated_at": "2026-12-05 15:48 UTC",
+  "gdtest_version": "0.2.19",
   "versions": {
     "gut": "v9.7.1",
     "gdunit4": "v6.2.3"
@@ -31,23 +31,23 @@
     "gdunit4": {
       "total": 315,
       "deprecated_excluded": 4,
-      "native": 173,
+      "native": 198,
       "rewritten": 2,
       "hook": 4,
-      "flagged": 80,
-      "gap": 56,
-      "works_pct": 56.8,
-      "reported_pct": 82.2
+      "flagged": 58,
+      "gap": 53,
+      "works_pct": 64.8,
+      "reported_pct": 83.2
     },
     "gdunit4/GdUnitTestSuite": {
       "total": 87,
       "deprecated_excluded": 1,
-      "native": 40,
+      "native": 62,
       "rewritten": 0,
       "hook": 4,
-      "flagged": 43,
+      "flagged": 21,
       "gap": 0,
-      "works_pct": 50.6,
+      "works_pct": 75.9,
       "reported_pct": 100.0
     },
     "gdunit4/GdUnitArrayAssert": {
@@ -86,13 +86,13 @@
     "gdunit4/GdUnitFailureAssert": {
       "total": 13,
       "deprecated_excluded": 0,
-      "native": 4,
+      "native": 6,
       "rewritten": 0,
       "hook": 0,
       "flagged": 2,
-      "gap": 7,
-      "works_pct": 30.8,
-      "reported_pct": 46.2
+      "gap": 5,
+      "works_pct": 46.2,
+      "reported_pct": 61.5
     },
     "gdunit4/GdUnitFileAssert": {
       "total": 10,
@@ -152,13 +152,13 @@
     "gdunit4/GdUnitObjectAssert": {
       "total": 13,
       "deprecated_excluded": 0,
-      "native": 8,
+      "native": 9,
       "rewritten": 0,
       "hook": 0,
       "flagged": 2,
-      "gap": 3,
-      "works_pct": 61.5,
-      "reported_pct": 76.9
+      "gap": 2,
+      "works_pct": 69.2,
+      "reported_pct": 84.6
     },
     "gdunit4/GdUnitResultAssert": {
       "total": 12,
@@ -614,24 +614,24 @@
       "surface": "GdUnitFailureAssert",
       "name": "contains_message",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `contains_message` on Gdunit4Chain; migration report does not mention it"
+      "status": "native",
+      "detail": ""
     },
     {
       "framework": "gdunit4",
       "surface": "GdUnitFailureAssert",
       "name": "has_line",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `has_line` on Gdunit4Chain; migration report does not mention it"
+      "status": "native",
+      "detail": ""
     },
     {
       "framework": "gdunit4",
       "surface": "GdUnitFailureAssert",
       "name": "has_message",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `has_message` on Gdunit4Chain; migration report does not mention it"
+      "status": "native",
+      "detail": ""
     },
     {
       "framework": "gdunit4",
@@ -639,55 +639,55 @@
       "name": "has_stack_trace",
       "deprecated": false,
       "status": "gap",
-      "detail": "no `has_stack_trace` on Gdunit4Chain; migration report does not mention it"
+      "detail": "no `has_stack_trace` on CompatFailureAssert; migration report does not mention it"
     },
     {
       "framework": "gdunit4",
       "surface": "GdUnitFailureAssert",
       "name": "is_equal",
       "deprecated": false,
-      "status": "native",
-      "detail": ""
+      "status": "gap",
+      "detail": "no `is_equal` on CompatFailureAssert; migration report does not mention it"
     },
     {
       "framework": "gdunit4",
       "surface": "GdUnitFailureAssert",
       "name": "is_failed",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `is_failed` on Gdunit4Chain; migration report does not mention it"
+      "status": "native",
+      "detail": ""
     },
     {
       "framework": "gdunit4",
       "surface": "GdUnitFailureAssert",
       "name": "is_not_equal",
       "deprecated": false,
-      "status": "native",
-      "detail": ""
+      "status": "gap",
+      "detail": "no `is_not_equal` on CompatFailureAssert; migration report does not mention it"
     },
     {
       "framework": "gdunit4",
       "surface": "GdUnitFailureAssert",
       "name": "is_not_null",
       "deprecated": false,
-      "status": "native",
-      "detail": ""
+      "status": "gap",
+      "detail": "no `is_not_null` on CompatFailureAssert; migration report does not mention it"
     },
     {
       "framework": "gdunit4",
       "surface": "GdUnitFailureAssert",
       "name": "is_null",
       "deprecated": false,
-      "status": "native",
-      "detail": ""
+      "status": "gap",
+      "detail": "no `is_null` on CompatFailureAssert; migration report does not mention it"
     },
     {
       "framework": "gdunit4",
       "surface": "GdUnitFailureAssert",
       "name": "is_success",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `is_success` on Gdunit4Chain; migration report does not mention it"
+      "status": "native",
+      "detail": ""
     },
     {
       "framework": "gdunit4",
@@ -702,8 +702,8 @@
       "surface": "GdUnitFailureAssert",
       "name": "starts_with_message",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `starts_with_message` on Gdunit4Chain; migration report does not mention it"
+      "status": "native",
+      "detail": ""
     },
     {
       "framework": "gdunit4",
@@ -1326,8 +1326,8 @@
       "surface": "GdUnitObjectAssert",
       "name": "is_valid",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `is_valid` on Gdunit4Chain; migration report does not mention it"
+      "status": "native",
+      "detail": ""
     },
     {
       "framework": "gdunit4",
@@ -2006,8 +2006,8 @@
       "surface": "GdUnitTestSuite",
       "name": "any_aabb",
       "deprecated": false,
-      "status": "flagged",
-      "detail": "manual: `any_aabb()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run."
+      "status": "native",
+      "detail": ""
     },
     {
       "framework": "gdunit4",
@@ -2022,8 +2022,8 @@
       "surface": "GdUnitTestSuite",
       "name": "any_basis",
       "deprecated": false,
-      "status": "flagged",
-      "detail": "manual: `any_basis()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run."
+      "status": "native",
+      "detail": ""
     },
     {
       "framework": "gdunit4",
@@ -2078,8 +2078,8 @@
       "surface": "GdUnitTestSuite",
       "name": "any_node_path",
       "deprecated": false,
-      "status": "flagged",
-      "detail": "manual: `any_node_path()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run."
+      "status": "native",
+      "detail": ""
     },
     {
       "framework": "gdunit4",
@@ -2094,104 +2094,104 @@
       "surface": "GdUnitTestSuite",
       "name": "any_packed_byte_array",
       "deprecated": false,
-      "status": "flagged",
-      "detail": "manual: `any_packed_byte_array()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run."
+      "status": "native",
+      "detail": ""
     },
     {
       "framework": "gdunit4",
       "surface": "GdUnitTestSuite",
       "name": "any_packed_color_array",
       "deprecated": false,
-      "status": "flagged",
-      "detail": "manual: `any_packed_color_array()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run."
+      "status": "native",
+      "detail": ""
     },
     {
       "framework": "gdunit4",
       "surface": "GdUnitTestSuite",
       "name": "any_packed_float32_array",
       "deprecated": false,
-      "status": "flagged",
-      "detail": "manual: `any_packed_float32_array()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run."
+      "status": "native",
+      "detail": ""
     },
     {
       "framework": "gdunit4",
       "surface": "GdUnitTestSuite",
       "name": "any_packed_float64_array",
       "deprecated": false,
-      "status": "flagged",
-      "detail": "manual: `any_packed_float64_array()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run."
+      "status": "native",
+      "detail": ""
     },
     {
       "framework": "gdunit4",
       "surface": "GdUnitTestSuite",
       "name": "any_packed_int32_array",
       "deprecated": false,
-      "status": "flagged",
-      "detail": "manual: `any_packed_int32_array()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run."
+      "status": "native",
+      "detail": ""
     },
     {
       "framework": "gdunit4",
       "surface": "GdUnitTestSuite",
       "name": "any_packed_int64_array",
       "deprecated": false,
-      "status": "flagged",
-      "detail": "manual: `any_packed_int64_array()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run."
+      "status": "native",
+      "detail": ""
     },
     {
       "framework": "gdunit4",
       "surface": "GdUnitTestSuite",
       "name": "any_packed_string_array",
       "deprecated": false,
-      "status": "flagged",
-      "detail": "manual: `any_packed_string_array()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run."
+      "status": "native",
+      "detail": ""
     },
     {
       "framework": "gdunit4",
       "surface": "GdUnitTestSuite",
       "name": "any_packed_vector2_array",
       "deprecated": false,
-      "status": "flagged",
-      "detail": "manual: `any_packed_vector2_array()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run."
+      "status": "native",
+      "detail": ""
     },
     {
       "framework": "gdunit4",
       "surface": "GdUnitTestSuite",
       "name": "any_packed_vector3_array",
       "deprecated": false,
-      "status": "flagged",
-      "detail": "manual: `any_packed_vector3_array()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run."
+      "status": "native",
+      "detail": ""
     },
     {
       "framework": "gdunit4",
       "surface": "GdUnitTestSuite",
       "name": "any_plane",
       "deprecated": false,
-      "status": "flagged",
-      "detail": "manual: `any_plane()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run."
+      "status": "native",
+      "detail": ""
     },
     {
       "framework": "gdunit4",
       "surface": "GdUnitTestSuite",
       "name": "any_quat",
       "deprecated": false,
-      "status": "flagged",
-      "detail": "manual: `any_quat()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run."
+      "status": "native",
+      "detail": ""
     },
     {
       "framework": "gdunit4",
       "surface": "GdUnitTestSuite",
       "name": "any_rect2",
       "deprecated": false,
-      "status": "flagged",
-      "detail": "manual: `any_rect2()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run."
+      "status": "native",
+      "detail": ""
     },
     {
       "framework": "gdunit4",
       "surface": "GdUnitTestSuite",
       "name": "any_rid",
       "deprecated": false,
-      "status": "flagged",
-      "detail": "manual: `any_rid()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run."
+      "status": "native",
+      "detail": ""
     },
     {
       "framework": "gdunit4",
@@ -2206,16 +2206,16 @@
       "surface": "GdUnitTestSuite",
       "name": "any_transform_2d",
       "deprecated": false,
-      "status": "flagged",
-      "detail": "manual: `any_transform_2d()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run."
+      "status": "native",
+      "detail": ""
     },
     {
       "framework": "gdunit4",
       "surface": "GdUnitTestSuite",
       "name": "any_transform_3d",
       "deprecated": false,
-      "status": "flagged",
-      "detail": "manual: `any_transform_3d()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run."
+      "status": "native",
+      "detail": ""
     },
     {
       "framework": "gdunit4",
@@ -2238,8 +2238,8 @@
       "surface": "GdUnitTestSuite",
       "name": "any_vector2i",
       "deprecated": false,
-      "status": "flagged",
-      "detail": "manual: `any_vector2i()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run."
+      "status": "native",
+      "detail": ""
     },
     {
       "framework": "gdunit4",
@@ -2254,24 +2254,24 @@
       "surface": "GdUnitTestSuite",
       "name": "any_vector3i",
       "deprecated": false,
-      "status": "flagged",
-      "detail": "manual: `any_vector3i()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run."
+      "status": "native",
+      "detail": ""
     },
     {
       "framework": "gdunit4",
       "surface": "GdUnitTestSuite",
       "name": "any_vector4",
       "deprecated": false,
-      "status": "flagged",
-      "detail": "manual: `any_vector4()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run."
+      "status": "native",
+      "detail": ""
     },
     {
       "framework": "gdunit4",
       "surface": "GdUnitTestSuite",
       "name": "any_vector4i",
       "deprecated": false,
-      "status": "flagged",
-      "detail": "manual: `any_vector4i()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run."
+      "status": "native",
+      "detail": ""
     },
     {
       "framework": "gdunit4",
@@ -2311,7 +2311,7 @@
       "name": "assert_failure",
       "deprecated": false,
       "status": "flagged",
-      "detail": "manual: `assert_failure()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run."
+      "detail": "manual: assert_failure() runs the assertions, but their failure messages are gdtest's, not gdUnit4's: update has_message(), contains_message() and starts_with_message() to the text gdtest reports."
     },
     {
       "framework": "gdunit4",
@@ -2319,7 +2319,7 @@
       "name": "assert_failure_await",
       "deprecated": false,
       "status": "flagged",
-      "detail": "manual: `assert_failure_await()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run."
+      "detail": "manual: assert_failure() runs the assertions, but their failure messages are gdtest's, not gdUnit4's: update has_message(), contains_message() and starts_with_message() to the text gdtest reports."
     },
     {
       "framework": "gdunit4",
