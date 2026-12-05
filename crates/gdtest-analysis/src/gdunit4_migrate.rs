@@ -776,7 +776,11 @@ func test_input():
         let src = b"extends GdUnitTestSuite\n\nfunc test_touch() -> void:\n\tvar runner := scene_runner(\"res://pad.tscn\")\n\trunner.simulate_screen_touch_pressed(0, Vector2(1, 1))\n\tawait runner.simulate_screen_touch_drag_drop(0, Vector2.ZERO, Vector2(9, 0), 0.2)\n\tawait runner.simulate_mouse_move_relative(Vector2(5, 0), 0.1)\n\tawait runner.simulate_mouse_move_absolute(Vector2(5, 0), 0.1)\n";
         let out = migrate_gdunit4_source(src, "res://test/touch_test.gd");
         let text = String::from_utf8(out.source).unwrap();
-        assert_eq!(out.status, GdUnit4MigrationStatus::CandidateForExecution, "{text}");
+        assert_eq!(
+            out.status,
+            GdUnit4MigrationStatus::CandidateForExecution,
+            "{text}"
+        );
         assert!(text.contains("\tawait runner.simulate_mouse_move_relative(Vector2(5, 0), 0.1)\n"));
     }
 
