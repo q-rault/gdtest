@@ -169,7 +169,7 @@ and what the equivalent native gdtest call looks like.
 | --- | --- | --- | --- |
 | `await assert_signal(node).is_emitted("sig")` | Same | `await assert_signal(node, "sig")` | Sees emissions since `monitor_signals(node)`, then waits up to `wait_until(ms)` (2 s by default). |
 | `await assert_signal(node).is_not_emitted("sig")` | Same | `await assert_no_signal(node, "sig")` | |
-| `await assert_signal(node).is_emitted("sig", a, b)` | Same | `await assert_signal_with_args(node, "sig", [a, b])` | Matchers such as `any_int()` work. |
+| `await assert_signal(node).is_emitted("sig", a, b)`, `is_emitted("sig", [a, b])`, `is_emitted(node.sig, …)` | Same | `await assert_signal_with_args(node, "sig", [a, b])` | Matchers such as `any_int()` work. The arguments may come one by one or as one array, and the signal by name or as a `Signal`, as in gdUnit4. |
 | `monitor_signals(obj)` | Same | `watch_signal(obj, sig)` | Records every signal of `obj`. |
 | `assert_signal(node).is_signal_exists("sig")` | Same | `assert_true(node.has_signal("sig"))` | |
 | `await await_signal_on(obj, "sig", args, ms)` | Same | `await assert_signal(obj, "sig", ms)` | |
