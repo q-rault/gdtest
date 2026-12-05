@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-04 20:52 UTC",
+  "generated_at": "2026-12-05 10:07 UTC",
   "gdtest_version": "0.2.17",
   "versions": {
     "gut": "v9.7.1",
@@ -42,12 +42,12 @@
     "gdunit4/GdUnitTestSuite": {
       "total": 87,
       "deprecated_excluded": 1,
-      "native": 39,
+      "native": 40,
       "rewritten": 0,
       "hook": 4,
-      "flagged": 44,
+      "flagged": 43,
       "gap": 0,
-      "works_pct": 49.4,
+      "works_pct": 50.6,
       "reported_pct": 100.0
     },
     "gdunit4/GdUnitArrayAssert": {
@@ -130,12 +130,12 @@
     "gdunit4/GdUnitGodotErrorAssert": {
       "total": 10,
       "deprecated_excluded": 0,
-      "native": 4,
+      "native": 3,
       "rewritten": 0,
       "hook": 0,
-      "flagged": 2,
+      "flagged": 3,
       "gap": 4,
-      "works_pct": 40.0,
+      "works_pct": 30.0,
       "reported_pct": 60.0
     },
     "gdunit4/GdUnitIntAssert": {
@@ -1014,64 +1014,64 @@
       "surface": "GdUnitGodotErrorAssert",
       "name": "is_equal",
       "deprecated": false,
-      "status": "native",
-      "detail": ""
+      "status": "gap",
+      "detail": "no `is_equal` on CompatErrorAssert; migration report does not mention it"
     },
     {
       "framework": "gdunit4",
       "surface": "GdUnitGodotErrorAssert",
       "name": "is_not_equal",
       "deprecated": false,
-      "status": "native",
-      "detail": ""
+      "status": "gap",
+      "detail": "no `is_not_equal` on CompatErrorAssert; migration report does not mention it"
     },
     {
       "framework": "gdunit4",
       "surface": "GdUnitGodotErrorAssert",
       "name": "is_not_null",
       "deprecated": false,
-      "status": "native",
-      "detail": ""
+      "status": "gap",
+      "detail": "no `is_not_null` on CompatErrorAssert; migration report does not mention it"
     },
     {
       "framework": "gdunit4",
       "surface": "GdUnitGodotErrorAssert",
       "name": "is_null",
       "deprecated": false,
-      "status": "native",
-      "detail": ""
+      "status": "gap",
+      "detail": "no `is_null` on CompatErrorAssert; migration report does not mention it"
     },
     {
       "framework": "gdunit4",
       "surface": "GdUnitGodotErrorAssert",
       "name": "is_push_error",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `is_push_error` on Gdunit4Chain; migration report does not mention it"
+      "status": "native",
+      "detail": ""
     },
     {
       "framework": "gdunit4",
       "surface": "GdUnitGodotErrorAssert",
       "name": "is_push_warning",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `is_push_warning` on Gdunit4Chain; migration report does not mention it"
+      "status": "native",
+      "detail": ""
     },
     {
       "framework": "gdunit4",
       "surface": "GdUnitGodotErrorAssert",
       "name": "is_runtime_error",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `is_runtime_error` on Gdunit4Chain; migration report does not mention it"
+      "status": "flagged",
+      "detail": "manual: gdtest fails a test on any runtime error, even an expected one: remove the check, or the file will not run."
     },
     {
       "framework": "gdunit4",
       "surface": "GdUnitGodotErrorAssert",
       "name": "is_success",
       "deprecated": false,
-      "status": "gap",
-      "detail": "no `is_success` on Gdunit4Chain; migration report does not mention it"
+      "status": "native",
+      "detail": ""
     },
     {
       "framework": "gdunit4",
@@ -2302,8 +2302,8 @@
       "surface": "GdUnitTestSuite",
       "name": "assert_error",
       "deprecated": false,
-      "status": "flagged",
-      "detail": "manual: `assert_error()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run."
+      "status": "native",
+      "detail": ""
     },
     {
       "framework": "gdunit4",
