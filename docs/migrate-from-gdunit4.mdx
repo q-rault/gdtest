@@ -247,8 +247,9 @@ logged errors (`assert_error`); the migrator flags the others.
 
 | gdUnit4 | gdtest | Notes |
 | --- | --- | --- |
-| `func test_x(a, b, test_parameters := [[...], ...])` | `get_test_x_cases()` + `func test_x(a, b)` | Direct; the migrator writes the cases function. The parameter may also be named `_test_parameters`, as gdUnit4 allows. |
+| `func test_x(a, b, test_parameters := [[...], ...])` | `get_test_x_cases()` + `func test_x(a, b)` | Direct; the migrator writes the cases function. |
+| `_test_parameters := ...`, rows from a property (`:= rows`) or a call (`:= make_rows()`) | `get_test_x_cases()` returning the same expression | Direct; the migrator writes the cases function. |
 | `@GdUnitTestParameters(...)` | none | Gap — no annotation-driven parameterized tests. |
-| `GdUnitTuple` / `tuple(...)` | none | Gap — missing together with parameterized tests. |
+| `GdUnitTuple` / `tuple(...)` | none | Gap — used by the `extract()` / `extractv()` assertions, which gdtest does not have either. |
 | `@GdUnitMock` | none | Gap — no annotation-driven mock injection. |
 | `@GdUnitFuzzer` | `Gdt.forall([...], fn, runs)` | Partial — property-based testing exists, not as a gdUnit4 annotation. |

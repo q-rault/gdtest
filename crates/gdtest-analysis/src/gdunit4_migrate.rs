@@ -143,14 +143,6 @@ pub fn migrate_gdunit4_source(source: &[u8], _res_path: &str) -> GdUnit4Migratio
                 message: "verify_signal() is not auto-migrated in v1; inspect the watcher state manually.".to_string(),
             });
         }
-        if original_line.contains("@GdUnitTestParameters") {
-            blocked.push(GdUnit4MigrationIssue {
-                line: line_no,
-                pattern: "@GdUnitTestParameters".to_string(),
-                message: "Annotation-driven parameterized tests are not auto-migrated in v1."
-                    .to_string(),
-            });
-        }
         if original_line.contains("GdUnitTuple") || original_line.contains("tuple(") {
             blocked.push(GdUnit4MigrationIssue {
                 line: line_no,
@@ -409,9 +401,9 @@ fn rewrite_method_name(
 /// gdUnit4 runs `func test_x(a, b, test_parameters := [[1, 2], [3, 4]]):` once per
 /// row, spreading it over the other parameters. gdtest does the same with the
 /// rows returned by a companion `get_test_x_cases()`: declare it, and drop the
-/// `test_parameters` parameter. gdUnit4 also takes it as `_test_parameters`
-/// (GdFunctionArgument.ARG_PARAMETERIZED_TEST), which keeps Godot's
-/// unused-parameter warning quiet.
+/// `test_parameters` parameter. gdUnit4 also takes `_test_parameters`, and rows
+/// from a call (`:= make_rows()`) or a property (`:= rows`): the cases function
+/// returns the same expression, evaluated on the suite as gdUnit4 does.
 fn rewrite_test_parameters(
     text: &str,
     indent_unit: &str,
@@ -650,10 +642,8 @@ func test_scene() -> void:
     fn flags_unsupported_patterns() {
         let src = br#"extends GdUnitTestSuite
 
-@GdUnitTestParameters([
-    tuple("a", "b")
-])
 func test_params() -> void:
+    var t = tuple("a", "b")
     var m = mock(MyType, RETURN_DEEP_STUB)
     monitor_signals(self)
     verify_signal(self)
@@ -667,11 +657,6 @@ func test_params() -> void:
         let text = String::from_utf8(out.source).unwrap();
         assert!(text.starts_with("# gdtest migrate gdunit4: manual follow-up required"));
         assert_eq!(out.status, GdUnit4MigrationStatus::RewriteIncomplete);
-        assert!(
-            out.blocked
-                .iter()
-                .any(|i| i.pattern == "@GdUnitTestParameters")
-        );
         assert!(
             out.blocked
                 .iter()
@@ -765,6 +750,22 @@ func test_params() -> void:
         assert!(text.contains(
             "func get_test_split_cases() -> Array:\n\treturn _string_args(\"abc\", \"d,ef\")\n\nfunc test_split(a: String, b: String) -> void:\n"
         ));
+        assert_eq!(out.status, GdUnit4MigrationStatus::CandidateForExecution);
+    }
+
+    #[test]
+    fn rewrites_underscore_and_provider_test_parameters() {
+        let src = b"extends GdUnitTestSuite\n\nvar rows := [[1], [2]]\n\nfunc make_rows() -> Array:\n\treturn [[3]]\n\n@warning_ignore(\"unused_parameter\")\nfunc test_a(a: int, _test_parameters := [[1], [2]]) -> void:\n\tpass\n\nfunc test_b(a: int, test_parameters := make_rows()) -> void:\n\tpass\n\nfunc test_c(a: int, _test_parameters: Array = rows) -> void:\n\tpass\n";
+        let out = migrate_gdunit4_source(src, "res://test/p_test.gd");
+        let text = String::from_utf8(out.source).unwrap();
+        assert!(text.contains("func get_test_a_cases() -> Array:\n\treturn [[1], [2]]\n\nfunc test_a(a: int) -> void:\n"), "{text}");
+        assert!(text.contains("func get_test_b_cases() -> Array:\n\treturn make_rows()\n\nfunc test_b(a: int) -> void:\n"), "{text}");
+        assert!(
+            text.contains(
+                "func get_test_c_cases() -> Array:\n\treturn rows\n\nfunc test_c(a: int) -> void:\n"
+            ),
+            "{text}"
+        );
         assert_eq!(out.status, GdUnit4MigrationStatus::CandidateForExecution);
     }
 
