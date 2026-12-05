@@ -125,7 +125,6 @@ pub const GDUNIT4_ONLY_CALLS: &[&str] = &[
     "any_vector3i",
     "any_vector4",
     "any_vector4i",
-    "assert_error",
     "assert_failure",
     "assert_failure_await",
     "assert_func",

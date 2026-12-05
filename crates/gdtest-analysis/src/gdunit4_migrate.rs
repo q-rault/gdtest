@@ -215,6 +215,16 @@ pub fn migrate_gdunit4_source(source: &[u8], _res_path: &str) -> GdUnit4Migratio
                     .to_string(),
             });
         }
+        // `assert_error(...)` chains often continue on the next line.
+        if original_line.contains(".is_runtime_error(") {
+            manual_followups.push(GdUnit4MigrationIssue {
+                line: line_no,
+                pattern: "assert_error(...).is_runtime_error(...)".to_string(),
+                message: "gdtest fails a test on any runtime error, even an expected one: \
+                    remove the check, or the file will not run."
+                    .to_string(),
+            });
+        }
         if original_line.contains(".matches(") && original_line.contains("assert_str(") {
             blocked.push(GdUnit4MigrationIssue {
                 line: line_no,
@@ -655,6 +665,30 @@ func test_params() -> void:
                 .iter()
                 .any(|i| i.pattern == "clean_temp_dir(...)")
         );
+    }
+
+    #[test]
+    fn keeps_assert_error_and_flags_is_runtime_error() {
+        let src = b"extends GdUnitTestSuite\n\nfunc test_errors() -> void:\n\tawait assert_error(func() -> void: run())\\\n\t\t.is_push_error(\"no target\")\n\tawait assert_error(func() -> void: crash())\\\n\t\t.is_runtime_error(\"Division by zero\")\n";
+        let out = migrate_gdunit4_source(src, "res://test/test_errors.gd");
+        let text = String::from_utf8(out.source).unwrap();
+        // The compat base has assert_error() with is_push_error().
+        assert!(text.contains(
+            "await assert_error(func() -> void: run())\\\n\t\t.is_push_error(\"no target\")"
+        ));
+        assert!(
+            !out.manual_followups
+                .iter()
+                .any(|i| i.pattern == "assert_error()")
+        );
+        let flagged: Vec<_> = out
+            .manual_followups
+            .iter()
+            .filter(|i| i.pattern == "assert_error(...).is_runtime_error(...)")
+            .map(|i| i.line)
+            .collect();
+        assert_eq!(flagged, vec![7]);
+        assert_eq!(out.status, GdUnit4MigrationStatus::RewriteIncomplete);
     }
 
     #[test]
