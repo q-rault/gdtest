@@ -205,6 +205,83 @@ func assert_is(obj: Variant, klass: Variant, msg: String = "") -> bool:
 func assert_file(path: String) -> Object:
 	return Gdt.assert_file(path)
 
+# gdUnit4's assert_error(callable): runs the callable and checks what it logged,
+# such as `await assert_error(func(): node.run()).is_push_error("no target")`.
+# The expected message is a string, or a matcher such as any_string().
+# Not is_runtime_error(): gdtest fails a test on any script error, so the
+# migrator flags it.
+func assert_error(callable: Callable) -> CompatErrorAssert:
+	return CompatErrorAssert.new(callable)
+
+class CompatErrorAssert:
+	extends RefCounted
+	var _callable: Callable
+
+	func _init(callable: Callable) -> void:
+		_callable = callable
+
+	func is_success() -> CompatErrorAssert:
+		var entries := await _run()
+		Gdt.expect(entries.is_empty(), "expected no error, got %s" % _list(entries))
+		return self
+
+	func is_push_error(expected: Variant) -> CompatErrorAssert:
+		return await _expect_entry(Logger.ERROR_TYPE_ERROR, expected, "push_error()")
+
+	func is_push_warning(expected: Variant) -> CompatErrorAssert:
+		return await _expect_entry(Logger.ERROR_TYPE_WARNING, expected, "push_warning()")
+
+	func _expect_entry(type: int, expected: Variant, what: String) -> CompatErrorAssert:
+		var entries := await _run()
+		var found := entries.any(func(e: Array) -> bool: return e[0] == type and _matches(e[1], expected))
+		Gdt.expect(found, "expected %s with '%s', got %s" % [what, expected, _list(entries)])
+		return self
+
+	func _run() -> Array:
+		if not _callable.is_valid():
+			Gdt.fail("assert_error: invalid callable %s" % _callable)
+			return []
+		var logger := CompatErrorLogger.new()
+		OS.add_logger(logger)
+		await _callable.call()
+		OS.remove_logger(logger)
+		return logger.take()
+
+	static func _matches(message: String, expected: Variant) -> bool:
+		if expected is String or expected is StringName:
+			return message == String(expected)
+		return Gdt._args_match([message], [expected])
+
+	static func _list(entries: Array) -> String:
+		return "no error" if entries.is_empty() else ", ".join(entries.map(func(e: Array) -> String: return "'%s'" % e[1]))
+
+# Records [error type, message] for what Godot logs; it may log from any thread.
+class CompatErrorLogger:
+	extends Logger
+	var _mutex := Mutex.new()
+	var _entries: Array = []
+
+	func _log_error(
+		_function: String,
+		_file: String,
+		_line: int,
+		code: String,
+		rationale: String,
+		_editor_notify: bool,
+		error_type: int,
+		_script_backtrace: Array[ScriptBacktrace]
+	) -> void:
+		_mutex.lock()
+		_entries.append([error_type, rationale if rationale != "" else code])
+		_mutex.unlock()
+
+	func take() -> Array:
+		_mutex.lock()
+		var entries := _entries
+		_entries = []
+		_mutex.unlock()
+		return entries
+
 func fail(msg: String = "explicit fail") -> void:
 	Gdt.fail(msg)
 

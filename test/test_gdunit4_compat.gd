@@ -323,3 +323,33 @@ func test_monitor_signals_resets_the_record() -> void:
 	e.hit.emit("orc", 5)
 	monitor_signals(e)
 	await assert_signal(e).wait_until(50).is_not_emitted("hit", "orc", 5)
+
+
+# ── assert_error ───────────────────────────────────────────────────────────────
+
+func _push_error_and_warning() -> void:
+	push_error("compat push error")
+	push_warning("compat push warning")
+
+func test_assert_error_push_error_and_warning() -> void:
+	await assert_error(_push_error_and_warning).is_push_error("compat push error")
+	await assert_error(_push_error_and_warning).is_push_warning("compat push warning")
+	await assert_error(func() -> void: push_error("from a lambda")).is_push_error(any_string())
+
+func test_assert_error_is_success() -> void:
+	await assert_error(func() -> void: pass).is_success()
+
+func test_assert_error_awaits_a_coroutine() -> void:
+	await assert_error(func() -> void:
+		await get_tree().process_frame
+		push_error("after a frame")).is_push_error("after a frame")
+
+func test_assert_error_reports_mismatches() -> void:
+	var h: Object = _h()
+	var before: int = h.failure_count()
+	await assert_error(func() -> void: push_error("actual")).is_push_error("expected")
+	await assert_error(func() -> void: push_warning("only a warning")).is_push_error("only a warning")
+	await assert_error(func() -> void: push_error("not silent")).is_success()
+	var added: int = h.failure_count() - before
+	h.trim_failures(before)
+	assert_eq(added, 3, "each mismatch is one failure")
