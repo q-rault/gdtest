@@ -183,16 +183,9 @@ pub fn migrate_gut_source(source: &[u8], _res_path: &str) -> GutMigrationOutput 
                     .to_string(),
             });
         }
-        if original_line.contains("assert_engine_error(")
-            || original_line.contains("assert_engine_error_count(")
-        {
-            blocked.push(GutMigrationIssue {
-                line: line_no,
-                pattern: "assert_engine_error*".to_string(),
-                message: "Engine error assertions have no safe canonical gdtest rewrite in v1."
-                    .to_string(),
-            });
-        }
+        // assert_engine_error*(), assert_push_error*(), assert_push_warning*(),
+        // get_errors() and print_tracked_errors() stay as they are: GdTest has
+        // them, on what Godot logs during the test, as GUT's error tracker.
         if trimmed.starts_with("func should_skip_script(") {
             blocked.push(GutMigrationIssue {
                 line: line_no,
@@ -1003,7 +996,6 @@ func should_skip_script():
 func test_unsupported():
     watch_signals(self)
     use_parameters([1, 2, 3])
-    assert_engine_error("boom")
     assert_signal_emitted(self.done)
     await wait_process_frames(2)
 "#;
@@ -1022,15 +1014,38 @@ func test_unsupported():
                 .any(|i| i.pattern == "use_parameters(...)")
         );
         assert!(
-            out.blocked
-                .iter()
-                .any(|i| i.pattern == "assert_engine_error*")
-        );
-        assert!(
             out.manual_followups
                 .iter()
                 .any(|i| i.pattern == "wait_process_frames(...)")
         );
+    }
+
+    #[test]
+    fn keeps_error_tracking_assertions() {
+        let src = br#"extends GutTest
+
+func test_errors():
+    divide("one", 44)
+    assert_engine_error("invalid operands")
+    assert_engine_error_count(0)
+    push_error("boom")
+    assert_push_error("boom")
+    assert_push_error_count(1)
+    assert_push_warning_count(0)
+    for e in get_errors():
+        e.handled = true
+    print_tracked_errors()
+"#;
+        let out = migrate_gut_source(src, "res://test/test_errors.gd");
+        let text = String::from_utf8(out.source).unwrap();
+        assert_eq!(
+            out.status,
+            GutMigrationStatus::CandidateForExecution,
+            "{text}"
+        );
+        assert!(text.contains("    assert_engine_error(\"invalid operands\")\n"));
+        assert!(text.contains("    assert_push_error_count(1)\n"));
+        assert!(text.contains("    for e in get_errors():\n"));
     }
 
     #[test]

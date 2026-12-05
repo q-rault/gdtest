@@ -17,14 +17,60 @@ extends SceneTree
 
 const OUT_PREFIX := "GDTEST_OUT:"
 
-# Records script errors, such as a null dereference, as Godot reports them. A
-# script error aborts the running function without failing any assertion, so a
-# test that hits one would otherwise look like it passed. Observing them in
-# process works the same on every platform, unlike correlating stderr from the
-# CLI. Godot may log from any thread, hence the mutex.
+# Records what Godot logs during a test: script errors, such as a null
+# dereference, engine errors, push_error() and push_warning(). A script error
+# aborts the running function without failing any assertion, so a test that
+# hits one would otherwise look like it passed. Observing them in process works
+# the same on every platform, unlike correlating stderr from the CLI. The
+# error assertions (assert_engine_error(), assert_push_error()...) mark the
+# errors they expected as handled: a handled script error does not fail the
+# test. Godot may log from any thread, hence the mutex.
+class TrackedError extends RefCounted:
+	var code := ""
+	var rationale := ""
+	var error_type := -1
+	var file := ""
+	var function := ""
+	var line := -1
+	# Set by the error assertions, or by the test on what get_errors()
+	# returned: a handled script error does not fail the test.
+	var handled := false
+
+	func is_push_error() -> bool:
+		return function == "push_error"
+
+	func is_push_warning() -> bool:
+		return function == "push_warning"
+
+	func is_engine_error() -> bool:
+		return error_type >= 0 and not is_push_error() and not is_push_warning()
+
+	func is_script_error() -> bool:
+		return error_type == Logger.ERROR_TYPE_SCRIPT
+
+	func message() -> String:
+		return rationale if rationale != "" else code
+
+	func contains_text(text: String) -> bool:
+		return code.to_lower().contains(text.to_lower()) or rationale.to_lower().contains(text.to_lower())
+
+	func get_error_type_name() -> String:
+		if is_push_error():
+			return "push_error"
+		if is_push_warning():
+			return "push_warning"
+		return "engine-%d" % error_type
+
+	func to_s() -> String:
+		return "CODE:%s\nTYPE:%d\nRATIONALE:%s\n%s->%s@%d\nhandled: %s\ngut type: %s" % [
+			code, error_type, rationale, file, function, line, handled, get_error_type_name()]
+
+	func _to_string() -> String:
+		return "<%s: %s>" % [get_error_type_name(), message()]
+
 class ScriptErrorLogger extends Logger:
 	var _mutex := Mutex.new()
-	var _errors: Array[String] = []
+	var _errors: Array[TrackedError] = []
 
 	func _log_error(
 		function: String,
@@ -36,19 +82,41 @@ class ScriptErrorLogger extends Logger:
 		error_type: int,
 		_script_backtrace: Array[ScriptBacktrace]
 	) -> void:
-		if error_type != ERROR_TYPE_SCRIPT:
-			return
-		var message := rationale if rationale != "" else code
+		var err := TrackedError.new()
+		err.function = function
+		err.file = file
+		err.line = line
+		err.code = code
+		err.rationale = rationale
+		err.error_type = error_type
 		_mutex.lock()
-		_errors.append("%s (%s:%d in %s)" % [message, file, line, function])
+		_errors.append(err)
 		_mutex.unlock()
 
-	func take_errors() -> Array[String]:
+	# What was logged since the test started.
+	func errors() -> Array[TrackedError]:
+		_mutex.lock()
+		var errors := _errors.duplicate()
+		_mutex.unlock()
+		return errors
+
+	# Ends the test: its unhandled script errors, then the messages of the
+	# handled ones, which gdtest must not count from stderr either.
+	func take_errors() -> Array:
 		_mutex.lock()
 		var errors := _errors
 		_errors = []
 		_mutex.unlock()
-		return errors
+		var unhandled: Array[String] = []
+		var handled: Array[String] = []
+		for err in errors:
+			if not err.is_script_error():
+				continue
+			if err.handled:
+				handled.append(err.message())
+			else:
+				unhandled.append("%s (%s:%d in %s)" % [err.message(), err.file, err.line, err.function])
+		return [unhandled, handled]
 
 var _script_error_logger := ScriptErrorLogger.new()
 const HARNESS_VERSION := "0.2.19"
@@ -1034,21 +1102,82 @@ func _push_msg_matches(actual: String, pattern: String) -> bool:
 		return re != null and re.search(actual) != null
 	return actual == pattern
 
+# assert_push_error(text) passes on a Gdt.push_error() message equal to `text`
+# (or matching it, as a /regex/), else on a native push_error() containing
+# `text`, case-insensitively, as GUT's does: that one is then handled, and a
+# second assertion needs a second error.
 func assert_push_error(text: String, msg: String = "") -> bool:
 	for e in _captured_errors:
 		if _push_msg_matches(e, text):
 			return true
+	if _handle_tracked_error("push_error", text):
+		return true
 	var m: String = msg if msg != "" else \
-		"expected push_error matching '%s' but captured: %s" % [text, str(_captured_errors)]
+		"expected push_error matching '%s' but captured: %s" % [text, str(_captured_errors + _tracked_messages("push_error"))]
 	return expect(false, m)
 
 func assert_push_warning(text: String, msg: String = "") -> bool:
 	for w in _captured_warnings:
 		if _push_msg_matches(w, text):
 			return true
+	if _handle_tracked_error("push_warning", text):
+		return true
 	var m: String = msg if msg != "" else \
-		"expected push_warning matching '%s' but captured: %s" % [text, str(_captured_warnings)]
+		"expected push_warning matching '%s' but captured: %s" % [text, str(_captured_warnings + _tracked_messages("push_warning"))]
 	return expect(false, m)
+
+# GUT's error assertions. An engine error is any error Godot logged that is
+# not a push_error() or push_warning(): a script error, such as a division
+# by zero, or an error of the engine, such as `Node not found`. A handled
+# script error does not fail the test.
+func assert_engine_error(text: String, msg: String = "") -> bool:
+	if _handle_tracked_error("engine", text):
+		return true
+	var m := "expected an engine error containing '%s', got %s" % [text, str(_tracked_messages("engine"))]
+	return expect(false, m if msg == "" else "%s: %s" % [msg, m])
+
+# Passes when the test logged exactly `count` errors of the kind, handled
+# ones included, and handles `count` of them, as GUT's does.
+func assert_error_count(kind: String, count: int, msg: String = "") -> bool:
+	var found := _tracked_errors(kind)
+	var total := found.size()
+	if kind == "push_error":
+		total += _captured_errors.size()
+	elif kind == "push_warning":
+		total += _captured_warnings.size()
+	for i in mini(count, found.size()):
+		found[i].handled = true
+	var m := "expected %d %s errors, got %d: %s" % [count, kind, total, str(found.map(func(e): return e.message()))]
+	return expect(total == count, m if msg == "" else "%s: %s" % [msg, m])
+
+# What Godot logged since the test started, as objects with code, rationale,
+# error_type, file, function, line and `handled`: set it to true and a script
+# error no longer fails the test.
+func get_errors() -> Array:
+	return _script_error_logger.errors()
+
+func _tracked_errors(kind: String) -> Array:
+	return _script_error_logger.errors().filter(func(e) -> bool:
+		match kind:
+			"push_error":
+				return e.is_push_error()
+			"push_warning":
+				return e.is_push_warning()
+		return e.is_engine_error())
+
+func _tracked_messages(kind: String) -> Array:
+	return _tracked_errors(kind).map(func(e): return e.message())
+
+func _handle_tracked_error(kind: String, text: String) -> bool:
+	var is_regex := text.length() > 2 and text.begins_with("/") and text.ends_with("/")
+	for e in _tracked_errors(kind):
+		if e.handled:
+			continue
+		var hit: bool = _push_msg_matches(e.message(), text) if is_regex else e.contains_text(text)
+		if hit:
+			e.handled = true
+			return true
+	return false
 
 func assert_no_push_error(msg: String = "") -> bool:
 	if _captured_errors.is_empty():
@@ -1239,12 +1368,16 @@ func _fixture_after_each() -> void:
 		fp.after_each()
 
 # A test's result must account for the script errors raised since it started.
+# The ones the test expected (assert_engine_error()) are sent first, as an
+# `expected_errors` event: gdtest then ignores their SCRIPT ERROR on stderr.
 func _with_script_errors(obj: Dictionary) -> Dictionary:
 	match obj.get("event"):
 		"test_start":
 			_script_error_logger.take_errors()
 		"test_pass":
-			var errors := _script_error_logger.take_errors()
+			var taken := _script_error_logger.take_errors()
+			_send_expected_errors(taken[1])
+			var errors: Array[String] = taken[0]
 			if not errors.is_empty():
 				return {
 					"event": "test_error",
@@ -1252,9 +1385,15 @@ func _with_script_errors(obj: Dictionary) -> Dictionary:
 					"message": "script error: %s" % " | ".join(errors),
 				}
 		"test_fail":
-			for error in _script_error_logger.take_errors():
+			var taken := _script_error_logger.take_errors()
+			_send_expected_errors(taken[1])
+			for error in taken[0]:
 				obj["failures"].append("script error: %s" % error)
 	return obj
+
+func _send_expected_errors(messages: Array[String]) -> void:
+	if not messages.is_empty():
+		print(OUT_PREFIX + JSON.stringify({"event": "expected_errors", "messages": messages}))
 
 func _on_node_added(node: Node) -> void:
 	_note_use(node.scene_file_path)

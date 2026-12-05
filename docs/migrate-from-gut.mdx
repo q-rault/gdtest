@@ -95,13 +95,9 @@ node.my_signal.connect(func(_a, _b, _c): ...)
 
 ## Critical migration gaps
 
-### Hard gaps
-
-- `assert_engine_error(...)` and `assert_engine_error_count(...)` do not have a pure-GDScript equivalent in `gdtest`. GUT hooks the engine error channel; `gdtest` does not.
-
 ### Medium gaps
 
-- `assert_push_error(...)` and `assert_push_warning(...)` only observe `Gdt.push_error()` and `Gdt.push_warning()`. Existing production code using native `push_error()` or `push_warning()` must be adapted if those assertions matter.
+- Error tracking works as in GUT (`assert_engine_error()`, `assert_push_error()`, their `_count` forms, `get_errors()`), with two differences: an unhandled `push_error()` does not fail the test, and errors logged in `before_each()` are not tracked.
 - Multiple-process-frame waiting is manual because `wait_process_frame()` only exposes a single frame at a time.
 
 ### Small gaps
@@ -117,7 +113,6 @@ node.my_signal.connect(func(_a, _b, _c): ...)
 | Named-signal assertions | Low |
 | Mock-heavy tests | Low to medium |
 | `simulate(...)`-driven tests | Medium |
-| Engine error assertions | High |
 
 ## Full API map
 
@@ -283,7 +278,7 @@ Bonus `gdtest` APIs with no GUT equivalent:
 | `get_elapsed_*()` (seconds, milliseconds, frames…), `reset_start_times()` | `Time.get_ticks_msec()` and `Engine.get_physics_frames()` in the test | Workaround | No per-test timer. |
 | `get_summary()`, `get_summary_text()` | none | Workaround | The run summary comes from the reporter (`--reporter`), not from the test. |
 | `get_logger()`, `set_logger(logger)` | none | Workaround | Output goes through the reporter. |
-| `get_errors()`, `print_tracked_errors()` | `assert_push_error(text)` or `assert_no_push_error()` | Workaround | Only for errors raised with `Gdt.push_error()`. |
+| `get_errors()`, `print_tracked_errors()` | Same | Direct | Each error has `code`, `rationale`, `error_type`, `file`, `function`, `line`, `handled` and `is_push_error()`, `is_push_warning()`, `is_engine_error()`, as GUT's `GutTrackedError`. |
 
 Bonus `gdtest` APIs with no GUT equivalent:
 
@@ -301,12 +296,12 @@ Bonus `gdtest` APIs with no GUT equivalent:
 | `assert_accessors(...)` | `assert_property(...)` plus manual setter checks | Workaround | No dedicated accessor helper. |
 | `assert_property_with_backing_variable(...)` | none | Workaround | No direct equivalent. |
 | `assert_set_property(obj, prop, new_val, expected)` | set it, then `assert_eq(obj.prop, expected)` | Workaround | No dedicated helper. |
-| `assert_push_error(text)` | Same | Partial | Works only for `Gdt.push_error()`, not native `push_error()`. |
-| `assert_push_warning(text)` | Same | Partial | Same caveat. |
-| `assert_push_error_count(n)` | none | Workaround | No count assertion helper. |
-| `assert_push_warning_count(n)` | none | Workaround | No count assertion helper. |
-| `assert_engine_error(text)` | none | Blocking | No engine-level error hook in pure GDScript. |
-| `assert_engine_error_count(n)` | none | Blocking | Same limitation. |
+| `assert_push_error(text, msg)` | Same | Direct | Native `push_error()`, matched case-insensitively on part of the message as in GUT, and `Gdt.push_error()`. An unhandled `push_error()` does not fail the test, unlike GUT. |
+| `assert_push_warning(text, msg)` | Same | Direct | Same as `assert_push_error`. |
+| `assert_push_error_count(n, msg)` | Same | Direct |  |
+| `assert_push_warning_count(n, msg)` | Same | Direct |  |
+| `assert_engine_error(text, msg)` | Same | Direct | Script errors, such as a division by zero, and engine errors. An expected script error no longer fails the test. Needs Godot 4.5+ (`Logger`). |
+| `assert_engine_error_count(n, msg)` | Same | Direct | Same as `assert_engine_error`. |
 | `assert_freed(obj)` | `assert_false(is_instance_valid(obj))` | Workaround | No dedicated helper. |
 | `assert_not_freed(obj)` | `assert_true(is_instance_valid(obj))` | Workaround | No dedicated helper. |
 | `assert_no_new_orphans(msg)` | Same | Direct |  |

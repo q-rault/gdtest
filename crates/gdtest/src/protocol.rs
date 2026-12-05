@@ -112,6 +112,12 @@ pub enum Event {
     Uses {
         paths: Vec<String>,
     },
+    /// The script errors the test expected (`assert_engine_error()`), sent
+    /// before its result: their `SCRIPT ERROR` lines on stderr are not
+    /// runtime errors of the test.
+    ExpectedErrors {
+        messages: Vec<String>,
+    },
     /// Signals the end of a parameterized test batch. Sent after all
     /// per-case TestPass/Fail/Error events for one `func test_*()` that
     /// had a companion `func get_test_*_cases()`.

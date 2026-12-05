@@ -319,12 +319,23 @@ Gdt.assert_faster_than(result_a, result_b, factor = 1.0) # a at least `factor` t
 
 ## Errors and warnings
 
+What Godot logs during a test is tracked: `push_error()`, `push_warning()`,
+script errors (a division by zero) and engine errors (`Node not found`). An
+assertion that expects an error handles it, and a handled script error does not
+fail the test. Each error can be expected once.
+
 ```gdscript
-Gdt.push_error(msg)       # use in game code instead of push_error() to make it assertable
-Gdt.push_warning(msg)
-assert_push_error(text, msg = "")     # text, or a regex written as "/…/"
+assert_push_error(text, msg = "")         # part of the message, any case, or a regex written as "/…/"
 assert_push_warning(text, msg = "")
-assert_no_push_error(msg = "")
+assert_push_error_count(n, msg = "")      # exactly n push_error() calls
+assert_push_warning_count(n, msg = "")
+assert_engine_error(text, msg = "")       # an error that is not a push_error() or push_warning()
+assert_engine_error_count(n, msg = "")
+get_errors() -> Array                     # code, rationale, function, line, handled, is_engine_error()…
+print_tracked_errors()
+Gdt.push_error(msg)       # records msg for assert_push_error() without logging it
+Gdt.push_warning(msg)
+assert_no_push_error(msg = "")            # no Gdt.push_error() call
 ```
 
 ---

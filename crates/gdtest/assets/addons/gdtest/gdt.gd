@@ -1582,10 +1582,9 @@ static func current_heap_delta() -> int:
 
 # ── Push error / warning capture ───────────────────────────────────
 #
-# Transparent capture of push_error() / push_warning() requires a GDExtension
-# hook not available in pure GDScript. Use Gdt.push_error() / Gdt.push_warning()
-# in testable code instead of the built-in globals to enable these assertions.
-# Outside a running test the wrappers fall back to printerr().
+# assert_push_error() and assert_push_warning() see both the native
+# push_error() / push_warning() and these wrappers, which record the message
+# without logging it. Outside a running test the wrappers fall back to printerr().
 
 # Records msg for assert_push_error(). Outside tests, prints to stderr.
 static func push_error(msg: String) -> void:
@@ -1617,6 +1616,46 @@ static func assert_push_warning(text: String, msg: String = "") -> bool:
 	if h == null:
 		return true
 	return h.assert_push_warning(text, msg)
+
+# GUT's error assertions, on what Godot logged during the test. An engine
+# error is any logged error that is not a push_error() or push_warning(): a
+# script error (a division by zero) or an engine one (`Node not found`). The
+# expected error is handled: a handled script error does not fail the test.
+static func assert_engine_error(text: String, msg: String = "") -> bool:
+	var h: Object = _harness()
+	if h == null:
+		return true
+	return h.assert_engine_error(text, msg)
+
+# Exactly `count` engine errors were logged during the test.
+static func assert_engine_error_count(count: int, msg: String = "") -> bool:
+	var h: Object = _harness()
+	if h == null:
+		return true
+	return h.assert_error_count("engine", count, msg)
+
+# Exactly `count` push_error() calls, native or Gdt.push_error(), this test.
+static func assert_push_error_count(count: int, msg: String = "") -> bool:
+	var h: Object = _harness()
+	if h == null:
+		return true
+	return h.assert_error_count("push_error", count, msg)
+
+# Exactly `count` push_warning() calls, native or Gdt.push_warning(), this test.
+static func assert_push_warning_count(count: int, msg: String = "") -> bool:
+	var h: Object = _harness()
+	if h == null:
+		return true
+	return h.assert_error_count("push_warning", count, msg)
+
+# What Godot logged since the test started: objects with code, rationale,
+# error_type, file, function, line and `handled` (set it to true and a script
+# error no longer fails the test), like GUT's GutTrackedError.
+static func get_errors() -> Array:
+	var h: Object = _harness()
+	if h == null:
+		return []
+	return h.get_errors()
 
 # Asserts no push_error() calls were captured during this test.
 static func assert_no_push_error(msg: String = "") -> bool:

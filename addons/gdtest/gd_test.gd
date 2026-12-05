@@ -260,6 +260,25 @@ func assert_push_warning(text: String, msg: String = "") -> bool:
 func assert_no_push_error(msg: String = "") -> bool:
 	return Gdt.assert_no_push_error(msg)
 
+func assert_push_error_count(count: int, msg: String = "") -> bool:
+	return Gdt.assert_push_error_count(count, msg)
+
+func assert_push_warning_count(count: int, msg: String = "") -> bool:
+	return Gdt.assert_push_warning_count(count, msg)
+
+func assert_engine_error(text: String, msg: String = "") -> bool:
+	return Gdt.assert_engine_error(text, msg)
+
+func assert_engine_error_count(count: int, msg: String = "") -> bool:
+	return Gdt.assert_engine_error_count(count, msg)
+
+func get_errors() -> Array:
+	return Gdt.get_errors()
+
+func print_tracked_errors() -> void:
+	for e in Gdt.get_errors():
+		print(e.to_s())
+
 # ── Signal watchers ─────────────────────────────────────────────────
 
 func watch_signal(obj: Object, signal_name: String) -> Object:
