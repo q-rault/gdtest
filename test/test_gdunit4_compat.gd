@@ -387,3 +387,35 @@ func test_assert_error_reports_mismatches() -> void:
 	var added: int = h.failure_count() - before
 	h.trim_failures(before)
 	assert_eq(added, 3, "each mismatch is one failure")
+
+# ── spy() on a Callable ───────────────────────────────────────────────────────
+
+func _join(a: Variant, b: Variant) -> String:
+	return "%s.%s" % [a, b]
+
+func test_spy_on_a_callable_records_calls() -> void:
+	var cb_spy: Variant = spy(func(x: int) -> String: return "called %s" % x)
+	assert_that(cb_spy.call(42)).is_equal("called 42")
+	verify(cb_spy).call(42)
+	verify(cb_spy, 0).call(23)
+	assert_that(cb_spy.is_valid()).is_true()
+	verify(cb_spy, 1).is_valid()
+
+func test_spy_on_a_callable_binds() -> void:
+	var cb_spy: Variant = spy(_join)
+	cb_spy.bind(24)
+	verify(cb_spy).bind(24)
+	assert_array(cb_spy.get_bound_arguments()).contains_exactly([24])
+	assert_that(cb_spy.call(42)).is_equal("42.24")
+	assert_that(cb_spy.get_method()).is_equal("_join")
+	assert_that(cb_spy.get_object()).is_same(self)
+	assert_that(cb_spy.hash()).is_equal(_join.bind(24).hash())
+	var unbound: Variant = spy(_join.bindv([1, 2]))
+	unbound.unbind(1)
+	assert_that(unbound.call("ignored")).is_equal("1.2")
+
+func test_spy_on_a_callable_stubs_with_do_return() -> void:
+	var cb_spy: Variant = spy(func(x: int) -> int: return x)
+	do_return(7).on(cb_spy).call(any_int())
+	assert_that(cb_spy.call(1)).is_equal(7)
+	assert_that(spy(Callable()).is_null()).is_true()

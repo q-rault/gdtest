@@ -452,8 +452,137 @@ func mock_singleton(name: String) -> Object:
 func mock(klass: GDScript, auto_free_obj: bool = true) -> Object:
 	return Gdt.mock(klass, auto_free_obj)
 
-func spy(real: Object, auto_free_obj: bool = true) -> Object:
+# A spy on an object, or (as in gdUnit4) on a Callable.
+func spy(real: Variant, auto_free_obj: bool = true) -> Variant:
+	if real is Callable:
+		return CompatCallableSpy.new(real)
 	return Gdt.spy(real, auto_free_obj)
+
+# gdUnit4's spy on a Callable: an object with the Callable's methods that runs
+# the callable and records each call, for `verify(cb_spy).call(42)`. As in
+# gdUnit4 (CallableDoubler), callv() and call_deferred() are Object's own and
+# are not recorded. bind(), bindv() and unbind() change the spied callable.
+class CompatCallableSpy:
+	extends RefCounted
+	# What Gdt's doubles hold, so verify() and do_return() work on it.
+	var __calls: Dictionary = {}
+	var __stubs: Dictionary = {}
+	var __stub_patterns: Array = []
+	var __call_log: Array = []
+	var __void_methods: Dictionary = {"rpc": true, "rpc_id": true}
+	var __mode: Array = []
+	var _cb: Callable
+
+	func _init(cb: Callable) -> void:
+		_cb = cb
+
+	# [stubbed, value, made in stub or verify mode], as a generated double's __record.
+	func __record(m: String, a: Array) -> Array:
+		if not __mode.is_empty():
+			var mode: Array = __mode
+			__mode = []
+			Gdt._double_mode(self, mode, m, a)
+			return [false, null, true]
+		if not __calls.has(m):
+			__calls[m] = []
+		__calls[m].append(a)
+		__call_log.append([m, a])
+		for p: Array in __stub_patterns:
+			if p[0] == m and Gdt._args_match(a, p[1]):
+				return [true, p[2], false]
+		return [false, null, false]
+
+	@warning_ignore("native_method_override")
+	func call(...args: Array) -> Variant:
+		var s := __record("call", args)
+		if s[0] or s[2]:
+			return s[1]
+		return _cb.callv(args)
+
+	func bind(...args: Array) -> Callable:
+		if not __record("bind", args)[2]:
+			_cb = _cb.bindv(args)
+		return _cb
+
+	func bindv(args: Array) -> Callable:
+		if not __record("bindv", [args])[2]:
+			_cb = _cb.bindv(args)
+		return _cb
+
+	func unbind(argcount: int) -> Callable:
+		if not __record("unbind", [argcount])[2]:
+			_cb = _cb.unbind(argcount)
+		return _cb
+
+	func rpc(...args: Array) -> void:
+		if not __record("rpc", args)[2]:
+			_cb.get_object().callv("rpc", [_cb.get_method()] + args)
+
+	func rpc_id(peer_id: int, ...args: Array) -> void:
+		if not __record("rpc_id", [peer_id] + args)[2]:
+			_cb.get_object().callv("rpc_id", [peer_id, _cb.get_method()] + args)
+
+	# The query methods: recorded, stubbed, or answered by the callable. In verify
+	# or stub mode they return their type's zero value.
+	func get_bound_arguments() -> Array:
+		var s := __record("get_bound_arguments", [])
+		if s[0]:
+			return s[1]
+		return [] if s[2] else _cb.get_bound_arguments()
+
+	func get_bound_arguments_count() -> int:
+		var s := __record("get_bound_arguments_count", [])
+		if s[0]:
+			return s[1]
+		return 0 if s[2] else _cb.get_bound_arguments_count()
+
+	func get_method() -> StringName:
+		var s := __record("get_method", [])
+		if s[0]:
+			return s[1]
+		return &"" if s[2] else _cb.get_method()
+
+	func get_object() -> Object:
+		var s := __record("get_object", [])
+		if s[0]:
+			return s[1]
+		return null if s[2] else _cb.get_object()
+
+	func get_object_id() -> int:
+		var s := __record("get_object_id", [])
+		if s[0]:
+			return s[1]
+		return 0 if s[2] else _cb.get_object_id()
+
+	func hash() -> int:
+		var s := __record("hash", [])
+		if s[0]:
+			return s[1]
+		return 0 if s[2] else _cb.hash()
+
+	func is_custom() -> bool:
+		var s := __record("is_custom", [])
+		if s[0]:
+			return s[1]
+		return false if s[2] else _cb.is_custom()
+
+	func is_null() -> bool:
+		var s := __record("is_null", [])
+		if s[0]:
+			return s[1]
+		return false if s[2] else _cb.is_null()
+
+	func is_standard() -> bool:
+		var s := __record("is_standard", [])
+		if s[0]:
+			return s[1]
+		return false if s[2] else _cb.is_standard()
+
+	func is_valid() -> bool:
+		var s := __record("is_valid", [])
+		if s[0]:
+			return s[1]
+		return false if s[2] else _cb.is_valid()
 
 func partial_mock(klass: GDScript, auto_free_obj: bool = true) -> Object:
 	return Gdt.partial_mock(klass, auto_free_obj)
@@ -493,11 +622,13 @@ class CompatStubber:
 	func _init(value: Variant) -> void:
 		_value = value
 
-	func on(double: Object) -> Object:
+	# Variant, as in gdUnit4: `.on(cb_spy).call(x)` must not resolve to Object.call().
+	func on(double: Object) -> Variant:
 		double.__mode = ["stub", _value]
 		return double
 
-func verify(double: Object, times := 1) -> Object:
+# Variant, as in gdUnit4: `verify(cb_spy).call(x)` must not resolve to Object.call().
+func verify(double: Object, times := 1) -> Variant:
 	double.__mode = ["verify", times]
 	return double
 
