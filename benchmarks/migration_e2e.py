@@ -357,6 +357,45 @@ def classify(framework: str, project: Path, results: Path, migrated_prefix: str,
     }
 
 
+def rerun_alone(tests: list[str], project: Path, migrated_prefix: str, gdtest_bin: str,
+                godot: str | None, harness: str, scratch: Path) -> dict[str, tuple[str, str]]:
+    """Run `tests` again with one worker, a file at a time, so no other file runs
+    beside them. gdtest runs files in parallel and GUT one after another: a test
+    that shares something on disk with another file (a save file, a data file of
+    the project) can fail only in parallel. Returns gdtest's outcome per test."""
+    by_file: dict[str, list[str]] = collections.defaultdict(list)
+    for t in tests:
+        file, _, test = t.partition("::")
+        by_file[file].append(test.rpartition(".")[2])
+    out: dict = {}
+    scratch.mkdir(parents=True, exist_ok=True)
+    for i, (file, funcs) in enumerate(sorted(by_file.items())):
+        target = project / migrated_prefix / file
+        if not target.is_file():
+            continue
+        names = "|".join(re.escape(f) for f in sorted(set(funcs)))
+        cmd = [gdtest_bin, str(target), "--project-path", str(project), "--harness", harness,
+               "--reporter", "junit", "-j", "1", "--retries", "0", "--filter", rf" :: (?:.*/)?(?:{names})\b"]
+        if godot:
+            cmd += ["--godot-exe", godot]
+        xml = scratch / f"alone_{i}.xml"
+        with xml.open("w", encoding="utf-8") as fh:
+            subprocess.run(cmd, stdout=fh, stderr=subprocess.DEVNULL, timeout=900)
+        out.update(read_gdtest_junit(xml, migrated_prefix))
+    return out
+
+
+def set_aside_parallel_only(result: dict, alone: dict[str, tuple[str, str]]) -> None:
+    """New regressions that pass when run alone fail only beside other files:
+    they move from `new_regressions` to `parallel_only`, which does not fail the job."""
+    cmp_ = result["comparison"]
+    parallel = [t for t in cmp_["new_regressions"] if alone.get(t, ("",))[0] == "pass"]
+    for t in parallel:
+        result["tests"][t]["parallel_only"] = True
+    cmp_["new_regressions"] = [t for t in cmp_["new_regressions"] if t not in parallel]
+    cmp_["parallel_only"] = parallel
+
+
 def compare(current: dict, base: dict) -> dict:
     old = {t: b for b, ids in base.get("buckets", {}).items() for t in ids}
     cur = {t: r["bucket"] for t, r in current["tests"].items()}
@@ -404,6 +443,10 @@ def verdict(r: dict) -> list[str]:
                          "if the change is expected.")
         else:
             lines.append("**No new regressions** since the baseline.")
+        if cmp_.get("parallel_only"):
+            lines.append(f"{len(cmp_['parallel_only'])} test(s) failed in this run but pass when run alone: "
+                         "they likely share something on disk with another file that gdtest runs at the same "
+                         "time. They do not fail the job. See *Changes since baseline*.")
         extra = []
         if cmp_["fixed"]:
             extra.append(f"{len(cmp_['fixed'])} regression(s) fixed")
@@ -470,9 +513,11 @@ def render_markdown(r: dict, limit: int = 40) -> str:
                 f"- Fixed (regression → pass): {len(cmp_['fixed'])}",
                 f"- Passing before, flagged or blocked now: {len(cmp_['now_flagged'])}",
                 f"- Tests added upstream: {cmp_['added_upstream']}, removed: {cmp_['removed_upstream']}"]
+        if cmp_.get("parallel_only"):
+            out.append(f"- Failed beside other files, pass alone (not counted as new): {len(cmp_['parallel_only'])}")
         for label, key in [("New regressions", "new_regressions"), ("Fixed", "fixed"),
-                           ("Now flagged", "now_flagged")]:
-            items = cmp_[key]
+                           ("Now flagged", "now_flagged"), ("Pass alone, fail in parallel", "parallel_only")]:
+            items = cmp_.get(key, [])
             if items:
                 out += ["", f"<details><summary>{label} ({len(items)})</summary>", ""]
                 out += [f"- `{t}`: {r['tests'][t].get('detail', r['tests'][t]['bucket'])}" for t in items[:200]]
@@ -542,6 +587,10 @@ def main() -> None:
     c.add_argument("--godot-exe", help="explain files that fail to load with `godot --check-only`")
     c.add_argument("--baseline", type=Path, help="committed baseline to compare with")
     c.add_argument("--fail-on-new-regressions", action="store_true")
+    c.add_argument("--harness", default="addons/gdtest/gdtest_worker.gd",
+                   help="gdtest worker, relative to --project, to re-run new regressions alone")
+    c.add_argument("--no-rerun-alone", action="store_true",
+                   help="do not re-run new regressions with one worker before reporting them")
     c.add_argument("--write-baseline", type=Path, help="store this result as the framework's baseline")
     c.add_argument("--upstream-dir", type=Path, default=Path(__file__).parent / "coverage" / "upstream",
                    help="results of the original framework's own run, one file per upstream version: "
@@ -608,6 +657,15 @@ def main() -> None:
         base = json.loads(args.baseline.read_text(encoding="utf-8")).get("frameworks", {}).get(name)
         if base:
             result["comparison"] = compare(result, base)
+            new = result["comparison"]["new_regressions"]
+            if new and not args.no_rerun_alone:
+                alone = rerun_alone(new, project, args.migrated_dir, args.gdtest_bin, args.godot_exe,
+                                    args.harness, args.results / "rerun_alone")
+                set_aside_parallel_only(result, alone)
+                if result["comparison"]["parallel_only"]:
+                    annotate("warning", f"{name}: {len(result['comparison']['parallel_only'])} test(s) fail "
+                                        "only in parallel and pass alone: "
+                                        + ", ".join(result["comparison"]["parallel_only"][:5]))
             if args.fail_on_new_regressions and result["comparison"]["new_regressions"]:
                 status = 2
     md = render_markdown(result)
