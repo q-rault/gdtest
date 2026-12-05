@@ -468,3 +468,38 @@ func test_is_valid() -> void:
 	node.free()
 	assert_failure(func() -> void: assert_object(node).is_valid()).is_failed()
 	assert_failure(func() -> void: assert_object(null).is_valid()).is_failed()
+
+# ── is_equal() on objects compares their properties ──────────────────────────
+
+class _Item:
+	extends RefCounted
+	var name: String
+	var tags: Array
+	var child: _Item
+
+	func _init(item_name := "", item_tags := [], item_child: _Item = null) -> void:
+		name = item_name
+		tags = item_tags
+		child = item_child
+
+func test_is_equal_compares_objects_by_their_properties() -> void:
+	assert_that(RefCounted.new()).is_equal(RefCounted.new())
+	assert_object(_Item.new("a", [1], _Item.new("b"))).is_equal(_Item.new("a", [1.0], _Item.new("b")))
+	assert_object(_Item.new("a")).is_not_equal(_Item.new("b"))
+	assert_object(_Item.new("a", [], _Item.new("b"))).is_not_equal(_Item.new("a", [], _Item.new("c")))
+	assert_object(_Item.new()).is_not_equal(RefCounted.new())
+	assert_that(RefCounted.new()).is_not_equal(null)
+	assert_array([_Item.new("a"), _Item.new("b")]).contains_exactly([_Item.new("a"), _Item.new("b")])
+	assert_array([_Item.new("a"), _Item.new("b")]).contains([_Item.new("b")]).not_contains([_Item.new("c")])
+	assert_dict({"k": _Item.new("a")}).is_equal({"k": _Item.new("a")})
+	assert_that(true).is_not_equal(1)
+	assert_that(1).is_equal(1.0)
+
+func test_is_equal_on_objects_that_refer_to_each_other() -> void:
+	var a := _Item.new("x")
+	a.child = a
+	var b := _Item.new("x")
+	b.child = b
+	assert_object(a).is_equal(b)
+	a.child = null
+	b.child = null

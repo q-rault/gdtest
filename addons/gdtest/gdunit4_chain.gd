@@ -38,13 +38,73 @@ static func _values(args: Array) -> Array:
 static func _single(args: Array) -> Array:
 	return [args[0] if args.size() > 0 else null, String(args[1]) if args.size() > 1 else ""]
 
-# gdUnit4's equality treats an argument matcher (an object with `is_match`,
-# such as a user GdUnitArgumentMatcher) as a test of the other value, at any
-# depth of arrays and dictionaries. Without one, `==` as before.
+# gdUnit4's equality (GdObjects.equals): an argument matcher (an object with
+# `is_match`, such as a user GdUnitArgumentMatcher) tests the other value;
+# arrays and dictionaries compare element by element; two objects of the same
+# class and script are equal when their properties are (and, for nodes, their
+# children), so `RefCounted.new()` equals `RefCounted.new()`. Other values
+# compare with `==`, ints and floats with each other.
 static func _eq(a: Variant, b: Variant) -> bool:
-	if Gdt._has_matcher(a) or Gdt._has_matcher(b):
-		return Gdt._matcher_equals(a, b)
+	return _equals(a, b, [], 0)
+
+static func _equals(a: Variant, b: Variant, seen: Array, depth: int) -> bool:
+	if depth > 32:
+		return false
+	if Gdt._is_matcher(a):
+		return a.is_match(b)
+	if Gdt._is_matcher(b):
+		return b.is_match(a)
+	var ta := typeof(a)
+	var tb := typeof(b)
+	var numbers := [TYPE_INT, TYPE_FLOAT]
+	if ta != tb and not (ta in numbers and tb in numbers) and ta != TYPE_STRING_NAME and tb != TYPE_STRING_NAME:
+		return false
+	match ta:
+		TYPE_OBJECT:
+			if a == b:
+				return true
+			if not is_instance_valid(a) or not is_instance_valid(b):
+				return false
+			# An object already being compared higher up: as gdUnit4, equal.
+			if seen.has(a) or seen.has(b):
+				return true
+			seen.append(a)
+			seen.append(b)
+			var oa: Object = a
+			var ob: Object = b
+			if oa.get_class() != ob.get_class() or oa.get_script() != ob.get_script():
+				return false
+			return _equals(_properties(oa), _properties(ob), seen, depth + 1)
+		TYPE_ARRAY:
+			if a.size() != b.size():
+				return false
+			for i in a.size():
+				if not _equals(a[i], b[i], seen, depth + 1):
+					return false
+			return true
+		TYPE_DICTIONARY:
+			if a.size() != b.size():
+				return false
+			for key: Variant in a:
+				if not b.has(key) or not _equals(a[key], b[key], seen, depth + 1):
+					return false
+			return true
 	return a == b
+
+# The properties gdUnit4's GdObjects.obj2dict compares: every property but
+# categories, scripts, callables and regexes; a node's children too.
+static func _properties(obj: Object) -> Dictionary:
+	var props := {}
+	for prop in obj.get_property_list():
+		if prop["usage"] == 0 or prop["usage"] & PROPERTY_USAGE_CATEGORY:
+			continue
+		var value: Variant = obj.get(prop["name"])
+		if value is GDScript or value is Callable or value is RegEx:
+			continue
+		props[prop["name"]] = value
+	if obj is Node:
+		props["@children"] = (obj as Node).get_children()
+	return props
 
 # var_to_str, except for matchers: gdUnit4's GdUnitArgumentMatcher._to_string()
 # asserts, so they are shown by class name.
@@ -52,9 +112,9 @@ static func _show(v: Variant) -> String:
 	return Gdt._fmt(v) if Gdt._has_matcher(v) else var_to_str(v)
 
 static func _array_has(arr: Array, item: Variant) -> bool:
-	if not Gdt._has_matcher(item):
+	if not typeof(item) in [TYPE_OBJECT, TYPE_ARRAY, TYPE_DICTIONARY]:
 		return item in arr
-	return arr.any(func(e: Variant) -> bool: return Gdt._matcher_equals(e, item))
+	return arr.any(func(e: Variant) -> bool: return _eq(e, item))
 
 # ── Base GdtAssertionChain methods ────────────────────────────────────────────
 
