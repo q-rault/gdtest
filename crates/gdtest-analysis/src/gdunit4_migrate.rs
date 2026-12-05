@@ -396,14 +396,16 @@ fn rewrite_method_name(
 /// gdUnit4 runs `func test_x(a, b, test_parameters := [[1, 2], [3, 4]]):` once per
 /// row, spreading it over the other parameters. gdtest does the same with the
 /// rows returned by a companion `get_test_x_cases()`: declare it, and drop the
-/// `test_parameters` parameter.
+/// `test_parameters` parameter. gdUnit4 also takes it as `_test_parameters`
+/// (GdFunctionArgument.ARG_PARAMETERIZED_TEST), which keeps Godot's
+/// unused-parameter warning quiet.
 fn rewrite_test_parameters(
     text: &str,
     indent_unit: &str,
     rewritten: &mut Vec<GdUnit4MigrationAction>,
 ) -> String {
     let header = Regex::new(r"(?m)^([ \t]*)func[ \t]+(test\w*)[ \t]*\(").expect("valid regex");
-    let param = Regex::new(r"(?s)^test_parameters\s*(?::\s*[\w\[\]]+\s*)?:?=\s*(.+)$")
+    let param = Regex::new(r"(?s)^_?test_parameters\s*(?::\s*[\w\[\]]+\s*)?:?=\s*(.+)$")
         .expect("valid regex");
     let tail = Regex::new(r"^\s*(->\s*[\w\[\]]+\s*)?:").expect("valid regex");
     let mut out = text.to_string();
@@ -722,6 +724,17 @@ func test_params() -> void:
         assert!(text.contains("func get_test_many_cases() -> Array:\n\treturn [\n\t\t[10, 0, 10],\n\t\t[3, 10, 1],\n\t]\n\n"));
         assert!(text.contains("func test_many(amount: int, armor: int, expected: int) -> void:\n"));
         assert!(text.contains("func test_plain() -> void:\n"));
+        assert_eq!(out.status, GdUnit4MigrationStatus::CandidateForExecution);
+    }
+
+    #[test]
+    fn rewrites_underscored_test_parameters() {
+        let src = b"extends GdUnitTestSuite\n\nfunc test_split(a: String, b: String, _test_parameters := _string_args(\"abc\", \"d,ef\")) -> void:\n\tassert_str(a).is_equal(b)\n";
+        let out = migrate_gdunit4_source(src, "res://test/test_params.gd");
+        let text = String::from_utf8(out.source).unwrap();
+        assert!(text.contains(
+            "func get_test_split_cases() -> Array:\n\treturn _string_args(\"abc\", \"d,ef\")\n\nfunc test_split(a: String, b: String) -> void:\n"
+        ));
         assert_eq!(out.status, GdUnit4MigrationStatus::CandidateForExecution);
     }
 
