@@ -11,7 +11,6 @@ edition = "2024"
 rust-version = "1.96"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/q-rault/gdtest"
-homepage = "https://github.com/q-rault/gdtest"
 authors = ["Quentin Rault"]
 
 [workspace.dependencies]
@@ -26,7 +25,6 @@ gdsyntax = "0.1.6"
 regex = "1.11"
 notify = "8"
 anyhow = "1"
-thiserror = "2"
 toml = "0.8"
 
 gdtest-analysis = { path = "crates/gdtest-analysis", version = "=0.2.19" }
