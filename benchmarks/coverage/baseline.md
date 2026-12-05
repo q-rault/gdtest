@@ -1,8 +1,8 @@
 # GUT / gdUnit4 API coverage of gdtest migration
 
-Generated 2026-12-05 10:07 UTC with gdtest 0.2.17.
+Generated 2026-12-05 15:48 UTC with gdtest 0.2.19.
 
-Upstream versions: gut `v9.7.1`, gdunit4 `v6.2.3`
+Upstream versions: gut `9.7.1`, gdunit4 `6.2.3`
 
 Deprecated upstream functions are listed but left out of the percentages. "Works" = native + rewritten + supported hooks. "Reported" adds the ones the migrator flags for manual work. Gaps are calls the migrator leaves untouched that gdtest cannot resolve. Checks are by name only: same name does not guarantee same behaviour.
 
@@ -10,18 +10,18 @@ Deprecated upstream functions are listed but left out of the percentages. "Works
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | gut | **all** | 121 | 39 | 10 | 4 | 67 | 1 | 43.8% | 99.2% |
 | gut | GutTest | 121 | 39 | 10 | 4 | 67 | 1 | 43.8% | 99.2% |
-| gdunit4 | **all** | 315 | 173 | 2 | 4 | 80 | 56 | 56.8% | 82.2% |
-| gdunit4 | GdUnitTestSuite | 87 | 40 | 0 | 4 | 43 | 0 | 50.6% | 100.0% |
+| gdunit4 | **all** | 315 | 198 | 2 | 4 | 58 | 53 | 64.8% | 83.2% |
+| gdunit4 | GdUnitTestSuite | 87 | 62 | 0 | 4 | 21 | 0 | 75.9% | 100.0% |
 | gdunit4 | GdUnitArrayAssert | 23 | 15 | 0 | 0 | 2 | 6 | 65.2% | 73.9% |
 | gdunit4 | GdUnitBoolAssert | 8 | 6 | 0 | 0 | 2 | 0 | 75.0% | 100.0% |
 | gdunit4 | GdUnitDictionaryAssert | 17 | 12 | 0 | 0 | 2 | 3 | 70.6% | 82.4% |
-| gdunit4 | GdUnitFailureAssert | 13 | 4 | 0 | 0 | 2 | 7 | 30.8% | 46.2% |
+| gdunit4 | GdUnitFailureAssert | 13 | 6 | 0 | 0 | 2 | 5 | 46.2% | 61.5% |
 | gdunit4 | GdUnitFileAssert | 10 | 2 | 0 | 0 | 2 | 6 | 20.0% | 40.0% |
 | gdunit4 | GdUnitFloatAssert | 18 | 16 | 0 | 0 | 2 | 0 | 88.9% | 100.0% |
 | gdunit4 | GdUnitFuncAssert | 9 | 6 | 0 | 0 | 2 | 1 | 66.7% | 88.9% |
 | gdunit4 | GdUnitGodotErrorAssert | 10 | 3 | 0 | 0 | 3 | 4 | 30.0% | 60.0% |
 | gdunit4 | GdUnitIntAssert | 19 | 17 | 0 | 0 | 2 | 0 | 89.5% | 100.0% |
-| gdunit4 | GdUnitObjectAssert | 13 | 8 | 0 | 0 | 2 | 3 | 61.5% | 76.9% |
+| gdunit4 | GdUnitObjectAssert | 13 | 9 | 0 | 0 | 2 | 2 | 69.2% | 84.6% |
 | gdunit4 | GdUnitResultAssert | 12 | 5 | 0 | 0 | 2 | 5 | 41.7% | 58.3% |
 | gdunit4 | GdUnitSignalAssert | 10 | 4 | 0 | 0 | 2 | 4 | 40.0% | 60.0% |
 | gdunit4 | GdUnitStringAssert | 17 | 15 | 0 | 0 | 2 | 0 | 88.2% | 100.0% |
@@ -41,13 +41,11 @@ Deprecated upstream functions are listed but left out of the percentages. "Works
 | gdunit4 | GdUnitDictionaryAssert | `contains_same_key_value` | no `contains_same_key_value` on Gdunit4Chain; migration report does not mention it |
 | gdunit4 | GdUnitDictionaryAssert | `contains_same_keys` | no `contains_same_keys` on Gdunit4Chain; migration report does not mention it |
 | gdunit4 | GdUnitDictionaryAssert | `not_contains_same_keys` | no `not_contains_same_keys` on Gdunit4Chain; migration report does not mention it |
-| gdunit4 | GdUnitFailureAssert | `contains_message` | no `contains_message` on Gdunit4Chain; migration report does not mention it |
-| gdunit4 | GdUnitFailureAssert | `has_line` | no `has_line` on Gdunit4Chain; migration report does not mention it |
-| gdunit4 | GdUnitFailureAssert | `has_message` | no `has_message` on Gdunit4Chain; migration report does not mention it |
-| gdunit4 | GdUnitFailureAssert | `has_stack_trace` | no `has_stack_trace` on Gdunit4Chain; migration report does not mention it |
-| gdunit4 | GdUnitFailureAssert | `is_failed` | no `is_failed` on Gdunit4Chain; migration report does not mention it |
-| gdunit4 | GdUnitFailureAssert | `is_success` | no `is_success` on Gdunit4Chain; migration report does not mention it |
-| gdunit4 | GdUnitFailureAssert | `starts_with_message` | no `starts_with_message` on Gdunit4Chain; migration report does not mention it |
+| gdunit4 | GdUnitFailureAssert | `has_stack_trace` | no `has_stack_trace` on CompatFailureAssert; migration report does not mention it |
+| gdunit4 | GdUnitFailureAssert | `is_equal` | no `is_equal` on CompatFailureAssert; migration report does not mention it |
+| gdunit4 | GdUnitFailureAssert | `is_not_equal` | no `is_not_equal` on CompatFailureAssert; migration report does not mention it |
+| gdunit4 | GdUnitFailureAssert | `is_not_null` | no `is_not_null` on CompatFailureAssert; migration report does not mention it |
+| gdunit4 | GdUnitFailureAssert | `is_null` | no `is_null` on CompatFailureAssert; migration report does not mention it |
 | gdunit4 | GdUnitFileAssert | `contains_exactly` | no `contains_exactly` on GdtFileAssert; migration report does not mention it |
 | gdunit4 | GdUnitFileAssert | `is_equal` | no `is_equal` on GdtFileAssert; migration report does not mention it |
 | gdunit4 | GdUnitFileAssert | `is_not_equal` | no `is_not_equal` on GdtFileAssert; migration report does not mention it |
@@ -61,7 +59,6 @@ Deprecated upstream functions are listed but left out of the percentages. "Works
 | gdunit4 | GdUnitGodotErrorAssert | `is_null` | no `is_null` on CompatErrorAssert; migration report does not mention it |
 | gdunit4 | GdUnitObjectAssert | `is_inheriting` | no `is_inheriting` on Gdunit4Chain; migration report does not mention it |
 | gdunit4 | GdUnitObjectAssert | `is_not_inheriting` | no `is_not_inheriting` on Gdunit4Chain; migration report does not mention it |
-| gdunit4 | GdUnitObjectAssert | `is_valid` | no `is_valid` on Gdunit4Chain; migration report does not mention it |
 | gdunit4 | GdUnitResultAssert | `contains_message` | no `contains_message` on Gdunit4Chain; migration report does not mention it |
 | gdunit4 | GdUnitResultAssert | `is_error` | no `is_error` on Gdunit4Chain; migration report does not mention it |
 | gdunit4 | GdUnitResultAssert | `is_success` | no `is_success` on Gdunit4Chain; migration report does not mention it |
@@ -130,30 +127,8 @@ Deprecated upstream functions are listed but left out of the percentages. "Works
 | gdunit4 | GdUnitStringAssert | `append_failure_message` | blocked: Fluent failure-message appends are not supported by the compat layer. |
 | gdunit4 | GdUnitStringAssert | `override_failure_message` | blocked: Fluent failure-message overrides are not supported by the compat layer. |
 | gdunit4 | GdUnitTestSuite | `ResourcePath` | manual: `ResourcePath()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run. |
-| gdunit4 | GdUnitTestSuite | `any_aabb` | manual: `any_aabb()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run. |
-| gdunit4 | GdUnitTestSuite | `any_basis` | manual: `any_basis()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run. |
-| gdunit4 | GdUnitTestSuite | `any_node_path` | manual: `any_node_path()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run. |
-| gdunit4 | GdUnitTestSuite | `any_packed_byte_array` | manual: `any_packed_byte_array()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run. |
-| gdunit4 | GdUnitTestSuite | `any_packed_color_array` | manual: `any_packed_color_array()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run. |
-| gdunit4 | GdUnitTestSuite | `any_packed_float32_array` | manual: `any_packed_float32_array()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run. |
-| gdunit4 | GdUnitTestSuite | `any_packed_float64_array` | manual: `any_packed_float64_array()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run. |
-| gdunit4 | GdUnitTestSuite | `any_packed_int32_array` | manual: `any_packed_int32_array()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run. |
-| gdunit4 | GdUnitTestSuite | `any_packed_int64_array` | manual: `any_packed_int64_array()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run. |
-| gdunit4 | GdUnitTestSuite | `any_packed_string_array` | manual: `any_packed_string_array()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run. |
-| gdunit4 | GdUnitTestSuite | `any_packed_vector2_array` | manual: `any_packed_vector2_array()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run. |
-| gdunit4 | GdUnitTestSuite | `any_packed_vector3_array` | manual: `any_packed_vector3_array()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run. |
-| gdunit4 | GdUnitTestSuite | `any_plane` | manual: `any_plane()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run. |
-| gdunit4 | GdUnitTestSuite | `any_quat` | manual: `any_quat()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run. |
-| gdunit4 | GdUnitTestSuite | `any_rect2` | manual: `any_rect2()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run. |
-| gdunit4 | GdUnitTestSuite | `any_rid` | manual: `any_rid()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run. |
-| gdunit4 | GdUnitTestSuite | `any_transform_2d` | manual: `any_transform_2d()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run. |
-| gdunit4 | GdUnitTestSuite | `any_transform_3d` | manual: `any_transform_3d()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run. |
-| gdunit4 | GdUnitTestSuite | `any_vector2i` | manual: `any_vector2i()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run. |
-| gdunit4 | GdUnitTestSuite | `any_vector3i` | manual: `any_vector3i()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run. |
-| gdunit4 | GdUnitTestSuite | `any_vector4` | manual: `any_vector4()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run. |
-| gdunit4 | GdUnitTestSuite | `any_vector4i` | manual: `any_vector4i()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run. |
-| gdunit4 | GdUnitTestSuite | `assert_failure` | manual: `assert_failure()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run. |
-| gdunit4 | GdUnitTestSuite | `assert_failure_await` | manual: `assert_failure_await()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run. |
+| gdunit4 | GdUnitTestSuite | `assert_failure` | manual: assert_failure() runs the assertions, but their failure messages are gdtest's, not gdUnit4's: update has_message(), contains_message() and starts_with_message() to the text gdtest reports. |
+| gdunit4 | GdUnitTestSuite | `assert_failure_await` | manual: assert_failure() runs the assertions, but their failure messages are gdtest's, not gdUnit4's: update has_message(), contains_message() and starts_with_message() to the text gdtest reports. |
 | gdunit4 | GdUnitTestSuite | `assert_func` | manual: `assert_func()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run. |
 | gdunit4 | GdUnitTestSuite | `assert_not_yet_implemented` | manual: `assert_not_yet_implemented()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run. |
 | gdunit4 | GdUnitTestSuite | `assert_result` | manual: `assert_result()` comes from gdUnit4 and gdtest has no equivalent: replace it, or the file will not run. |

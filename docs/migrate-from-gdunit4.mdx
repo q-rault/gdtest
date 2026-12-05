@@ -235,7 +235,7 @@ logged errors (`assert_error`); the migrator flags the others.
 
 | gdUnit4 | gdtest | Notes |
 | --- | --- | --- |
-| `assert_failure(fn)`, `assert_failure_await(fn)` and `is_failed()`, `is_success()`, `has_message()`, `starts_with_message()`, `contains_message()`, `has_line()` | Same | Runs the assertions and takes their failures off the test. The messages are gdtest's, not gdUnit4's, so the migrator flags these lines: update the text `has_message()` and the other message checks expect. |
+| `assert_failure(fn)`, `assert_failure_await(fn)` and `is_failed()`, `is_success()`, `has_message()`, `starts_with_message()`, `contains_message()`, `has_line()` | Partial | Runs the assertions and takes their failures off the test. The messages are gdtest's, not gdUnit4's, so the migrator flags these lines: update the text `has_message()` and the other message checks expect. |
 | `has_stack_trace()` on `assert_failure(fn)` | none | Gap. |
 | `await assert_error(fn).is_push_error(msg)`, `is_push_warning(msg)`, `is_success()` | Same | Runs `fn` and checks what Godot logged; `msg` may be a matcher such as `any_string()`. |
 | `assert_error(fn).is_runtime_error(msg)` | none | Gap — gdtest fails a test on any runtime error, even an expected one. The migrator flags it. |
@@ -247,7 +247,7 @@ logged errors (`assert_error`); the migrator flags the others.
 
 | gdUnit4 | gdtest | Notes |
 | --- | --- | --- |
-| `func test_x(a, b, test_parameters := [[...], ...])`, or `_test_parameters` | `get_test_x_cases()` + `func test_x(a, b)` | Direct; the migrator writes the cases function. |
+| `func test_x(a, b, test_parameters := [[...], ...])` | `get_test_x_cases()` + `func test_x(a, b)` | Direct; the migrator writes the cases function. The parameter may also be named `_test_parameters`, as gdUnit4 allows. |
 | `@GdUnitTestParameters(...)` | none | Gap — no annotation-driven parameterized tests. |
 | `GdUnitTuple` / `tuple(...)` | none | Gap — missing together with parameterized tests. |
 | `@GdUnitMock` | none | Gap — no annotation-driven mock injection. |
