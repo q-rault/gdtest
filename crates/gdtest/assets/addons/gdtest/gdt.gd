@@ -1084,8 +1084,14 @@ static func _args_match(actual: Array, expected: Array) -> bool:
 #   - typed methods return the type's zero value when unstubbed, because `null`
 #     is not a valid `int`, `String`, `Array[int]`, ...
 #   - stubbed values must match the declared return type.
+# The generated code is untyped: a project that makes typing warnings errors
+# (gdscript/warnings/untyped_declaration = Error, say) must still compile it.
+const _DOUBLE_HEADER := '@warning_ignore_start("untyped_declaration", "inferred_declaration", ' \
+		+ '"unsafe_method_access", "unsafe_property_access", "unsafe_call_argument", "unsafe_cast", ' \
+		+ '"unused_parameter", "unused_variable", "return_value_discarded", "native_method_override")\n'
+
 static func _double_source(klass: GDScript, passthrough: bool, extra: String = "") -> String:
-	var src := ""
+	var src := _DOUBLE_HEADER
 	if klass.resource_path != "":
 		src += 'extends "%s"\n\n' % klass.resource_path
 	else:
