@@ -86,6 +86,9 @@ var _stop_requested: bool = false
 # instead of being restarted. gdtest no longer counts the test's result.
 var _cancelled: bool = false
 var _processing: bool = false
+# Delta and start of the frame now running; see _settle_frame().
+var _frame_delta: float = 0.0
+var _frame_start_usec: int = 0
 var _world_counter: int = 0
 # Plugin registries loaded from GDTEST_PLUGINS env var.
 var _reporter_plugins: Array = []  # instances of Gdt.GdtReporter subclasses
@@ -197,6 +200,8 @@ func _stdin_reader_loop() -> void:
 		_cmd_mutex.unlock()
 
 func _process(_delta: float) -> bool:
+	_frame_delta = _delta
+	_frame_start_usec = Time.get_ticks_usec()
 	if _processing:
 		return false
 	_cmd_mutex.lock()
@@ -517,6 +522,27 @@ func _release_test_instance(instance: Object, instance_in_tree: bool) -> void:
 
 # ── Test dispatch ──────────────────────────────────────────────────────────
 
+# Godot counts a SceneTreeTimer down by the whole delta of the frame it was
+# created in: SceneTree::process runs this loop's _process (where tests
+# start), then process_timers(delta) later in the same frame. A timer made
+# by a test thus starts as if made at the start of the frame before, and
+# `await create_timer(t).timeout` returns early by that frame's delta plus
+# the time already spent in this one (loading the script, before_each).
+# A worker's first frame has a delta of ~0.15 s, so there it returned at
+# once for any t <= 0.15 s. Start each test body in a frame where that
+# head start is small; a quick test in a quick frame waits for nothing.
+const SETTLE_MAX_HEAD_START := 0.02
+const SETTLE_MAX_FRAMES := 4
+
+func _timer_head_start() -> float:
+	return _frame_delta + float(Time.get_ticks_usec() - _frame_start_usec) / 1000000.0
+
+func _settle_frame() -> void:
+	var waited := 0
+	while _timer_head_start() > SETTLE_MAX_HEAD_START and waited < SETTLE_MAX_FRAMES:
+		await process_frame
+		waited += 1
+
 func _run_test(script_path: String, func_name: String) -> void:
 	# A `cancel` read before this test's command was for the test before it.
 	_cancelled = false
@@ -607,6 +633,7 @@ func _run_test(script_path: String, func_name: String) -> void:
 	_snapshot_orphan_baseline()
 	_snapshot_memory_baseline()
 	_send({"event": "test_start", "name": func_name})
+	await _settle_frame()
 	var t_start := Time.get_ticks_usec()
 	# `await instance.call()` handles both sync (returns immediately) and
 	# async (waits for coroutine completion). Validated in
@@ -673,6 +700,7 @@ func _run_case_on_instance(instance: Object, script_path: String, func_name: Str
 	_snapshot_orphan_baseline()
 	_snapshot_memory_baseline()
 	_send({"event": "test_start", "name": case_name})
+	await _settle_frame()
 	var t_start := Time.get_ticks_usec()
 	await instance.callv(func_name, case_args)
 	var t_end := Time.get_ticks_usec()
@@ -716,6 +744,7 @@ func _run_describe_test(instance: Object, func_name: String, display_name: Strin
 	_snapshot_orphan_baseline()
 	_snapshot_memory_baseline()
 	_send({"event": "test_start", "name": display_name})
+	await _settle_frame()
 	var t_start := Time.get_ticks_usec()
 	await instance.call(func_name)
 	var t_end := Time.get_ticks_usec()
@@ -804,6 +833,7 @@ func _run_test_on_instance(instance: Object, script_path: String, func_name: Str
 	_snapshot_orphan_baseline()
 	_snapshot_memory_baseline()
 	_send({"event": "test_start", "name": func_name})
+	await _settle_frame()
 	var t_start := Time.get_ticks_usec()
 	await instance.call(func_name)
 	var t_end := Time.get_ticks_usec()
