@@ -41,7 +41,8 @@ func assert_float(value: Variant) -> Object:
 func assert_str(value: Variant) -> Object:
 	return GDUNIT4_CHAIN.new(value, _h())
 
-func assert_array(value: Variant) -> Object:
+# type_check is accepted for gdUnit4 code; gdtest checks the value as it is.
+func assert_array(value: Variant, _type_check := true) -> Object:
 	# Packed arrays become Arrays, as gdUnit4's (and the old typed) parameter did.
 	if value != null and typeof(value) >= TYPE_PACKED_BYTE_ARRAY and typeof(value) < TYPE_MAX:
 		value = Array(value)

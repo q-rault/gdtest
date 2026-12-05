@@ -111,29 +111,32 @@ and what the equivalent native gdtest call looks like.
 
 | gdUnit4 | GdTestCompatGdUnit | GdTest (native) | Notes |
 | --- | --- | --- | --- |
-| `assert_that(v).is_equal(e)` | `assert_that(v).is_equal(e)` | `assert_eq(v, e)` | |
-| `assert_that(v).is_not_equal(e)` | `assert_that(v).is_not_equal(e)` | `assert_ne(v, e)` | |
-| `assert_that(v).is_greater(e)` | `assert_that(v).is_greater(e)` | `assert_gt(v, e)` | |
-| `assert_that(v).is_greater_equal(e)` | `assert_that(v).is_greater_equal(e)` | `assert_gte(v, e)` | |
-| `assert_that(v).is_less(e)` | `assert_that(v).is_less(e)` | `assert_lt(v, e)` | |
-| `assert_that(v).is_less_equal(e)` | `assert_that(v).is_less_equal(e)` | `assert_lte(v, e)` | |
-| `assert_that(v).is_null()` | `assert_that(v).is_null()` | `assert_null(v)` | |
-| `assert_that(v).is_not_null()` | `assert_that(v).is_not_null()` | `assert_not_null(v)` | |
-| `assert_that(v).is_zero()` | `assert_that(v).is_zero()` | `assert_eq(v, 0)` | |
-| `assert_that(v).is_negative()` | `assert_that(v).is_negative()` | `assert_lt(v, 0)` | |
-| `assert_that(v).is_in(arr)` | `assert_that(v).is_in(arr)` | `assert_has(arr, v)` | |
-| `assert_int(v).is_between(lo, hi)` | `assert_int(v).is_between(lo, hi)` | `assert_between(v, lo, hi)` | |
-| `assert_float(v).is_equal_approx(e, tol)` | `assert_float(v).is_equal_approx(e, tol)` | `assert_almost_eq(v, e, tol)` | |
-| `assert_bool(x).is_true()` | `assert_bool(x).is_true()` | `assert_true(x)` | |
-| `assert_bool(x).is_false()` | `assert_bool(x).is_false()` | `assert_false(x)` | |
-| `assert_str(v).contains(s)` | `assert_str(v).contains(s)` | `assert_string_contains(v, s)` | |
-| `assert_str(v).starts_with(s)` | `assert_str(v).starts_with(s)` | `assert_string_starts_with(v, s)` | |
-| `assert_str(v).ends_with(s)` | `assert_str(v).ends_with(s)` | `assert_string_ends_with(v, s)` | |
-| `assert_str(v).is_equal_ignoring_case(e)` | `assert_str(v).is_equal_ignoring_case(e)` | `Gdt.assert_str(v).is_equal_ignoring_case(e)` | |
-| `assert_array(v).contains_exactly(arr)` | `assert_array(v).contains_exactly(arr)` | `Gdt.assert_array(v).contains_exactly(arr)` | |
-| `assert_array(v).contains_exactly_in_any_order(arr)` | `assert_array(v).contains_exactly_in_any_order(arr)` | `Gdt.assert_array(v).contains_exactly_in_any_order(arr)` | |
-| `assert_dict(v).contains_keys(keys)` | `assert_dict(v).contains_keys(keys)` | `Gdt.assert_dict(v).contains_keys(keys)` | |
-| `assert_dict(v).contains_key_value(k, v)` | `assert_dict(v).contains_key_value(k, v)` | `Gdt.assert_dict(v).contains_key_value(k, v)` | |
+| `assert_that(v).is_equal(e)` | Same | `assert_eq(v, e)` |  |
+| `assert_that(v).is_not_equal(e)` | Same | `assert_ne(v, e)` |  |
+| `assert_that(v).is_greater(e)` | Same | `assert_gt(v, e)` |  |
+| `assert_that(v).is_greater_equal(e)` | Same | `assert_gte(v, e)` |  |
+| `assert_that(v).is_less(e)` | Same | `assert_lt(v, e)` |  |
+| `assert_that(v).is_less_equal(e)` | Same | `assert_lte(v, e)` |  |
+| `assert_that(v).is_null()` | Same | `assert_null(v)` |  |
+| `assert_that(v).is_not_null()` | Same | `assert_not_null(v)` |  |
+| `assert_that(v).is_zero()` | Same | `assert_eq(v, 0)` |  |
+| `assert_that(v).is_negative()` | Same | `assert_lt(v, 0)` |  |
+| `assert_that(v).is_in(arr)` | Same | `assert_has(arr, v)` |  |
+| `assert_int(v).is_between(lo, hi)` | Same | `assert_between(v, lo, hi)` |  |
+| `assert_float(v).is_equal_approx(e, tol)` | Same | `assert_almost_eq(v, e, tol)` |  |
+| `assert_bool(x).is_true()` | Same | `assert_true(x)` |  |
+| `assert_bool(x).is_false()` | Same | `assert_false(x)` |  |
+| `assert_str(v).contains(s)` | Same | `assert_string_contains(v, s)` |  |
+| `assert_str(v).starts_with(s)` | Same | `assert_string_starts_with(v, s)` |  |
+| `assert_str(v).ends_with(s)` | Same | `assert_string_ends_with(v, s)` |  |
+| `assert_str(v).is_equal_ignoring_case(e)` | Same | `Gdt.assert_str(v).is_equal_ignoring_case(e)` |  |
+| `assert_array(v).contains_exactly(arr)` | Same | `Gdt.assert_array(v).contains_exactly(arr)` |  |
+| `assert_array(v).contains_exactly(a, b, …)`, and the same for `contains_exactly_in_any_order`, `contains`, `not_contains`, `is_equal`, `is_not_equal`, `is_equal_ignoring_case` | Same | `Gdt.assert_array(v).contains_exactly([a, b, …])` | gdUnit4 6.x's separate arguments: one array argument is the expected array, as in gdUnit4. `Gdt` takes one array. |
+| `assert_array(v, type_check)` | Same | `Gdt.assert_array(v)` | `type_check` is accepted and ignored. |
+| `assert_array(v).contains_exactly_in_any_order(arr)` | Same | `Gdt.assert_array(v).contains_exactly_in_any_order(arr)` |  |
+| `assert_dict(v).contains_keys(keys)` | Same | `Gdt.assert_dict(v).contains_keys(keys)` |  |
+| `assert_dict(v).contains_keys(k1, k2, …)`, `not_contains_keys(k1, k2, …)` | Same | `Gdt.assert_dict(v).contains_keys([k1, k2, …])` | gdUnit4 6.x's separate arguments. `Gdt` takes one array. |
+| `assert_dict(v).contains_key_value(k, v)` | Same | `Gdt.assert_dict(v).contains_key_value(k, v)` |  |
 | `override_failure_message(msg)`, `append_failure_message(msg)` | none | none | Gap — no fluent failure-message override. |
 | `assert_array(v).contains_same(...)`, `contains_same_exactly(...)`, `contains_same_exactly_in_any_order(...)`, `not_contains_same(...)` | none | none | Gap — no reference-identity collection assertion. |
 | `assert_dict(v).contains_same_keys(...)`, `contains_same_key_value(...)`, `not_contains_same_keys(...)` | none | none | Gap — same as arrays. |
@@ -147,10 +150,10 @@ and what the equivalent native gdtest call looks like.
 
 | gdUnit4 | GdTestCompatGdUnit / GdTest | Notes |
 | --- | --- | --- |
-| `assert_file(path)` | Same name | File assertion chain. |
-| `auto_free(obj)` | Same name | Aliased to `Gdt.autoref(obj)`. |
-| `add_child(node)` | Same name | `GdTestCompatGdUnit` is a `Node`, like `GdUnitTestSuite`. |
-| `create_temp_dir(name)` | Same name | |
+| `assert_file(path)` | Same | File assertion chain. |
+| `auto_free(obj)` | Same | Aliased to `Gdt.autoref(obj)`. |
+| `add_child(node)` | Same | `GdTestCompatGdUnit` is a `Node`, like `GdUnitTestSuite`. |
+| `create_temp_dir(name)` | Same |  |
 | `clean_temp_dir()` | `delete_temp_dir(name)` | Partial — delete is supported, not the exact gdUnit4 shape. |
 | `resource_as_string(path)`, `resource_as_array(path)`, `resource_as_var(path)` | `FileAccess.get_file_as_string(path)` | Workaround — read the file in the test. |
 | `snapshot_project_settings()`, `save_project_settings()`, `restore_project_settings()` | none | Workaround — set and reset `ProjectSettings` values in the hooks. |
@@ -176,8 +179,8 @@ and what the equivalent native gdtest call looks like.
 
 | gdUnit4 | GdTestCompatGdUnit / GdTest | Notes |
 | --- | --- | --- |
-| `mock(MyScript)` | `mock(MyScript)` | Direct. |
-| `spy(real)` | `spy(real)` | Direct. |
+| `mock(MyScript)` | Same | Direct. |
+| `spy(real)` | Same | Direct. |
 | `do_return(value).on(mock).method(args)` | Same | Direct; arguments may be matchers. |
 | `verify(mock, times).method(args)` | Same | Direct; arguments may be matchers. |
 | `verify_no_interactions(mock)` | Same | Direct. |
@@ -197,12 +200,13 @@ and what the equivalent native gdtest call looks like.
 | `scene_runner(scene_or_path)` | Same | Direct. |
 | `simulate_key_pressed(KEY_X)` | `simulate_key_pressed(KEY_X, modifiers)` | Partial — modifiers are a bitmask. |
 | `simulate_key_release(KEY_X)` | `simulate_key_released(KEY_X)` | Partial — renamed. |
-| `simulate_action_pressed(action)` | `simulate_action_pressed(action)` | Direct. |
+| `simulate_action_pressed(action)` | Same | Direct. |
+| `simulate_action_pressed(action, event_index)` | `simulate_action_pressed(action)` | Partial — no `event_index` argument. |
 | `simulate_action_release(action)` | `simulate_action_released(action)` | Partial — renamed. |
 | `simulate_mouse_button_pressed(btn)` | `simulate_mouse_button_pressed(btn, pos)` | Partial — adds optional position. |
 | `simulate_mouse_button_release(btn)` | `simulate_mouse_button_released(btn)` | Partial — renamed. |
-| `simulate_mouse_move(pos)` | `simulate_mouse_move(pos)` | Direct. |
-| `simulate_frames(n)` | `simulate_frames(n)` | Direct. |
+| `simulate_mouse_move(pos)` | Same | Direct. |
+| `simulate_frames(n)` | Same | Direct. |
 | `simulate_frames(n, delta_ms)` | `Gdt.set_physics_delta(dt)` then `simulate_frames(n)` | Partial — custom delta is configured separately. |
 | `await_input_processed()` | `await wait_process_frame()` | Partial — no dedicated SceneRunner helper. |
 | `scene()`, `invoke(name, args…)`, `get_property(name)`, `set_property(name, value)`, `find_child(name)` | Same | Direct. |
