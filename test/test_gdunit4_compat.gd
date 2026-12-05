@@ -268,9 +268,58 @@ class _Emitter:
 func test_signal_args_as_one_array_and_signal_refs() -> void:
 	var e := _Emitter.new()
 	monitor_signals(e)
+	# Each is_emitted consumes the emission it matched, so emit before each one.
 	e.hit.emit("orc", 5)
 	await assert_signal(e).is_emitted("hit", "orc", 5)
+	e.hit.emit("orc", 5)
 	await assert_signal(e).is_emitted("hit", ["orc", 5])
+	e.hit.emit("orc", 5)
 	await assert_signal(e).is_emitted(e.hit, ["orc", 5])
+	e.hit.emit("orc", 5)
 	await assert_signal(e).wait_until(50).is_not_emitted("hit", ["orc", 6])
 	await assert_signal(e).wait_until(50).is_not_emitted(e.hit, "elf", 5)
+
+# As in gdUnit4, is_emitted consumes the emission it matched: a later
+# is_not_emitted on the same arguments passes.
+func test_is_emitted_consumes_the_matched_emission() -> void:
+	var e := _Emitter.new()
+	monitor_signals(e)
+	e.hit.emit("orc", 5)
+	await assert_signal(e).is_emitted("hit", "orc", 5)
+	await assert_signal(e).wait_until(50).is_not_emitted("hit", "orc", 5)
+	await assert_signal(e).wait_until(50).is_not_emitted("hit", [any(), any()])
+
+# Two is_emitted calls need two emissions, the second one after the first assertion.
+func test_two_is_emitted_need_two_emissions() -> void:
+	var e := _Emitter.new()
+	monitor_signals(e)
+	e.hit.emit("orc", 5)
+	await assert_signal(e).is_emitted("hit", "orc", 5)
+	e.hit.emit("orc", 5)
+	await assert_signal(e).is_emitted("hit", "orc", 5)
+	var h := _h()
+	var before: int = h.failure_count()
+	await assert_signal(e).wait_until(50).is_emitted("hit", "orc", 5)
+	var failed: bool = h.failure_count() > before
+	h.trim_failures(before)
+	assert_true(failed, "a third is_emitted without a third emission must fail")
+
+# A match consumes every recorded emission with those arguments, not only the
+# first (gdUnit4's reset_received_signals); other arguments stay recorded.
+func test_is_emitted_consumes_every_matching_emission_only() -> void:
+	var e := _Emitter.new()
+	monitor_signals(e)
+	e.hit.emit("orc", 5)
+	e.hit.emit("orc", 5)
+	e.hit.emit("elf", 3)
+	await assert_signal(e).is_emitted("hit", "orc", 5)
+	await assert_signal(e).wait_until(50).is_not_emitted("hit", "orc", 5)
+	await assert_signal(e).is_emitted("hit", "elf", 3)
+
+# monitor_signals starts a fresh record: earlier emissions are forgotten.
+func test_monitor_signals_resets_the_record() -> void:
+	var e := _Emitter.new()
+	monitor_signals(e)
+	e.hit.emit("orc", 5)
+	monitor_signals(e)
+	await assert_signal(e).wait_until(50).is_not_emitted("hit", "orc", 5)
