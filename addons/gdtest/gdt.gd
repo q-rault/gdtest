@@ -20,6 +20,11 @@ class GdtMatcher:
 		_fn = fn
 	func matches(value: Variant) -> bool:
 		return _fn.call(value)
+	# gdUnit4's GdUnitArgumentMatcher interface.
+	func is_match(value: Variant) -> bool:
+		return _fn.call(value)
+	func _to_string() -> String:
+		return "<matcher>"
 
 class SignalWatcher extends RefCounted:
 	var emissions: Array = []
@@ -976,15 +981,87 @@ static func matching(regex_str: String):
 	var re := RegEx.create_from_string(regex_str)
 	return GdtMatcher.new(func(v: Variant) -> bool: return v is String and re.search(v) != null)
 
+# An argument matcher: a GdtMatcher, or any object with an `is_match(value)`
+# method, such as a user class extending gdUnit4's GdUnitArgumentMatcher
+# (detected by its method, so gdUnit4 need not be installed).
+static func _is_matcher(v: Variant) -> bool:
+	return typeof(v) == TYPE_OBJECT and is_instance_valid(v) and (v is GdtMatcher or (v as Object).has_method("is_match"))
+
+static func _has_matcher(v: Variant) -> bool:
+	if _is_matcher(v):
+		return true
+	if v is Array:
+		return (v as Array).any(func(e: Variant) -> bool: return _has_matcher(e))
+	if v is Dictionary:
+		return (v as Dictionary).values().any(func(e: Variant) -> bool: return _has_matcher(e))
+	return false
+
+# Equality as gdUnit4's GdObjects.equals sees matchers: a matcher on either
+# side, at any depth of arrays and dictionaries, is asked `is_match(other)`.
+# Values with no matcher compare with `==`, as before.
+static func _matcher_equals(a: Variant, b: Variant) -> bool:
+	if _is_matcher(a):
+		return a.is_match(b)
+	if _is_matcher(b):
+		return b.is_match(a)
+	if a is Array and b is Array and (_has_matcher(a) or _has_matcher(b)):
+		if a.size() != b.size():
+			return false
+		for i in a.size():
+			if not _matcher_equals(a[i], b[i]):
+				return false
+		return true
+	if a is Dictionary and b is Dictionary and (_has_matcher(a) or _has_matcher(b)):
+		if a.size() != b.size():
+			return false
+		for k in a:
+			if not b.has(k) or not _matcher_equals(a[k], b[k]):
+				return false
+		return true
+	if typeof(a) != typeof(b) and not (_comparable(typeof(a), typeof(b))):
+		return false
+	return a == b
+
+# Types `==` compares across (Godot raises on most other mixed pairs).
+static func _comparable(ta: int, tb: int) -> bool:
+	if ta == TYPE_NIL or tb == TYPE_NIL:
+		return true
+	var nums := [TYPE_INT, TYPE_FLOAT]
+	var strs := [TYPE_STRING, TYPE_STRING_NAME]
+	return (ta in nums and tb in nums) or (ta in strs and tb in strs)
+
+# A value for a failure message. A matcher is shown by its class, never by
+# `str()`: gdUnit4's GdUnitArgumentMatcher._to_string() asserts.
+static func _fmt(v: Variant) -> String:
+	if _is_matcher(v):
+		return _matcher_name(v)
+	if v is Array and _has_matcher(v):
+		return "[" + ", ".join((v as Array).map(func(e: Variant) -> String: return _fmt(e))) + "]"
+	if v is Dictionary and _has_matcher(v):
+		var parts := PackedStringArray()
+		for k in v:
+			parts.append("%s: %s" % [_fmt(k), _fmt(v[k])])
+		return "{" + ", ".join(parts) + "}"
+	return str(v)
+
+static func _matcher_name(m: Object) -> String:
+	var script: Script = m.get_script()
+	while script != null:
+		var gname := String(script.get_global_name())
+		if gname != "" and gname != "Gdt":
+			return "<%s>" % gname
+		script = script.get_base_script()
+	return "<matcher>"
+
 # Returns true when every element of `actual` matches the corresponding
-# element of `expected`, treating GdtMatcher entries as wildcard patterns.
+# element of `expected`; matchers in `expected` (at any depth) are patterns.
 static func _args_match(actual: Array, expected: Array) -> bool:
 	if actual.size() != expected.size():
 		return false
 	for i in actual.size():
 		var e: Variant = expected[i]
-		if e is GdtMatcher:
-			if not e.matches(actual[i]):
+		if _has_matcher(e):
+			if not _matcher_equals(actual[i], e):
 				return false
 		elif actual[i] != e:
 			return false
@@ -1059,7 +1136,7 @@ static func _double_mode(double: Object, mode: Array, method_name: String, args:
 			if _args_match(call_args, args):
 				count += 1
 		expect(count == mode[1], "expected %s(%s) to be called %d time(s), got %d"
-				% [method_name, ", ".join(args.map(func(a): return str(a))), mode[1], count])
+				% [method_name, ", ".join(args.map(func(a): return _fmt(a))), mode[1], count])
 
 static func _double_method_source(md: Dictionary, passthrough: bool) -> String:
 	var mname: String = md["name"]
@@ -1257,12 +1334,7 @@ static func stub_with_args(mock_obj: Object, method_name: String, args: Array, v
 		push_error("Gdt.stub_with_args: object is not a Gdt mock or spy")
 		return
 	_double_warn_if_void(mock_obj, method_name)
-	var _has_matcher := false
-	for _a in args:
-		if _a is GdtMatcher:
-			_has_matcher = true
-			break
-	if _has_matcher:
+	if _has_matcher(args):
 		mock_obj.__stub_patterns.append([method_name, args, value])
 	else:
 		mock_obj.__stubs[str(method_name) + "|" + str(args)] = value
@@ -1299,7 +1371,7 @@ static func assert_called_with(mock_obj: Object, method_name: String, args: Arra
 		if _args_match(call_args, args):
 			found = true
 			break
-	var m: String = msg if msg != "" else "expected '%s' to have been called with %s" % [method_name, str(args)]
+	var m: String = msg if msg != "" else "expected '%s' to have been called with %s" % [method_name, _fmt(args)]
 	return expect(found, m)
 
 # Pure-bool helper: true if method_names appears as a subsequence in the call log.
