@@ -182,20 +182,9 @@ pub fn migrate_gdunit4_source(source: &[u8], _res_path: &str) -> GdUnit4Migratio
                 message: "InputFactory helpers are not auto-migrated in v1.".to_string(),
             });
         }
-        if original_line.contains("simulate_mouse_move_relative(") {
-            blocked.push(GdUnit4MigrationIssue {
-                line: line_no,
-                pattern: "simulate_mouse_move_relative(...)".to_string(),
-                message: "Relative mouse movement has no gdtest equivalent in v1.".to_string(),
-            });
-        }
-        if original_line.contains("simulate_screen_touch_") {
-            blocked.push(GdUnit4MigrationIssue {
-                line: line_no,
-                pattern: "simulate_screen_touch_*".to_string(),
-                message: "Touch simulation helpers have no gdtest equivalent in v1.".to_string(),
-            });
-        }
+        // The runner's simulate_screen_touch_*(), get_screen_touch_drag_position(),
+        // simulate_mouse_move_relative/absolute() and get/set_mouse_position()
+        // stay as they are: CompatSceneRunner has them, as gdUnit4's runner.
         if original_line.contains("override_failure_message(") {
             blocked.push(GdUnit4MigrationIssue {
                 line: line_no,
@@ -780,6 +769,15 @@ func test_input():
         assert!(text.contains("runner.simulate_key_released(KEY_A)"));
         assert!(text.contains("runner.simulate_mouse_button_released(MOUSE_BUTTON_LEFT)"));
         assert!(!text.contains("_release("));
+    }
+
+    #[test]
+    fn keeps_touch_and_animated_pointer_calls() {
+        let src = b"extends GdUnitTestSuite\n\nfunc test_touch() -> void:\n\tvar runner := scene_runner(\"res://pad.tscn\")\n\trunner.simulate_screen_touch_pressed(0, Vector2(1, 1))\n\tawait runner.simulate_screen_touch_drag_drop(0, Vector2.ZERO, Vector2(9, 0), 0.2)\n\tawait runner.simulate_mouse_move_relative(Vector2(5, 0), 0.1)\n\tawait runner.simulate_mouse_move_absolute(Vector2(5, 0), 0.1)\n";
+        let out = migrate_gdunit4_source(src, "res://test/touch_test.gd");
+        let text = String::from_utf8(out.source).unwrap();
+        assert_eq!(out.status, GdUnit4MigrationStatus::CandidateForExecution, "{text}");
+        assert!(text.contains("\tawait runner.simulate_mouse_move_relative(Vector2(5, 0), 0.1)\n"));
     }
 
     #[test]

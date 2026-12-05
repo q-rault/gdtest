@@ -83,13 +83,11 @@ Suites that write the same file on disk can then fail at random: put them in a
    suite uses gdUnit4 fluent assertions or lifecycle names.
 2. Keep tests that only use the verified compat surface unchanged except for the
    base class swap.
-3. Rewrite the remaining partial APIs mechanically:
-   - `func test_x(a, b, test_parameters := [...])` (or `_test_parameters`) → `get_test_x_cases()` + `func test_x(a, b)`
-   - `simulate_*_release` → the `*_released` gdtest names
-4. Split out real gaps into follow-up work instead of forcing a one-shot migration:
-   - deep stubs
-   - annotation-driven parameterized tests
-   - touch and animated pointer helpers
+3. Run `gdtest migrate gdunit4`: it rewrites the remaining partial APIs, such as
+   `func test_x(a, b, test_parameters := [...])` → `get_test_x_cases()` + `func test_x(a, b)`
+   and `simulate_*_release` → the `*_released` gdtest names.
+4. Split out the remaining gaps (see the tables below) into follow-up work
+   instead of forcing a one-shot migration.
 5. When suites are stable, optionally convert fluent chains to flat assertions and
    switch to `extends GdTest` to drop the compat dependency entirely.
 
@@ -220,13 +218,15 @@ and what the equivalent native gdtest call looks like.
 | `await_signal(name, args, timeout)` | Same | Direct. |
 | `simulate_action_press(action)` | `simulate_action_pressed(action)` | Gap — 6.x's new name is not converted yet; use the `*_pressed` form. |
 | `simulate_mouse_button_press(btn)` | `simulate_mouse_button_pressed(btn, pos)` | Gap — same as `simulate_action_press`. |
-| `simulate_mouse_move_relative(...)`, `simulate_mouse_move_absolute(...)` | none | Gap — not implemented. |
-| `get_mouse_position()`, `get_global_mouse_position()`, `set_mouse_position(pos)` | none | Gap — read or warp the viewport's mouse in the test. |
+| `await simulate_mouse_move_relative(relative, time, trans_type)`, `await simulate_mouse_move_absolute(pos, time, trans_type)` | Same | Direct; one motion event per frame along a Tween, as in gdUnit4. |
+| `get_mouse_position()`, `get_global_mouse_position()`, `set_mouse_position(pos)` | Same | Direct. |
 | `simulate_until_signal(...)`, `simulate_until_object_signal(...)` | none | Gap — loop `simulate_frames(1)` until the signal is seen. |
 | `await_func(...)`, `await_func_on(...)` | `await wait_until(predicate, timeout_ms)` | Gap. |
 | `set_time_factor(f)` | `Engine.time_scale = f` | Gap. |
 | `move_window_to_background()`, `move_window_to_foreground()` | none | Gap — gdtest runs headless. |
-| `simulate_screen_touch_*`, `get_screen_touch_drag_position()` | none | Gap — touch simulation not implemented. |
+| `simulate_screen_touch_pressed(index, pos, double_tap)`, `simulate_screen_touch_press(...)`, `simulate_screen_touch_release(index)`, `simulate_screen_touch_drag(index, pos)` | Same | Direct; with `emulate_mouse_from_touch` (the default), a touch also moves the mouse and presses its left button. |
+| `await simulate_screen_touch_drag_relative(...)`, `await simulate_screen_touch_drag_absolute(...)`, `await simulate_screen_touch_drag_drop(...)` | Same | Direct; drag events along a Tween, then the release at the drop position. |
+| `get_screen_touch_drag_position(index)` | Same | Direct. |
 
 ### Assertions on failures, functions, results and errors
 
@@ -249,7 +249,7 @@ logged errors (`assert_error`); the migrator flags the others.
 | gdUnit4 | gdtest | Notes |
 | --- | --- | --- |
 | `func test_x(a, b, test_parameters := [[...], ...])` | `get_test_x_cases()` + `func test_x(a, b)` | Direct; the migrator writes the cases function. |
-| `_test_parameters := ...`, rows from a property (`:= rows`) or a call (`:= make_rows()`) | `get_test_x_cases()` returning the same expression | Direct; the migrator writes the cases function. |
+| `_test_parameters := ...`, and rows taken from a property or returned by a function of the suite | `get_test_x_cases()` returning the same expression | Direct; the migrator writes the cases function. |
 | `@GdUnitTestParameters(...)` | none | Gap — no annotation-driven parameterized tests. |
 | `GdUnitTuple` / `tuple(...)` | none | Gap — used by the `extract()` / `extractv()` assertions, which gdtest does not have either. |
 | `@GdUnitMock` | none | Gap — no annotation-driven mock injection. |
