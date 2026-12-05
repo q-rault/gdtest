@@ -103,8 +103,6 @@ pub const GUT_ONLY_NAMES: &[&str] = &[
 /// `tuple()` is left out: the gdUnit4 migrator already blocks it.
 pub const GDUNIT4_ONLY_CALLS: &[&str] = &[
     "ResourcePath",
-    "assert_failure",
-    "assert_failure_await",
     "assert_func",
     "assert_not_yet_implemented",
     "assert_result",

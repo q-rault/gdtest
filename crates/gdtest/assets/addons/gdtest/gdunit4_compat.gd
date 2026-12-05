@@ -282,6 +282,81 @@ class CompatErrorLogger:
 		_mutex.unlock()
 		return entries
 
+# gdUnit4's assert_failure(callable): runs the assertions in `assertion` and
+# checks whether they failed, such as
+# `assert_failure(func(): assert_int(1).is_zero()).is_failed()`, without
+# failing the test. Messages are gdtest's own, not gdUnit4's: has_message()
+# compares gdtest's text, so the migrator flags these lines.
+func assert_failure(assertion: Callable) -> CompatFailureAssert:
+	var failure := CompatFailureAssert.new()
+	var before := failure._start()
+	assertion.call()
+	return failure._finish(before)
+
+# The same, for assertions that await.
+func assert_failure_await(assertion: Callable) -> CompatFailureAssert:
+	var failure := CompatFailureAssert.new()
+	var before := failure._start()
+	await assertion.call()
+	return failure._finish(before)
+
+class CompatFailureAssert:
+	extends RefCounted
+	var _messages: Array = []
+	var _lines: Array = []
+
+	static func _harness() -> Object:
+		return Engine.get_meta("gdt_harness") if Engine.has_meta("gdt_harness") else null
+
+	func _start() -> int:
+		var h := _harness()
+		return h.failure_count() if h != null else 0
+
+	# Takes the failures recorded since `before` off the test.
+	func _finish(before: int) -> CompatFailureAssert:
+		var h := _harness()
+		if h == null:
+			return self
+		_messages = h._current_failures.slice(before)
+		_lines = h._current_details.slice(before).map(func(d: Dictionary) -> int: return d.get("line", -1))
+		h.trim_failures(before)
+		return self
+
+	func is_success() -> CompatFailureAssert:
+		Gdt.expect(_messages.is_empty(), "expected the assertion to succeed, it failed with '%s'" % _last())
+		return self
+
+	func is_failed() -> CompatFailureAssert:
+		Gdt.expect(not _messages.is_empty(), "expected the assertion to fail, it succeeded")
+		return self
+
+	func has_line(expected: int) -> CompatFailureAssert:
+		var line: int = _lines.back() if not _lines.is_empty() else -1
+		Gdt.expect(line == expected, "expected the assertion to fail on line %d, got %d" % [expected, line])
+		return self
+
+	func has_message(expected: String) -> CompatFailureAssert:
+		is_failed()
+		Gdt.expect(_normalized(_last()) == _normalized(expected),
+				"expected failure message '%s', got '%s'" % [expected, _last()])
+		return self
+
+	func contains_message(expected: String) -> CompatFailureAssert:
+		Gdt.expect(_normalized(_last()).contains(_normalized(expected)),
+				"expected failure message containing '%s', got '%s'" % [expected, _last()])
+		return self
+
+	func starts_with_message(expected: String) -> CompatFailureAssert:
+		Gdt.expect(_normalized(_last()).begins_with(_normalized(expected)),
+				"expected failure message starting with '%s', got '%s'" % [expected, _last()])
+		return self
+
+	func _last() -> String:
+		return String(_messages.back()) if not _messages.is_empty() else ""
+
+	static func _normalized(text: String) -> String:
+		return text.replace("\r", "").strip_edges()
+
 func fail(msg: String = "explicit fail") -> void:
 	Gdt.fail(msg)
 

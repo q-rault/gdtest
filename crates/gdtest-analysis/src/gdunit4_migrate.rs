@@ -62,6 +62,8 @@ pub fn migrate_gdunit4_source(source: &[u8], _res_path: &str) -> GdUnit4Migratio
     let mut manual_followups = Vec::new();
     let mut lines: Vec<String> = text.lines().map(str::to_string).collect();
     let had_trailing_newline = text.ends_with('\n');
+    let failure_assert =
+        Regex::new(r"(^|[^\w.])assert_failure(_await)?\s*\(").expect("valid regex");
 
     for (idx, line) in lines.iter_mut().enumerate() {
         let line_no = idx + 1;
@@ -220,6 +222,17 @@ pub fn migrate_gdunit4_source(source: &[u8], _res_path: &str) -> GdUnit4Migratio
                 line: line_no,
                 pattern: "append_failure_message(...)".to_string(),
                 message: "Fluent failure-message appends are not supported by the compat layer."
+                    .to_string(),
+            });
+        }
+        // assert_failure() runs, but checks what gdtest reports, not gdUnit4's text.
+        if failure_assert.is_match(&original_line) {
+            manual_followups.push(GdUnit4MigrationIssue {
+                line: line_no,
+                pattern: "assert_failure(...)".to_string(),
+                message: "assert_failure() runs the assertions, but their failure messages are \
+                    gdtest's, not gdUnit4's: update has_message(), contains_message() and \
+                    starts_with_message() to the text gdtest reports."
                     .to_string(),
             });
         }
@@ -725,6 +738,20 @@ func test_params() -> void:
         assert!(text.contains("func test_many(amount: int, armor: int, expected: int) -> void:\n"));
         assert!(text.contains("func test_plain() -> void:\n"));
         assert_eq!(out.status, GdUnit4MigrationStatus::CandidateForExecution);
+    }
+
+    #[test]
+    fn flags_assert_failure_for_its_messages() {
+        let src = b"extends GdUnitTestSuite\n\nfunc test_a() -> void:\n\tassert_failure(func() -> void: assert_int(1).is_zero()) \\\n\t\t.has_message(\"x\")\n\tawait assert_failure_await(func() -> void: pass).is_success()\n";
+        let out = migrate_gdunit4_source(src, "res://test/test_failure.gd");
+        let flagged: Vec<(usize, &str)> = out
+            .manual_followups
+            .iter()
+            .map(|i| (i.line, i.pattern.as_str()))
+            .collect();
+        assert_eq!(flagged, vec![(4, "assert_failure(...)"), (6, "assert_failure(...)")]);
+        let text = String::from_utf8(out.source).unwrap();
+        assert!(text.contains("failure messages are gdtest's"));
     }
 
     #[test]

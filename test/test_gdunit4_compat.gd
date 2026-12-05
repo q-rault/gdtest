@@ -419,3 +419,35 @@ func test_spy_on_a_callable_stubs_with_do_return() -> void:
 	do_return(7).on(cb_spy).call(any_int())
 	assert_that(cb_spy.call(1)).is_equal(7)
 	assert_that(spy(Callable()).is_null()).is_true()
+
+# ── assert_failure() ──────────────────────────────────────────────────────────
+
+func test_assert_failure_takes_the_failure_off_the_test() -> void:
+	var h: Object = _h()
+	var before: int = h.failure_count()
+	assert_failure(func() -> void: assert_int(1).is_zero()) \
+		.is_failed() \
+		.contains_message("expected 0") \
+		.starts_with_message("expected") \
+		.has_message("expected 0, got 1")
+	assert_failure(func() -> void: assert_int(0).is_zero()).is_success()
+	assert_eq(h.failure_count(), before, "no failure left on the test")
+
+func test_assert_failure_reports_the_line() -> void:
+	var line: int = get_stack()[0].line + 1
+	assert_failure(func() -> void: assert_bool(false).is_true()).has_line(line)
+
+func test_assert_failure_reports_mismatches() -> void:
+	var h: Object = _h()
+	var before: int = h.failure_count()
+	assert_failure(func() -> void: assert_int(0).is_zero()).is_failed()
+	assert_failure(func() -> void: assert_int(1).is_zero()).is_success()
+	assert_failure(func() -> void: assert_int(1).is_zero()).has_message("other")
+	var added: int = h.failure_count() - before
+	h.trim_failures(before)
+	assert_eq(added, 3, "each mismatch is one failure")
+
+func test_assert_failure_await() -> void:
+	(await assert_failure_await(func() -> void:
+		await get_tree().process_frame
+		assert_str("abc").is_empty())).is_failed()
