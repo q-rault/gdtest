@@ -122,18 +122,18 @@ The migrated file still calls something gdtest does not have, and the migrator d
 
 > **No new regressions** since the baseline.
 
-gdtest 0.2.19, generated 2026-12-05 15:48 UTC. Each test gdUnit4 ran on its own suite, after `gdtest migrate gdunit4` and a run with gdtest. gdUnit4's suite tests gdUnit4 itself, so it calls parts of its API that game tests rarely use: the absolute numbers say less than the changes since the baseline.
+gdtest 0.2.19, generated 2026-12-05 15:51 UTC. Each test gdUnit4 ran on its own suite, after `gdtest migrate gdunit4` and a run with gdtest. gdUnit4's suite tests gdUnit4 itself, so it calls parts of its API that game tests rarely use: the absolute numbers say less than the changes since the baseline.
 
 | Bucket | Tests | Meaning |
 | --- | ---: | --- |
-| Migrated and pass | 183 | no migrator warning, passes in gdtest |
-| **Behaviour regressions** | 23 | no migrator warning, passes in gdUnit4, fails or does not run in gdtest (8 in files that do not load) |
+| Migrated and pass | 184 | no migrator warning, passes in gdtest |
+| **Behaviour regressions** | 22 | no migrator warning, passes in gdUnit4, fails or does not run in gdtest (8 in files that do not load) |
 | Flagged | 716 | migrator asked for a manual follow-up (208 pass anyway) |
 | Not convertible | 356 | blocked pattern, or file not migrated |
 | Not passing in gdUnit4 | 31 | failed, skipped or pending upstream: not compared |
 | Total | 1309 | |
 
-Of the tests migrated without a warning, 88.8% behave the same.
+Of the tests migrated without a warning, 89.3% behave the same.
 
 Migrator: 148 files (32 clean, 116 with follow-ups), 696 blocked patterns, 2771 manual follow-ups.
 
@@ -171,7 +171,6 @@ The migrated file still calls something gdtest does not have, and the migrator d
 | 1 | 1 | expected instance of (<path> got RefCounted at <path>   N \| assert_object(any_vector4()).is_instanceof(AnyBuildInTypeArgumentMatcher) |
 | 1 | 1 | expected instance of (<path> got RefCounted at <path>   N \| assert_object(any_vector4i()).is_instanceof(AnyBuildInTypeArgumentMatcher) |
 | 1 | 1 | expected instance of (<path> got RefCounted at <path>   N \| assert_object(any_class(Node)).is_instanceof(AnyClazzArgumentMatcher) |
-| 1 | 1 | error: script error: Invalid type in function 'is_same' in base 'RefCounted (GdUnit4Chain)'. Cannot convert argument N from Dictionary to Object. (<path> in tes |
 
 ### Regressions by file
 
@@ -184,7 +183,6 @@ The migrated file still calls something gdtest does not have, and the migrator d
 | 1 | `addons/gdUnit4/test/asserts/GdUnitStringAssertImplTest.gd` |
 | 1 | `addons/gdUnit4/test/matchers/AnyArgumentMatcherTest.gd` |
 | 1 | `addons/gdUnit4/test/matchers/AnyClazzArgumentMatcherTest.gd` |
-| 1 | `addons/gdUnit4/test/spy/GdUnitSpyBuilderTest.gd` |
 
 ### Why tests are flagged or not convertible
 

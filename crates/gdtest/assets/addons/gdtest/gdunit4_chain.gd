@@ -265,13 +265,15 @@ func is_instanceof(klass: Variant, msg: String = "") -> Object:
 		_fail(msg if msg != "" else "expected instance of %s, got %s" % [str(klass), _value.get_class() if _value != null else "null"])
 	return self
 
-func is_same(expected: Object, msg: String = "") -> Object:
-	if _value != expected:
+# Any value, as in gdUnit4: Godot's is_same() (the same object, array or
+# dictionary instance; equal value for other types).
+func is_same(expected: Variant, msg: String = "") -> Object:
+	if not is_same(_value, expected):
 		_fail(msg if msg != "" else "expected same instance, got different objects")
 	return self
 
-func is_not_same(expected: Object, msg: String = "") -> Object:
-	if _value == expected:
+func is_not_same(expected: Variant, msg: String = "") -> Object:
+	if is_same(_value, expected):
 		_fail(msg if msg != "" else "expected different instances, got same object")
 	return self
 

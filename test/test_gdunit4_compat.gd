@@ -503,3 +503,11 @@ func test_is_equal_on_objects_that_refer_to_each_other() -> void:
 	assert_object(a).is_equal(b)
 	a.child = null
 	b.child = null
+
+func test_is_same_takes_any_value() -> void:
+	var d := {"a": 1}
+	assert_dict(d).is_same(d).is_not_same({"a": 1})
+	var arr := [1]
+	assert_array(arr).is_same(arr).is_not_same([1])
+	assert_that(3).is_same(3)
+	assert_object(self).is_same(self).is_not_same(null)

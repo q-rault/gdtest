@@ -1688,6 +1688,7 @@
      "addons/gdUnit4/test/reporters/xml/XmlElementTest.gd::test_dispose",
      "addons/gdUnit4/test/reporters/xml/XmlElementTest.gd::test_empty",
      "addons/gdUnit4/test/resources/core/GeneratedPersonTest.gd::test_name",
+     "addons/gdUnit4/test/spy/GdUnitSpyBuilderTest.gd::test_spy_on_scene_with_onready_parameters",
      "addons/gdUnit4/test/spy/GdUnitSpyCallableTest.gd::test_bind_vararg",
      "addons/gdUnit4/test/spy/GdUnitSpyCallableTest.gd::test_callable_functions",
      "addons/gdUnit4/test/spy/GdUnitSpyCallableTest.gd::test_exclude_functions",
@@ -1766,8 +1767,7 @@
      "addons/gdUnit4/test/matchers/AnyBuildInTypeArgumentMatcherTest.gd::test_is_match_vector3i",
      "addons/gdUnit4/test/matchers/AnyBuildInTypeArgumentMatcherTest.gd::test_is_match_vector4",
      "addons/gdUnit4/test/matchers/AnyBuildInTypeArgumentMatcherTest.gd::test_is_match_vector4i",
-     "addons/gdUnit4/test/matchers/AnyClazzArgumentMatcherTest.gd::test_any_class",
-     "addons/gdUnit4/test/spy/GdUnitSpyBuilderTest.gd::test_spy_on_scene_with_onready_parameters"
+     "addons/gdUnit4/test/matchers/AnyClazzArgumentMatcherTest.gd::test_any_class"
     ]
    },
    "counts": {
@@ -1775,9 +1775,9 @@
     "flagged": 716,
     "flagged_but_passes": 208,
     "not_convertible": 356,
-    "pass": 183,
-    "pass_pct": 88.8,
-    "regression": 23,
+    "pass": 184,
+    "pass_pct": 89.3,
+    "regression": 22,
     "total": 1309
    },
    "gdtest_version": "0.2.19",
@@ -3707,5 +3707,5 @@
    "version": "c9d2185"
   }
  },
- "generated_at": "2026-12-05 15:48 UTC"
+ "generated_at": "2026-12-05 15:51 UTC"
 }
