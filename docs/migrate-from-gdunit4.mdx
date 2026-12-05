@@ -190,7 +190,8 @@ and what the equivalent native gdtest call looks like.
 | `verify(mock, times).method(args)` | Same | Direct; arguments may be matchers. |
 | `verify_no_interactions(mock)` | Same | Direct. |
 | A matcher class of your own, `extends GdUnitArgumentMatcher` with `is_match(value)` | Same | The migrator rewrites the base to `RefCounted`: any object with `is_match()` is a matcher, in `is_equal()`, `contains()`, `verify()` and `do_return()`, at any depth of arrays and dictionaries. |
-| `RETURN_DEEP_STUB` mocks | none | Gap — no deep-stub strategy. |
+| `mock(klass, RETURN_DEFAULTS)`, `mock(klass, RETURN_DEEP_STUB)` | Same | Direct. gdUnit4 6.2.3 declares `RETURN_DEEP_STUB` but does not implement it: its mocks return defaults (`null` for an object), and so do gdtest's. |
+| `mock(klass, CALL_REAL_FUNC)` | Same | Direct; a `partial_mock(klass)`: the methods that are not stubbed run for real. |
 | `reset(mock)` | recreate mock | Gap — no reset helper. |
 | `verify_no_more_interactions(mock)` | `get_call_log(mock)` and a size check | Gap — no dedicated helper. |
 | `any_aabb()`, `any_basis()`, `any_node_path()`, `any_packed_*()`, `any_plane()`, `any_quat()`, `any_rect2()`, `any_rid()`, `any_transform_*()`, `any_vector2i()`, `any_vector3i()`, `any_vector4()`, `any_vector4i()` | Same | Direct. |

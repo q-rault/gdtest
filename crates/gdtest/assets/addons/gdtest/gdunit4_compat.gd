@@ -527,8 +527,21 @@ func watch_signal(obj: Object, signal_name: String) -> Object:
 func mock_singleton(name: String) -> Object:
 	return Gdt.mock_singleton(name)
 
-func mock(klass: GDScript, auto_free_obj: bool = true) -> Object:
-	return Gdt.mock(klass, auto_free_obj)
+# gdUnit4's mock modes. gdUnit4 6.2.3 declares RETURN_DEEP_STUB but does not
+# implement it: such a mock returns defaults, as with RETURN_DEFAULTS (null for
+# an object), and so does this one. CALL_REAL_FUNC calls the real methods that
+# are not stubbed: a partial mock.
+const RETURN_DEFAULTS := "RETURN_DEFAULTS"
+const CALL_REAL_FUNC := "CALL_REAL_FUNC"
+const RETURN_DEEP_STUB := "RETURN_DEEP_STUB"
+
+# `mock(klass, mode)` as in gdUnit4; a bool second argument is gdtest's auto_free.
+func mock(klass: GDScript, mock_mode: Variant = RETURN_DEFAULTS) -> Object:
+	if mock_mode is bool:
+		return Gdt.mock(klass, mock_mode)
+	if mock_mode == CALL_REAL_FUNC:
+		return Gdt.partial_mock(klass)
+	return Gdt.mock(klass)
 
 # A spy on an object, or (as in gdUnit4) on a Callable.
 func spy(real: Variant, auto_free_obj: bool = true) -> Variant:

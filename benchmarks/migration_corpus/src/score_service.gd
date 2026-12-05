@@ -10,3 +10,9 @@ func save_score(player_name: String, score: int) -> bool:
 
 func high_score() -> int:
 	return 0
+
+
+func profile(player_name: String) -> Resource:
+	var found := Resource.new()
+	found.resource_name = player_name
+	return found

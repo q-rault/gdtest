@@ -158,13 +158,8 @@ pub fn migrate_gdunit4_source(source: &[u8], _res_path: &str) -> GdUnit4Migratio
                 message: "Annotation-driven mock injection is not auto-migrated in v1.".to_string(),
             });
         }
-        if original_line.contains("RETURN_DEEP_STUB") {
-            blocked.push(GdUnit4MigrationIssue {
-                line: line_no,
-                pattern: "RETURN_DEEP_STUB".to_string(),
-                message: "Deep stubs have no gdtest equivalent in v1.".to_string(),
-            });
-        }
+        // mock(klass, RETURN_DEEP_STUB) and the other mock modes stay as they
+        // are: GdTestCompatGdUnit has them, with gdUnit4 6.2.3's behaviour.
         if original_line.contains("verify_no_more_interactions(") {
             blocked.push(GdUnit4MigrationIssue {
                 line: line_no,
@@ -662,7 +657,7 @@ func test_params() -> void:
                 .iter()
                 .any(|i| i.pattern == "GdUnitTuple / tuple(...)")
         );
-        assert!(out.blocked.iter().any(|i| i.pattern == "RETURN_DEEP_STUB"));
+        assert!(!out.blocked.iter().any(|i| i.pattern.contains("DEEP_STUB")));
         assert!(
             out.blocked
                 .iter()
