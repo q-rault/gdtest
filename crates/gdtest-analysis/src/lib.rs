@@ -364,6 +364,46 @@ fn extract_file_isolation(source: &[u8]) -> Option<IsolationDirective> {
     None
 }
 
+/// The groups a test file belongs to, from `## @group <name>` lines in its
+/// header: the comments before its first line of code, `extends`,
+/// `class_name` and `@tool` aside. The tests of two files sharing a group
+/// never run at the same time.
+pub fn file_groups(source: &[u8]) -> Vec<String> {
+    let mut groups = Vec::new();
+    for raw_line in source.split(|&b| b == b'\n') {
+        let line = std::str::from_utf8(raw_line).unwrap_or("").trim();
+        if line.is_empty()
+            || line.starts_with("extends")
+            || line.starts_with("class_name")
+            || line.starts_with("@tool")
+        {
+            continue;
+        }
+        if !line.starts_with('#') {
+            break;
+        }
+        let Some(name) = line
+            .strip_prefix("##")
+            .map(str::trim_start)
+            .and_then(|body| body.strip_prefix("@group"))
+        else {
+            continue;
+        };
+        // `@groupx` is another word, not this annotation.
+        if !name.is_empty() && !name.starts_with(char::is_whitespace) {
+            continue;
+        }
+        let name = name.trim();
+        if !name.is_empty()
+            && !name.contains(char::is_whitespace)
+            && !groups.iter().any(|g| g == name)
+        {
+            groups.push(name.to_string());
+        }
+    }
+    groups
+}
+
 /// Classify a function name into its TestKind, or `None` if it's not a test.
 fn classify_func(name: &str) -> Option<TestKind> {
     if name.starts_with("bench_") {
@@ -559,6 +599,17 @@ func test_also_untagged() -> void:
         assert_eq!(entries[0].tags, vec!["slow", "integration"]);
         assert!(entries[1].tags.is_empty());
         assert!(entries[2].tags.is_empty());
+    }
+
+    #[test]
+    fn reads_group_annotations_from_the_file_header() {
+        let src = b"extends GutTest\n## Writes Mods/Test/Npcs.json.\n## @group npc_data\n## @group  saves \n## @groupie x\n\nfunc test_a():\n\tpass\n## @group late\n";
+        assert_eq!(file_groups(src), ["npc_data", "saves"]);
+        assert!(file_groups(b"## @group\nextends Node\n").is_empty());
+        assert_eq!(
+            file_groups(b"@tool\nclass_name T\n## @group a\n## @group a\n"),
+            ["a"]
+        );
     }
 
     #[test]

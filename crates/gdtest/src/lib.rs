@@ -889,6 +889,7 @@ async fn run_pool(
                 func: e.name,
                 display_script: file.clone(),
                 isolation: item_isolation,
+                groups: Vec::new(),
             };
             match e.kind {
                 gdtest_analysis::TestKind::Bench => {
@@ -1331,6 +1332,7 @@ async fn run_mutate(
                     func: e.name,
                     display_script: file.clone(),
                     isolation: item_isolation,
+                    groups: Vec::new(),
                 });
             }
         }

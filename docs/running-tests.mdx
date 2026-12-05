@@ -117,6 +117,14 @@ gdtest --exclude-tag slow         # everything except slow tests
 To make it the default, set `include_tags` or `exclude_tags` in the
 [configuration](/docs/configuration), for example in a `ci` profile.
 
+## Tests that share a file
+
+gdtest runs tests on several Godot processes at once (`-j`). Tests that
+write the same file on disk can then fail only when they happen to overlap.
+Put their files in a [group](/docs/configuration#groups) so that they take
+turns, with a `## @group <name>` line in each file's header or a `groups`
+entry in the settings.
+
 ## Focus and skip
 
 Prefix a test with `ftest_` to run only it in its file, or `xtest_` to skip it.
