@@ -190,6 +190,16 @@ else
     fail "--timeout: both tests say they timed out"
 fi
 
+# A test awaiting a timer in a worker's first frame (delta ~0.15 s) used to
+# see it fire in that frame and report well under a millisecond.
+AWAIT_US="$("$GDTEST" "$FIXTURES/xtest_await_timer.gd" -j 1 --reporter json 2>&1 \
+    | grep '"kind":"test_pass"' | sed -E 's/.*"us":([0-9]+).*/\1/' || true)"
+if [[ -n "$AWAIT_US" && "$AWAIT_US" -ge 150000 ]]; then
+    ok "a test awaiting a 0.2 s timer reports >= 150 ms (${AWAIT_US} us)"
+else
+    fail "a test awaiting a 0.2 s timer reports >= 150 ms (got '${AWAIT_US}')"
+fi
+
 # --reporter junit
 run_grep "--reporter junit produces XML" "<testsuites" \
     "$GDTEST" "$FIXTURES/xtest_skip.gd" --reporter junit
