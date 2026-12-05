@@ -12,9 +12,12 @@ name: upstream-migration-e2e
 # Steps 1-3 are benchmarks/eval_gut_game.sh / eval_gdunit4_game.sh with MIGRATE=1.
 # The job fails only on new behaviour regressions: tests migrated without a
 # warning that pass upstream but fail in gdtest, and were not already listed in
-# benchmarks/coverage/migration_e2e.json. On PRs, the frameworks' own suites
-# only report: they test GUT and gdUnit4 themselves, through internal API that
-# game tests do not use, so their regressions say little about a PR. The
+# benchmarks/coverage/migration_e2e.json, and that still fail when re-run
+# alone (`-j 1`): a test that fails only beside other files is reported, not
+# failed on (gdtest runs files in parallel, GUT and gdUnit4 one by one). On
+# PRs, the frameworks' own suites only report: they test GUT and gdUnit4
+# themselves, through internal API that game tests do not use, so their
+# regressions say little about a PR. The
 # pinned projects and the corpus block it. To refresh that baseline after
 # reviewing a run, download its `migration-e2e-*` artifacts and run
 #   python3 benchmarks/migration_e2e.py baseline */*.json \
