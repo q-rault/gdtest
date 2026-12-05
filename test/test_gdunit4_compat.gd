@@ -451,3 +451,20 @@ func test_assert_failure_await() -> void:
 	(await assert_failure_await(func() -> void:
 		await get_tree().process_frame
 		assert_str("abc").is_empty())).is_failed()
+
+# ── has_length() with a Comparator, is_valid() ────────────────────────────────
+
+func test_has_length_with_a_comparator() -> void:
+	assert_str("password").has_length(8).has_length(8, Comparator.GREATER_EQUAL) \
+		.has_length(32, Comparator.LESS_EQUAL).has_length(9, Comparator.LESS_THAN) \
+		.has_length(7, Comparator.GREATER_THAN)
+	assert_failure(func() -> void: assert_str("abc").has_length(4, Comparator.GREATER_EQUAL)) \
+		.has_message('expected length >= 4, got 3 for "abc"')
+	assert_failure(func() -> void: assert_str("abc").has_length(4, "custom")).has_message("custom")
+
+func test_is_valid() -> void:
+	var node := Node.new()
+	assert_object(node).is_valid()
+	node.free()
+	assert_failure(func() -> void: assert_object(node).is_valid()).is_failed()
+	assert_failure(func() -> void: assert_object(null).is_valid()).is_failed()

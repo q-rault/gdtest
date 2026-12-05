@@ -321,10 +321,27 @@ func ends_with(expected: String, msg: String = "") -> Object:
 		_fail(msg if msg != "" else 'expected "%s" to end with "%s"' % [_value, expected])
 	return self
 
-func has_length(expected: int, msg: String = "") -> Object:
-	var length: int = (String(_value)).length()
-	if length != expected:
-		_fail(msg if msg != "" else 'expected length %d, got %d for "%s"' % [expected, length, _value])
+# gdUnit4 takes a Comparator as the second argument: has_length(8, Comparator.GREATER_EQUAL).
+# A string there is gdtest's failure message.
+const _COMPARISONS := ["==", "<", "<=", ">", ">="]
+
+func has_length(expected: int, comparator: Variant = 0) -> Object:
+	var msg: String = comparator if comparator is String else ""
+	var op: int = comparator if comparator is int else 0
+	if op < 0 or op >= _COMPARISONS.size():
+		_fail("has_length: comparator %s is not supported" % comparator)
+		return self
+	var length: int = (String(_value)).length() if _value != null else -1
+	var ok: bool = [length == expected, length < expected, length <= expected,
+			length > expected, length >= expected][op]
+	if _value == null or not ok:
+		_fail(msg if msg != "" else 'expected length %s %d, got %d for "%s"' % [_COMPARISONS[op], expected, length, _value])
+	return self
+
+# gdUnit4's object assert: the object is a valid, not freed, instance.
+func is_valid(msg: String = "") -> Object:
+	if not is_instance_valid(_value):
+		_fail(msg if msg != "" else "expected a valid, not freed, object")
 	return self
 
 static func _lowered(arr: Array) -> Array:

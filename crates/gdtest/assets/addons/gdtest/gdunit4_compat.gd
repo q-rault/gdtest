@@ -21,6 +21,9 @@ const GDUNIT4_CHAIN := preload("res://addons/gdtest/gdunit4_chain.gd")
 # Not supported (see Linear tickets):
 #   @GdUnitMock, @GdUnitTestParameters, fuzz_*
 
+# gdUnit4's Comparator values, for assert_str(s).has_length(8, Comparator.GREATER_EQUAL).
+enum Comparator { EQUAL, LESS_THAN, LESS_EQUAL, GREATER_THAN, GREATER_EQUAL, BETWEEN_EQUAL, NOT_BETWEEN_EQUAL }
+
 func _h() -> Object:
 	return Engine.get_meta("gdt_harness") if Engine.has_meta("gdt_harness") else null
 
