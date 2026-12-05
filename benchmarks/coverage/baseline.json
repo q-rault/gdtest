@@ -2,8 +2,8 @@
   "generated_at": "2026-12-05 15:48 UTC",
   "gdtest_version": "0.2.19",
   "versions": {
-    "gut": "9.7.1",
-    "gdunit4": "6.2.3"
+    "gut": "v9.7.1",
+    "gdunit4": "v6.2.3"
   },
   "summary": {
     "gut": {
