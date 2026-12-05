@@ -233,6 +233,10 @@ func before_each() -> void   # before every test_*
 func after_each() -> void    # after every test_* (runs even on failure)
 ```
 
+A file with `before_all` or `after_all` runs on one worker, in order, in one
+instance: its tests can rely on what `before_all` set up, and on each other's
+member variables.
+
 ---
 
 ## Inline skip & focus

@@ -30,6 +30,7 @@ pub mod gdunit4_migrate;
 pub mod gut_migrate;
 pub mod mutate;
 pub mod rewrite;
+pub mod suite_hooks;
 pub use gdunit4_migrate::{
     GdUnit4MigrationAction, GdUnit4MigrationIssue, GdUnit4MigrationOutput, GdUnit4MigrationStatus,
     is_gdunit4_test_file, is_gdunit4_test_source, migrate_gdunit4_file, migrate_gdunit4_source,

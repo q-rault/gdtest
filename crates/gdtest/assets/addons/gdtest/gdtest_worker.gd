@@ -246,6 +246,9 @@ func _handle_command(line: String) -> void:
 		"run_file":
 			await _run_file(cmd.get("script", ""))
 			_send({"event": "ready"})
+		"end_suite":
+			await _finish_active_suite()
+			_send({"event": "suite_ended"})
 		"shutdown":
 			await _finish_active_suite()
 			Gdt._cov_dump_file()
