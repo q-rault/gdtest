@@ -62,3 +62,38 @@ func test_must_fail_died_not_emitted() -> void:
 	monitor_signals(health)
 	health.take_damage(1)
 	await assert_signal(health).wait_until(100).is_emitted("died")
+
+
+# gdUnit4 consumes the emission is_emitted matched: a later assertion no longer
+# sees it, even with argument matchers.
+func test_matched_emission_is_consumed() -> void:
+	monitor_signals(health)
+	health.take_damage(10)
+	await assert_signal(health).is_emitted("changed", 50, 40)
+	await assert_signal(health).wait_until(100).is_not_emitted("changed", [any(), any()])
+
+
+# Other emissions stay recorded.
+func test_other_emissions_stay_recorded() -> void:
+	monitor_signals(health)
+	health.take_damage(10)
+	health.take_damage(10)
+	await assert_signal(health).is_emitted("changed", 50, 40)
+	await assert_signal(health).is_emitted("changed", 40, 30)
+
+
+func test_must_fail_second_is_emitted_needs_a_second_emission() -> void:
+	monitor_signals(health)
+	health.take_damage(10)
+	await assert_signal(health).is_emitted("changed", 50, 40)
+	await assert_signal(health).wait_until(100).is_emitted("changed", 50, 40)
+
+
+# A match consumes every emission with those arguments, not only the first.
+func test_must_fail_identical_emissions_are_consumed_together() -> void:
+	monitor_signals(health)
+	health.take_damage(10)
+	health.heal(10)
+	health.take_damage(10)
+	await assert_signal(health).is_emitted("changed", 50, 40)
+	await assert_signal(health).wait_until(100).is_emitted("changed", 50, 40)

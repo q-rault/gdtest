@@ -67,6 +67,8 @@ func assert_vector(value: Variant) -> Object:
 # Signal asserter, gdUnit4 style: `await assert_signal(obj).wait_until(ms).is_emitted("sig", args...)`.
 # It sees emissions recorded since monitor_signals(obj), then waits for one up
 # to the timeout (2 s by default). This differs from GdTest.assert_signal(node, sig, timeout_ms).
+# As in gdUnit4, each is_emitted / is_not_emitted then consumes the recorded
+# emissions of that signal its arguments match: a later assertion no longer sees them.
 func assert_signal(instance: Object) -> CompatSignalAssert:
 	if not _monitored.has(instance.get_instance_id()):
 		monitor_signals(instance)
@@ -113,6 +115,7 @@ class CompatSignalAssert:
 		while not _seen(signal_name, args) and Time.get_ticks_msec() < deadline:
 			await (Engine.get_main_loop() as SceneTree).process_frame
 		Gdt.expect(_seen(signal_name, args), "expected signal '%s'%s to be emitted within %d ms" % [signal_name, _args_text(args), _timeout_ms])
+		_consume(signal_name, args)
 		return self
 
 	func is_not_emitted(signal_ref: Variant, ...signal_args: Array) -> CompatSignalAssert:
@@ -122,6 +125,7 @@ class CompatSignalAssert:
 		while not _seen(signal_name, args) and Time.get_ticks_msec() < deadline:
 			await (Engine.get_main_loop() as SceneTree).process_frame
 		Gdt.expect(not _seen(signal_name, args), "expected signal '%s'%s not to be emitted" % [signal_name, _args_text(args)])
+		_consume(signal_name, args)
 		return self
 
 	static func _wrap_arguments(args: Array) -> Array:
@@ -138,6 +142,15 @@ class CompatSignalAssert:
 			if args.is_empty() or Gdt._args_match(emitted, args):
 				return true
 		return false
+
+	# gdUnit4 (GdUnitSignalCollector.reset_received_signals) removes every recorded
+	# emission the arguments match, not only the first, so two identical emissions
+	# before one is_emitted are both gone afterwards.
+	func _consume(signal_name: String, args: Array) -> void:
+		var emitted: Array = _record.get(signal_name, [])
+		for i in range(emitted.size() - 1, -1, -1):
+			if args.is_empty() or Gdt._args_match(emitted[i], args):
+				emitted.remove_at(i)
 
 	func _args_text(args: Array) -> String:
 		return "" if args.is_empty() else " with %s" % str(args)
