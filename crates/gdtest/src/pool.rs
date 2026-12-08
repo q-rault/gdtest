@@ -73,6 +73,9 @@ impl TestItem {
 #[derive(Default)]
 struct Queue {
     items: VecDeque<(TestItem, u32)>,
+    /// The retries each item starts with: one that passes with fewer left
+    /// failed before, and is flaky.
+    budget: u32,
     busy: HashSet<Arc<str>>,
     /// File → (worker running it, groups it holds until its suite ends).
     owners: HashMap<String, (usize, Vec<Arc<str>>)>,
@@ -284,6 +287,14 @@ pub enum PoolEvent {
         file: String,
         paths: Vec<String>,
     },
+    /// A test that failed, then passed when retried: sent just before its
+    /// `TestPass`.
+    Flaky {
+        file: String,
+        name: String,
+        /// How many runs failed before the one that passed.
+        failed_runs: u32,
+    },
 }
 
 /// How aggressively the pool recycles workers between tests.
@@ -347,6 +358,7 @@ pub async fn run(mut items: Vec<TestItem>, opts: PoolOptions) -> Result<(Summary
     assign_groups(&mut items, &cfg.project_path)?;
     let queue = Arc::new(Mutex::new(Queue {
         items: items.into_iter().map(|it| (it, retries)).collect(),
+        budget: retries,
         ..Queue::default()
     }));
     let freed = Arc::new(Notify::new());
@@ -568,6 +580,16 @@ async fn worker_loop(
                     stderr_rx = worker.stderr.take().expect("worker stderr channel");
                 }
                 continue;
+            }
+            if let PoolEvent::TestPass { file, name, .. } = &result {
+                let budget = queue.lock().await.budget;
+                if retries_left < budget {
+                    let _ = ev_tx.send(PoolEvent::Flaky {
+                        file: file.clone(),
+                        name: name.clone(),
+                        failed_runs: budget - retries_left,
+                    });
+                }
             }
             let _ = ev_tx.send(result);
         }

@@ -43,7 +43,7 @@ wins over the config file.
 | `--timeout <MS>` | `GDTEST_TIMEOUT` | `5000` | Per-test timeout; a test that exceeds it is an error. It is cancelled: its waits return at once, so it runs to its end and `after_each` cleans up. One awaiting something else, such as a signal, gets its worker restarted 2 seconds later |
 | `--timeout-warn <MS>` | `GDTEST_TIMEOUT_WARN` | off | Warn about slow tests without stopping them; must be below `--timeout` |
 | `--fail-fast` | `GDTEST_FAIL_FAST` | off | Stop after the first failure or error |
-| `--retries <N>` | `GDTEST_RETRIES` | `0` | Re-run a failing test up to N more times; timeouts and crashes are not retried |
+| `--retries <N>` | `GDTEST_RETRIES` | `0` | Re-run a failing test up to N more times; timeouts and crashes are not retried. A test that passes only when retried is reported as flaky (`~`, a `test_flaky` JSON event, and a count in the summary) |
 | `--profile <NAME>` | — | — | Use a [profile](/docs/configuration#profiles) of the settings |
 | `--watch` | — | off | Re-run the affected tests after every change; Ctrl-C to exit |
 | `--no-rewrite` | — | off | Run `assert(a == b)` as written instead of rewriting it for rich diffs |
