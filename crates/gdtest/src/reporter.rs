@@ -119,11 +119,14 @@ pub struct Summary {
     pub pending: u32,
     pub skipped: u32,
     pub worker_crashes: u32,
+    /// Tests that passed only when retried (`--retries`).
+    pub flaky: u32,
 }
 
 impl Summary {
     pub fn apply(&mut self, ev: &PoolEvent) {
         match ev {
+            PoolEvent::Flaky { .. } => self.flaky += 1,
             PoolEvent::TestPass { .. } => self.pass += 1,
             PoolEvent::TestFail { .. } => self.fail += 1,
             PoolEvent::TestError { .. } => self.error += 1,
@@ -219,6 +222,18 @@ impl PrettyReporter {
         let mut stdout = io::stdout().lock();
         self.erase_progress(&mut stdout);
         match ev {
+            PoolEvent::Flaky {
+                file,
+                name,
+                failed_runs,
+            } => {
+                let _ = writeln!(
+                    stdout,
+                    "{} {} :: {name} is flaky: it failed {failed_runs} time(s), then passed",
+                    "~".yellow(),
+                    file.dimmed(),
+                );
+            }
             PoolEvent::TestPass { file, name, us, .. } => {
                 self.completed += 1;
                 self.pass += 1;
@@ -337,6 +352,12 @@ impl PrettyReporter {
         }
         if s.worker_crashes > 0 {
             print!("{} ", format!("{} worker crashes", s.worker_crashes).red());
+        }
+        if s.flaky > 0 {
+            print!(
+                "{} ",
+                format!("{} flaky (passed only when retried)", s.flaky).yellow()
+            );
         }
         println!();
     }
@@ -569,6 +590,12 @@ enum JsonEvent<'a> {
         worker: usize,
         line: &'a str,
     },
+    /// The test failed, then passed when retried.
+    TestFlaky {
+        file: &'a str,
+        name: &'a str,
+        failed_runs: u32,
+    },
 }
 
 #[derive(Serialize)]
@@ -580,6 +607,7 @@ struct JsonSummary {
     pending: u32,
     skipped: u32,
     worker_crashes: u32,
+    flaky: u32,
 }
 
 impl JsonReporter {
@@ -662,6 +690,15 @@ impl JsonReporter {
                 worker: *worker,
                 line,
             }),
+            PoolEvent::Flaky {
+                file,
+                name,
+                failed_runs,
+            } => Some(JsonEvent::TestFlaky {
+                file,
+                name,
+                failed_runs: *failed_runs,
+            }),
             // Kept for test impact analysis, not reported.
             PoolEvent::Uses { .. } => None,
         };
@@ -681,6 +718,7 @@ impl JsonReporter {
             pending: s.pending,
             skipped: s.skipped,
             worker_crashes: s.worker_crashes,
+            flaky: s.flaky,
         };
         if let Ok(line) = serde_json::to_string(&summary) {
             self.write_line(&line);
