@@ -126,6 +126,8 @@ func test_fast_path() -> void:   # except this one
 	pass
 ```
 
+A plain comment sets the file's default too: `# gdtest: isolation=test`.
+
 ## Partitioning (CI sharding)
 
 Split the suite across CI jobs with `--partition`, then merge the JUnit files:

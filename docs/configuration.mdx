@@ -7,6 +7,12 @@ Test settings go in the `[test]` section of `gdsuite.toml`, and profiles in
 `[test.profile.<name>]`. A flag on the command line wins over an environment
 variable, which wins over `gdsuite.toml`.
 
+gdtest alone, without GDSuite, reads the same keys at the top of
+`gdtest.toml` (profiles in `[profile.<name>]`), found in the current folder or
+a parent, up to the Godot project. Keep them in one file: when `gdsuite.toml`
+has a `[test]` section, a `gdtest.toml` next to it is ignored, with a warning,
+not merged.
+
 ## Settings
 
 ```toml
