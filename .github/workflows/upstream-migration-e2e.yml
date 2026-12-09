@@ -106,16 +106,9 @@ jobs:
           save-if: ${{ github.ref == 'refs/heads/main' }}
       - name: Build gdtest
         run: cargo build --release --locked -p gdtest
-      - name: Install Godot
-        run: |
-          base="https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}-stable"
-          name="Godot_v${GODOT_VERSION}-stable"
-          mkdir -p "$RUNNER_TEMP/godot"
-          curl -fsSL -o godot.zip "$base/${name}_linux.x86_64.zip"
-          unzip -q godot.zip -d "$RUNNER_TEMP/godot"
-          exe="$RUNNER_TEMP/godot/${name}_linux.x86_64"
-          chmod +x "$exe"
-          echo "GODOT_EXE=$exe" >> "$GITHUB_ENV"
+      - uses: q-rault/gdsuite/.github/actions/setup-godot@main
+        with:
+          version: ${{ env.GODOT_VERSION }}
       - name: Fetch the suite
         id: upstream
         env:
