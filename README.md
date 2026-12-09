@@ -1,6 +1,6 @@
 # gdtest
 
-Fast Godot 4 test runner with a Rust CLI and a small GDScript harness.
+Fast Godot 4 test runner with a Rust CLI and a small GDScript harness. It is tested on Godot 4.6 and 4.7; older 4.x versions still run, with a deprecation warning.
 
 - Parallel workers with persistent Godot processes
 - Discovery without starting Godot

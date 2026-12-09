@@ -48,6 +48,15 @@ pub fn check_godot_version(reported: Option<&str>) -> anyhow::Result<()> {
         return Ok(());
     };
     let ok = (major, minor, patch) >= GODOT_MIN && major < GODOT_MAX_MAJOR_EXCLUSIVE;
+    if ok && deprecated(major, minor) {
+        static WARNED: std::sync::Once = std::sync::Once::new();
+        WARNED.call_once(|| {
+            eprintln!(
+                "gdtest: warning: Godot {v} is deprecated: gdtest is tested on Godot 4.6 and 4.7, \
+                 and a later version will stop supporting older ones."
+            )
+        });
+    }
     if !ok {
         anyhow::bail!(
             "Godot {v} is not supported. gdtest requires Godot {}.{}.{}–{}.x.",
@@ -60,6 +69,14 @@ pub fn check_godot_version(reported: Option<&str>) -> anyhow::Result<()> {
     Ok(())
 }
 
+/// Godot versions older than 4.6 still run, with a warning: gdtest is
+/// tested on 4.6 and 4.7.
+pub const GODOT_SUPPORTED_MIN: (u32, u32) = (4, 6);
+
+fn deprecated(major: u32, minor: u32) -> bool {
+    (major, minor) < GODOT_SUPPORTED_MIN
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -69,6 +86,14 @@ mod tests {
         assert!(check_godot_version(Some("4.3.0")).is_ok());
         assert!(check_godot_version(Some("4.0.0")).is_ok());
         assert!(check_godot_version(None).is_ok());
+    }
+
+    #[test]
+    fn godot_versions_before_4_6_are_deprecated() {
+        assert!(deprecated(4, 5));
+        assert!(deprecated(4, 0));
+        assert!(!deprecated(4, 6));
+        assert!(!deprecated(4, 7));
     }
 
     #[test]
