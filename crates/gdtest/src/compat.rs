@@ -52,7 +52,7 @@ pub fn check_godot_version(reported: Option<&str>) -> anyhow::Result<()> {
         static WARNED: std::sync::Once = std::sync::Once::new();
         WARNED.call_once(|| {
             eprintln!(
-                "gdtest: warning: Godot {v} is deprecated: gdtest is tested on Godot 4.6 and 4.7, \
+                "gdtest: warning: Godot {v} is deprecated: gdtest is tested on Godot 4.6, 4.7 and 4.8, \
                  and a later version will stop supporting older ones."
             )
         });
@@ -70,7 +70,7 @@ pub fn check_godot_version(reported: Option<&str>) -> anyhow::Result<()> {
 }
 
 /// Godot versions older than 4.6 still run, with a warning: gdtest is
-/// tested on 4.6 and 4.7.
+/// tested on 4.6, 4.7 and 4.8.
 pub const GODOT_SUPPORTED_MIN: (u32, u32) = (4, 6);
 
 fn deprecated(major: u32, minor: u32) -> bool {
