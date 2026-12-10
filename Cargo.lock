@@ -164,7 +164,7 @@ dependencies = [
 
 [[package]]
 name = "gdtest"
-version = "0.3.2"
+version = "0.4.0"
 dependencies = [
  "anyhow",
  "clap",
@@ -183,7 +183,7 @@ dependencies = [
 
 [[package]]
 name = "gdtest-analysis"
-version = "0.3.2"
+version = "0.4.0"
 dependencies = [
  "anyhow",
  "gdsyntax",
