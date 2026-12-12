@@ -2,8 +2,7 @@
 
 use std::path::PathBuf;
 use std::process::Stdio;
-#[cfg(windows)]
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 
 use anyhow::{Context, Result, anyhow};
 use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
@@ -37,6 +36,7 @@ pub struct Worker {
     pub stdout: tokio::io::Lines<BufReader<ChildStdout>>,
     /// Path to the Godot log file when the platform uses `--log-file`.
     pub log_path: Option<PathBuf>,
+    pub log_guard: LogGuard,
     /// Stderr lines delivered via a channel.
     ///
     /// On Unix the producer runs in a blocking thread reading from a PTY
@@ -52,8 +52,24 @@ pub struct Worker {
     pub printed: bool,
 }
 
-#[cfg(windows)]
 static WORKER_LOG_SEQ: AtomicU64 = AtomicU64::new(0);
+
+/// Deletes the worker's Godot log once the worker is gone, unless an error
+/// message named it.
+pub struct LogGuard {
+    path: Option<PathBuf>,
+    pub keep: AtomicBool,
+}
+
+impl Drop for LogGuard {
+    fn drop(&mut self) {
+        if let Some(path) = &self.path
+            && !self.keep.load(Ordering::Relaxed)
+        {
+            let _ = std::fs::remove_file(path);
+        }
+    }
+}
 
 impl Worker {
     pub fn spawn(cfg: &Config) -> Result<Self> {
@@ -74,7 +90,9 @@ impl Worker {
             .stdout(Stdio::piped())
             .stderr(stderr_stdio)
             .kill_on_drop(true);
-        #[cfg(windows)]
+        // Godot logs to the project's user folder by default and keeps only a
+        // few logs there: the editor's own logs would go. Windows also needs
+        // the file to read what Godot printed (its stderr is inherited).
         let log_path: Option<PathBuf> = {
             let seq = WORKER_LOG_SEQ.fetch_add(1, Ordering::Relaxed);
             let path = std::env::temp_dir().join(format!(
@@ -85,8 +103,6 @@ impl Worker {
             cmd.arg("--log-file").arg(&path);
             Some(path)
         };
-        #[cfg(not(windows))]
-        let log_path: Option<PathBuf> = None;
         cmd.arg("-s").arg(&cfg.harness);
         if cfg.update_snapshots {
             cmd.env("GDTEST_UPDATE_SNAPSHOTS", "1");
@@ -151,6 +167,10 @@ impl Worker {
             child,
             stdin,
             stdout,
+            log_guard: LogGuard {
+                path: log_path.clone(),
+                keep: AtomicBool::new(false),
+            },
             log_path,
             stderr: Some(stderr_rx),
             printed: false,
