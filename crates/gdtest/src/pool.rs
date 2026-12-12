@@ -961,9 +961,15 @@ async fn wait_for_ready(
 ) -> Result<(), NotReady> {
     let deadline = tokio::time::Instant::now() + timeout;
     let mut startup_stderr: Vec<String> = Vec::new();
-    let not_ready = |died, reason: String, startup_stderr: &[String], worker: &Worker| NotReady {
-        message: format_ready_failure(reason, startup_stderr, worker.log_path.as_deref()),
-        died,
+    let not_ready = |died, reason: String, startup_stderr: &[String], worker: &Worker| {
+        worker
+            .log_guard
+            .keep
+            .store(true, std::sync::atomic::Ordering::Relaxed);
+        NotReady {
+            message: format_ready_failure(reason, startup_stderr, worker.log_path.as_deref()),
+            died,
+        }
     };
     // A closed stderr channel is ready at once on every poll: stop listening to it.
     let mut stderr_open = true;

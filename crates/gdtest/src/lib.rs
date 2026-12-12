@@ -661,16 +661,21 @@ fn ensure_class_cache(cfg: &worker::Config, targets: &[String]) -> anyhow::Resul
         "gdtest: building Godot class cache ({reason}; one-shot {} --headless --import)",
         cfg.godot_exe,
     );
+    // Not the project's user folder, where the editor keeps its logs.
+    let import_log = std::env::temp_dir().join(format!("gdtest-{}-import.log", std::process::id()));
     let status = std::process::Command::new(&cfg.godot_exe)
         .arg("--headless")
         .arg("--path")
         .arg(&project_path)
+        .arg("--log-file")
+        .arg(&import_log)
         .arg("--import")
         .stdin(std::process::Stdio::null())
         .stdout(std::process::Stdio::null())
         .stderr(std::process::Stdio::inherit())
         .status()
         .map_err(|e| anyhow::anyhow!("failed to spawn `{} --import`: {e}", cfg.godot_exe))?;
+    let _ = std::fs::remove_file(&import_log);
     if !status.success() {
         return Err(anyhow::anyhow!(
             "`{} --headless --path {} --import` exited with {status}; rerun gdtest with --no-auto-import to skip",
